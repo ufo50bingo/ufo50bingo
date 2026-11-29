@@ -60,6 +60,7 @@ import {
   SCREENSHOT_ONLY_ATTR,
   screenshotHiddenProps,
 } from "./screenshotHidden";
+import { displaySeason } from "../matches/season";
 
 type Props = {
   game: FullParsedGame;
@@ -192,20 +193,26 @@ export default function SingleMatchView({ game }: Props) {
 
   const info = game.game;
   const leagueGame = info.leagueGame;
-  const getMemberName = (userId: number) => {
-    const member = allMembers.get(userId);
-    return member?.overrideName ?? member?.name ?? userId.toString();
-  };
   const name =
     info.name ??
-    (leagueGame != null
-      ? `${getMemberName(leagueGame.p1Id)} vs ${getMemberName(leagueGame.p2Id)}`
-      : "Unknown");
+    teamsWithResults
+      .map((team) =>
+        team.players
+          .map((p) => p.name)
+          .toSorted((a, b) => a.localeCompare(b))
+          .join("/"),
+      )
+      .toSorted((a, b) => a.localeCompare(b))
+      .join(" vs ");
   const date = formatMatchDate(info.dateCreated);
+  const tierStr =
+    leagueGame?.tier != null ? `, Tier ${displayTier(leagueGame.tier)}` : "";
+  const weekStr =
+    leagueGame?.week != null ? `, ${displayWeek(leagueGame.week)}` : "";
   const subtitle =
     leagueGame == null
       ? `${date} — ${getVariantText(info)}`
-      : `${date} — Season ${leagueGame.season}, Tier ${displayTier(leagueGame.tier)}, ${displayWeek(leagueGame.week)}`;
+      : `${date} — ${displaySeason(leagueGame.season)}${tierStr}${weekStr}`;
 
   const vod = info.vod;
   // rewind 90 seconds to get the lead-up to the reveal

@@ -11,6 +11,7 @@ import getGameList from "./room/[id]/common/getGameList";
 import { LEAGUE_TIER } from "./matches/tier";
 import { WEEK } from "./matches/week";
 import { BingosyncColor } from "./color";
+import { SEASON } from "./matches/season";
 
 export type FeedColorMark = {
   type: "color_mark";
@@ -477,12 +478,12 @@ export type Vod = {
 
 type LeagueGame = {
   id: number;
-  p1Id: number;
-  p2Id: number;
-  season: number;
-  week: WEEK;
-  tier: LEAGUE_TIER;
-  gameNumber: number;
+  season: SEASON;
+  p1Id: null | number;
+  p2Id: null | number;
+  week: null | WEEK;
+  tier: null | LEAGUE_TIER;
+  gameNumber: null | number;
 };
 
 export type ParsedGame = {

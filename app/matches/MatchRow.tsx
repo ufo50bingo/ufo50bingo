@@ -44,6 +44,7 @@ import TeamScoreCell from "./TeamScoreCell";
 import getFeedWithoutMistakes from "../match/[id]/getFeedWithoutMistakes";
 import useTeamsWithResults from "./useTeamsWithResults";
 import useIsEnded from "../room/[id]/common/useIsEnded";
+import { displaySeason } from "./season";
 
 const ICON_SIZE = 16;
 
@@ -206,13 +207,20 @@ export function MatchRow({ game, isMobile }: Props) {
             <Stack gap={0}>
               <Text size="sm">
                 <strong>
-                  Season {info.leagueGame.season} ·{" "}
-                  {displayTier(info.leagueGame.tier)}
+                  {displaySeason(info.leagueGame.season)}
+                  {info.leagueGame.tier != null && (
+                    <>
+                      {" · "}
+                      {displayTier(info.leagueGame.tier)}
+                    </>
+                  )}
                 </strong>
               </Text>
-              <Text size="xs" c="dimmed">
-                {displayWeek(info.leagueGame.week)}
-              </Text>
+              {info.leagueGame.week != null && (
+                <Text size="xs" c="dimmed">
+                  {displayWeek(info.leagueGame.week)}
+                </Text>
+              )}
             </Stack>
           )}
         </div>

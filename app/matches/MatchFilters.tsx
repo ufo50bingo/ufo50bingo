@@ -14,18 +14,14 @@ import { useCallback, useMemo } from "react";
 import { useAppContext } from "../AppContextProvider";
 import { UserTokenizer } from "../UserTokenizer";
 import { BasicUser } from "../api/users/route";
-import { LATEST_SEASON } from "../createboard/leagueConstants";
 import { ALL_LEAGUE_TIERS, displayTier } from "./tier";
-import range from "../generator/range";
 import { NON_LEAGUE_SEASON, parseUserIds } from "./matchFilterParams";
+import { ALL_SEASONS, displaySeason } from "./season";
 
-const SEASON_OPTIONS = [
-  ...range(LATEST_SEASON).map((index) => {
-    const season = index + 1;
-    return { value: String(season), label: `Season ${season}` };
-  }),
-  { value: NON_LEAGUE_SEASON, label: "Non-League" },
-];
+const SEASON_OPTIONS = ALL_SEASONS.map((season) => {
+  return { value: String(season), label: displaySeason(season) };
+});
+SEASON_OPTIONS.push({ value: NON_LEAGUE_SEASON, label: "Non-League" });
 
 const TIER_OPTIONS = ALL_LEAGUE_TIERS.map((tier) => {
   const tierStr = displayTier(tier);

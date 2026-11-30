@@ -81,6 +81,9 @@ export default function LayoutEditor({ initialLayout }: Props) {
   const [backgroundImageUrl, setBackgroundImageUrl] = useState(
     initialLayout?.backgroundImageUrl ?? "",
   );
+  const [showBackgroundOnStream, setShowBackgroundOnStream] = useState(
+    initialLayout?.showBackgroundOnStream ?? true,
+  );
   const handleCanvasSizeChange = useCallback(
     (width: number, height: number) => setCanvasSize({ width, height }),
     [],
@@ -163,8 +166,7 @@ export default function LayoutEditor({ initialLayout }: Props) {
         height: canvasHeight,
         backgroundImageUrl:
           backgroundImageUrl.trim() === "" ? null : backgroundImageUrl.trim(),
-        // keeps the saved setting until the editor can change it
-        showBackgroundOnStream: initialLayout?.showBackgroundOnStream ?? true,
+        showBackgroundOnStream,
         widgets,
       });
       if (layoutId == null) {
@@ -184,6 +186,7 @@ export default function LayoutEditor({ initialLayout }: Props) {
     canvasWidth,
     canvasHeight,
     backgroundImageUrl,
+    showBackgroundOnStream,
     widgets,
   ]);
 
@@ -199,6 +202,8 @@ export default function LayoutEditor({ initialLayout }: Props) {
         onCanvasSizeChange={handleCanvasSizeChange}
         backgroundImageUrl={backgroundImageUrl}
         onBackgroundImageUrlChange={setBackgroundImageUrl}
+        showBackgroundOnStream={showBackgroundOnStream}
+        onShowBackgroundOnStreamChange={setShowBackgroundOnStream}
         selectedWidgets={selectedWidgets}
         onDeselect={clearSelection}
         onAddWidget={handleAddWidget}

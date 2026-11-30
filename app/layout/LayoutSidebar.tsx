@@ -3,6 +3,7 @@
 import {
   Box,
   Button,
+  Checkbox,
   CloseButton,
   Group,
   Menu,
@@ -28,6 +29,8 @@ type Props = {
   onCanvasSizeChange: (width: number, height: number) => void;
   backgroundImageUrl: string;
   onBackgroundImageUrlChange: (url: string) => void;
+  showBackgroundOnStream: boolean;
+  onShowBackgroundOnStreamChange: (show: boolean) => void;
   onAddWidget: (type: WidgetType) => void;
   selectedWidgets: ReadonlyArray<Widget>;
   onDeselect: () => void;
@@ -45,6 +48,8 @@ export default function LayoutSidebar({
   onCanvasSizeChange,
   backgroundImageUrl,
   onBackgroundImageUrlChange,
+  showBackgroundOnStream,
+  onShowBackgroundOnStreamChange,
   onAddWidget,
   selectedWidgets,
   onDeselect,
@@ -74,6 +79,8 @@ export default function LayoutSidebar({
           onCanvasSizeChange={onCanvasSizeChange}
           backgroundImageUrl={backgroundImageUrl}
           onBackgroundImageUrlChange={onBackgroundImageUrlChange}
+          showBackgroundOnStream={showBackgroundOnStream}
+          onShowBackgroundOnStreamChange={onShowBackgroundOnStreamChange}
           onAddWidget={onAddWidget}
           onSave={onSave}
           isSaving={isSaving}
@@ -100,6 +107,8 @@ function LayoutProperties({
   onCanvasSizeChange,
   backgroundImageUrl,
   onBackgroundImageUrlChange,
+  showBackgroundOnStream,
+  onShowBackgroundOnStreamChange,
   onAddWidget,
   onSave,
   isSaving,
@@ -138,6 +147,13 @@ function LayoutProperties({
           parseBackgroundImageUrl(backgroundImageUrl) == null
             ? "Enter an http or https URL"
             : undefined
+        }
+      />
+      <Checkbox
+        label="Show background image on stream"
+        checked={showBackgroundOnStream}
+        onChange={(event) =>
+          onShowBackgroundOnStreamChange(event.currentTarget.checked)
         }
       />
       <Menu position="bottom-start">

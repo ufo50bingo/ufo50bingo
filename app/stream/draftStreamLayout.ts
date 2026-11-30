@@ -1,5 +1,8 @@
 import type { Widget } from "../layout/widgetTypes";
 
+export const MIN_CANVAS_SIZE = 1;
+export const MAX_CANVAS_SIZE = 3840;
+
 export type StreamLayout = {
   id: number;
   creatorId: number;

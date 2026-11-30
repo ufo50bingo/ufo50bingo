@@ -17,9 +17,7 @@ import type { WidgetChangeHandler } from "./WidgetEditor";
 import { WIDGET_TYPES, getWidgetLabel } from "./widgetInfo";
 import type { WidgetType } from "./widgetInfo";
 import type { Widget } from "./widgetTypes";
-
-const MIN_CANVAS_SIZE = 1;
-const MAX_CANVAS_SIZE = 3840;
+import { MAX_CANVAS_SIZE, MIN_CANVAS_SIZE } from "../stream/draftStreamLayout";
 
 type Props = {
   name: string;

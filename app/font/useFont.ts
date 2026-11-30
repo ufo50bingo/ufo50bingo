@@ -1,19 +1,13 @@
 import useLocalEnum from "../localStorage/useLocalEnum";
-import { GOOGLE_FONT_KEYS, GoogleFont } from "./googleFonts";
+import { FONT_OPTIONS } from "./fontOptions";
+import type { Font } from "./fontOptions";
 
-const OPTIONS = ["default", "ufo50"] as const;
-export type Font = (typeof OPTIONS)[number];
-
-export type LayoutFont = Font | GoogleFont;
-export const LAYOUT_FONT_OPTIONS: ReadonlyArray<LayoutFont> = [
-  ...OPTIONS,
-  ...GOOGLE_FONT_KEYS,
-];
+export type { Font, LayoutFont } from "./fontOptions";
 
 export default function useFont(): [Font, (newValue: Font) => void] {
   return useLocalEnum({
     key: "font",
-    options: OPTIONS,
+    options: FONT_OPTIONS,
     defaultValue: "default",
   });
 }

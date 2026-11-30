@@ -1,5 +1,5 @@
 import { Select } from "@mantine/core";
-import { LAYOUT_FONT_OPTIONS, LayoutFont } from "../font/useFont";
+import { LAYOUT_FONT_OPTIONS, LayoutFont } from "../font/fontOptions";
 import { getFontFamily, getFontLabel } from "../font/getFontClassname";
 
 type Props = {

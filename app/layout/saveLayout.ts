@@ -13,14 +13,28 @@ export default async function saveLayout(
     throw new Error("You must be signed in to save a layout");
   }
   const userId = Number(session.user.id);
-  const { name, width, height, widgets } = LAYOUT_SCHEMA.parse(layout);
+  const { name, width, height, backgroundImageUrl, widgets } =
+    LAYOUT_SCHEMA.parse(layout);
   const widgetsJson = JSON.stringify(widgets);
 
   const sql = getSql(false);
   if (layout.id == null) {
     const rows = await sql`
-      INSERT INTO stream_layout (name, creator_id, width, height, widgets)
-      VALUES (${name}, ${userId}, ${width}, ${height}, ${widgetsJson}::jsonb)
+      INSERT INTO stream_layout (
+        name,
+        creator_id,
+        width,
+        height,
+        background_image_url,
+        widgets
+      ) VALUES (
+        ${name},
+        ${userId},
+        ${width},
+        ${height},
+        ${backgroundImageUrl},
+        ${widgetsJson}::jsonb
+      )
       RETURNING id
     `;
     return rows[0].id;
@@ -35,6 +49,7 @@ export default async function saveLayout(
       name = ${name},
       width = ${width},
       height = ${height},
+      background_image_url = ${backgroundImageUrl},
       widgets = ${widgetsJson}::jsonb,
       date_updated = now()
     WHERE id = ${layout.id} AND creator_id = ${userId}

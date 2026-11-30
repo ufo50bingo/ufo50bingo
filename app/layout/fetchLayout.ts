@@ -6,7 +6,7 @@ export default async function fetchLayout(
 ): Promise<null | StreamLayout> {
   const sql = getSql(false);
   const rows = await sql`
-    SELECT id, name, creator_id, width, height, widgets
+    SELECT id, name, creator_id, width, height, background_image_url, widgets
     FROM stream_layout
     WHERE id = ${id}
   `;
@@ -20,6 +20,7 @@ export default async function fetchLayout(
     creatorId: row.creator_id,
     width: row.width,
     height: row.height,
+    backgroundImageUrl: row.background_image_url,
     // already parsed by getSql
     widgets: row.widgets,
   };

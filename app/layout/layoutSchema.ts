@@ -8,6 +8,7 @@ import type { Widget } from "./widgetTypes";
 export const MAX_LAYOUT_NAME_LENGTH = 100;
 const MAX_WIDGETS = 500;
 const MAX_TEXT_LENGTH = 1000;
+const MAX_URL_LENGTH = 2000;
 
 const shortString = zod.string().max(100);
 
@@ -140,5 +141,9 @@ export const LAYOUT_SCHEMA: zod.ZodType<StreamLayout> = zod.strictObject({
   name: zod.string().trim().min(1).max(MAX_LAYOUT_NAME_LENGTH),
   width: canvasSize,
   height: canvasSize,
+  backgroundImageUrl: zod
+    .url({ protocol: /^https?$/ })
+    .max(MAX_URL_LENGTH)
+    .nullable(),
   widgets: zod.array(widget).max(MAX_WIDGETS),
 });

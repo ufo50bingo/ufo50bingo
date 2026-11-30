@@ -157,6 +157,8 @@ export default function LayoutEditor({ initialLayout }: Props) {
         name,
         width: canvasWidth,
         height: canvasHeight,
+        // keeps the saved image until the editor can change it
+        backgroundImageUrl: initialLayout?.backgroundImageUrl ?? null,
         widgets,
       });
       if (layoutId == null) {

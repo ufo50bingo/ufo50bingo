@@ -9,6 +9,7 @@ export type StreamLayout = {
   name: string;
   width: number;
   height: number;
+  backgroundImageUrl: null | string;
   widgets: ReadonlyArray<Widget>;
 };
 
@@ -106,6 +107,7 @@ export const DRAFT_STREAM_LAYOUT: StreamLayout = {
   name: "Draft layout",
   width: CANVAS_WIDTH,
   height: CANVAS_HEIGHT,
+  backgroundImageUrl: null,
   widgets: [
     {
       id: "match-timer",

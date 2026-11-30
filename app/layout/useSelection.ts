@@ -13,6 +13,7 @@ type SelectDragStartEvent = Parameters<
 export type SelectionApi = {
   selectedTargets: ReadonlyArray<HTMLElement>;
   clearSelection: () => void;
+  selectTargets: (targets: ReadonlyArray<HTMLElement>) => void;
   handleSelectEnd: (e: SelectEndEvent) => void;
   handleSelectDragStart: (e: SelectDragStartEvent) => void;
 };
@@ -23,6 +24,10 @@ export default function useSelection(): SelectionApi {
   >([]);
 
   const clearSelection = useCallback(() => setSelectedTargets([]), []);
+  const selectTargets = useCallback(
+    (targets: ReadonlyArray<HTMLElement>) => setSelectedTargets(targets),
+    [],
+  );
 
   const handleSelectEnd = useCallback((e: SelectEndEvent) => {
     setSelectedTargets(
@@ -66,6 +71,7 @@ export default function useSelection(): SelectionApi {
   return {
     selectedTargets,
     clearSelection,
+    selectTargets,
     handleSelectEnd,
     handleSelectDragStart,
   };

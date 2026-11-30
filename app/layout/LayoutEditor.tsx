@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import { parseBackgroundImageUrl } from "./backgroundImage";
 import CanvasViewport from "./CanvasViewport";
 import LayoutSidebar from "./LayoutSidebar";
@@ -100,7 +101,7 @@ export default function LayoutEditor({ initialLayout }: Props) {
   const [viewportEl, setViewportEl] = useState<HTMLDivElement | null>(null);
   const scale = useCanvasScale(viewportEl, canvasWidth, canvasHeight);
   const selection = useSelection();
-  const { clearSelection, selectedTargets } = selection;
+  const { clearSelection, selectTargets, selectedTargets } = selection;
 
   const selectedWidgets = useMemo(() => {
     const selectedIds = new Set(
@@ -129,20 +130,29 @@ export default function LayoutEditor({ initialLayout }: Props) {
   const handleAddWidget = useCallback(
     (type: WidgetType) => {
       const id = crypto.randomUUID();
-      commit((widgets) => {
-        const z = Math.max(0, ...widgets.map((widget) => widget.z + 1));
-        const widget = createWidget(type, id, z);
-        return [
-          ...widgets,
-          {
-            ...widget,
-            x: Math.max(0, (canvasWidth - widget.width) / 2),
-            y: Math.max(0, (canvasHeight - widget.height) / 2),
-          },
-        ];
-      });
+      // render the new widget right away so that it can be selected
+      flushSync(() =>
+        commit((widgets) => {
+          const z = Math.max(0, ...widgets.map((widget) => widget.z + 1));
+          const widget = createWidget(type, id, z);
+          return [
+            ...widgets,
+            {
+              ...widget,
+              x: Math.max(0, (canvasWidth - widget.width) / 2),
+              y: Math.max(0, (canvasHeight - widget.height) / 2),
+            },
+          ];
+        }),
+      );
+      const element = viewportEl?.querySelector(
+        `.editor-widget[data-id="${id}"]`,
+      );
+      if (element instanceof HTMLElement) {
+        selectTargets([element]);
+      }
     },
-    [commit, canvasWidth, canvasHeight],
+    [commit, canvasWidth, canvasHeight, viewportEl, selectTargets],
   );
 
   const handleWidgetChange = useCallback(

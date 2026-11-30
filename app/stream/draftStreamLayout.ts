@@ -4,7 +4,7 @@ export const MIN_CANVAS_SIZE = 1;
 export const MAX_CANVAS_SIZE = 3840;
 
 export type StreamLayout = {
-  id: number;
+  id: null | number;
   creatorId: number;
   name: string;
   width: number;

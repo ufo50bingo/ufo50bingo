@@ -135,7 +135,7 @@ const canvasSize = zod.int().min(MIN_CANVAS_SIZE).max(MAX_CANVAS_SIZE);
 
 // for checking layouts that come from the client before saving them
 export const LAYOUT_SCHEMA: zod.ZodType<StreamLayout> = zod.strictObject({
-  id: zod.int().positive(),
+  id: zod.int().positive().nullable(),
   creatorId: zod.int(),
   name: zod.string().trim().min(1).max(MAX_LAYOUT_NAME_LENGTH),
   width: canvasSize,

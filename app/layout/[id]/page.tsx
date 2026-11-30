@@ -1,0 +1,26 @@
+import { Metadata } from "next";
+import { notFound } from "next/navigation";
+import fetchLayout from "../fetchLayout";
+import LayoutEditorClient from "../LayoutEditorClient";
+
+export const metadata: Metadata = {
+  title: "UFO 50 Bingo Layout Editor",
+  description: "Edit your casting layout",
+};
+
+export default async function SavedLayoutPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id: idStr } = await params;
+  const id = Number(idStr);
+  if (!Number.isInteger(id)) {
+    notFound();
+  }
+  const layout = await fetchLayout(id);
+  if (layout == null) {
+    notFound();
+  }
+  return <LayoutEditorClient initialLayout={layout} />;
+}

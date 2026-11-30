@@ -14,10 +14,10 @@ import useWidgetInteractions from "./useWidgetInteractions";
 import { createWidget } from "./widgetInfo";
 import type { WidgetType } from "./widgetInfo";
 import type { Widget } from "./widgetTypes";
+import type { StreamLayout } from "../stream/draftStreamLayout";
 
 type Props = {
-  canvasWidth: number;
-  canvasHeight: number;
+  initialLayout: null | StreamLayout;
 };
 
 const initialWidgets: ReadonlyArray<Widget> = [
@@ -68,11 +68,11 @@ const initialWidgets: ReadonlyArray<Widget> = [
   },
 ];
 
-export default function LayoutEditor(props: Props) {
-  const [name, setName] = useState("Untitled layout");
+export default function LayoutEditor({ initialLayout }: Props) {
+  const [name, setName] = useState(initialLayout?.name ?? "Untitled layout");
   const [canvasSize, setCanvasSize] = useState({
-    width: props.canvasWidth,
-    height: props.canvasHeight,
+    width: initialLayout?.width ?? 1920,
+    height: initialLayout?.height ?? 1080,
   });
   const canvasWidth = canvasSize.width;
   const canvasHeight = canvasSize.height;
@@ -81,7 +81,9 @@ export default function LayoutEditor(props: Props) {
     [],
   );
 
-  const { widgets, commit, undo, redo } = useEditorHistory(initialWidgets);
+  const { widgets, commit, undo, redo } = useEditorHistory(
+    initialLayout?.widgets ?? initialWidgets,
+  );
   const match = useMatchState(SAMPLE_GAME, SAMPLE_GAME.feed);
   const [viewportEl, setViewportEl] = useState<HTMLDivElement | null>(null);
   const scale = useCanvasScale(viewportEl, canvasWidth, canvasHeight);

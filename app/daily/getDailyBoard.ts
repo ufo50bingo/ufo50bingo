@@ -31,6 +31,7 @@ const SPICY_WITHOUT_GENERAL: UFOPasta = {
     hard: 8,
     veryhard: 5,
     general: 0,
+    Misc: 0,
   },
 };
 

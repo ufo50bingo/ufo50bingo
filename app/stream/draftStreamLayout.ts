@@ -1,0 +1,137 @@
+import type { Widget } from "../layout/widgetTypes";
+
+export type StreamLayout = {
+  canvasWidth: number;
+  canvasHeight: number;
+  widgets: ReadonlyArray<Widget>;
+};
+
+const CANVAS_WIDTH = 1920;
+const CANVAS_HEIGHT = 1080;
+const SIDE_WIDTH = 380;
+const SIDE_MARGIN = 60;
+const WHITE = { type: "custom_color", color: "#ffffff" } as const;
+
+function getPlayerWidgets(
+  playerNum: number,
+  isLeft: boolean,
+): ReadonlyArray<Widget> {
+  const left = isLeft ? SIDE_MARGIN : CANVAS_WIDTH - SIDE_MARGIN - SIDE_WIDTH;
+  const color = { type: "player_color", playerNum } as const;
+  const text = { font: "default", canShrink: true, minSize: 8 } as const;
+  const generals = Array.from({ length: 6 }, (_, index): Widget => ({
+    id: `p${playerNum}-general-${index + 1}`,
+    type: "general_icon",
+    x: left + (index % 3) * 130,
+    y: 360 + Math.floor(index / 3) * 130,
+    z: 0,
+    width: 110,
+    height: 110,
+    font: "default",
+    playerNum,
+    generalNumber: index + 1,
+    hasInsetCount: true,
+    iconSet: "WinnerBit",
+  }));
+  const recentGames = Array.from({ length: 4 }, (_, index): Widget => ({
+    id: `p${playerNum}-recent-${index + 1}`,
+    type: "recent_game",
+    x: left + index * 95,
+    y: 640,
+    z: 0,
+    width: 75,
+    height: 85,
+    font: "default",
+    playerNum,
+    recentGameNumber: index + 1,
+    hasDefaultTimer: true,
+  }));
+  return [
+    {
+      id: `p${playerNum}-name`,
+      type: "player_name",
+      x: left,
+      y: 90,
+      z: 0,
+      width: SIDE_WIDTH,
+      height: 60,
+      ...text,
+      defaultSize: 40,
+      color,
+      playerNum,
+      allowCustomName: true,
+    },
+    {
+      id: `p${playerNum}-pronouns`,
+      type: "player_pronouns",
+      x: left,
+      y: 150,
+      z: 0,
+      width: SIDE_WIDTH,
+      height: 40,
+      ...text,
+      defaultSize: 24,
+      color: WHITE,
+      playerNum,
+    },
+    {
+      id: `p${playerNum}-score`,
+      type: "player_score",
+      x: left + (SIDE_WIDTH - 120) / 2,
+      y: 210,
+      z: 0,
+      width: 120,
+      height: 120,
+      ...text,
+      defaultSize: 72,
+      color: WHITE,
+      playerNum,
+      hasDefaultBackground: true,
+      showTiebreaker: true,
+    },
+    ...generals,
+    ...recentGames,
+  ];
+}
+
+export const DRAFT_STREAM_LAYOUT: StreamLayout = {
+  canvasWidth: CANVAS_WIDTH,
+  canvasHeight: CANVAS_HEIGHT,
+  widgets: [
+    {
+      id: "match-timer",
+      type: "match_timer",
+      x: (CANVAS_WIDTH - 400) / 2,
+      y: 10,
+      z: 0,
+      width: 400,
+      height: 70,
+      font: "default",
+      defaultSize: 56,
+      canShrink: true,
+      minSize: 8,
+      color: WHITE,
+      showStart: true,
+    },
+    {
+      id: "board",
+      type: "board",
+      x: (CANVAS_WIDTH - 1000) / 2,
+      y: 90,
+      z: 0,
+      width: 1000,
+      height: 900,
+      font: "default",
+      defaultSize: 28,
+      canShrink: true,
+      minSize: 10,
+      color: WHITE,
+      squarePadding: 5,
+      borderWidth: 1,
+      borderColor: "#424242",
+      blankSquareColor: "#181818",
+    },
+    ...getPlayerWidgets(1, true),
+    ...getPlayerWidgets(2, false),
+  ],
+};

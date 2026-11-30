@@ -115,7 +115,7 @@ export default function Shell({ children }: Props) {
     (pathname.startsWith("/room/") || pathname.startsWith("/watch/"))
   ) {
     return <div style={{ padding: "16px" }}>{children}</div>;
-  } else if (pathname.startsWith("/layout")) {
+  } else if (pathname.startsWith("/layout") || pathname.startsWith("/stream")) {
     return <div>{children}</div>;
   }
 

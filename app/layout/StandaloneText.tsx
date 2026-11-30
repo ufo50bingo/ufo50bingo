@@ -1,11 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
-import { BingosyncColor, COLORS, getColorHex } from "../color";
 import { getFontFamily } from "../font/getFontClassname";
 import SquareText from "../SquareText";
-import type { CanShrinkFont, HasColor } from "./widgetTypes";
+import type { CanShrinkFont } from "./widgetTypes";
 
 type Props = {
-  widget: CanShrinkFont & HasColor;
+  widget: CanShrinkFont;
+  color: string;
   text: ReactNode;
   className?: string;
   style?: CSSProperties;
@@ -14,6 +14,7 @@ type Props = {
 // text in the widget's font and color, possibly shrunk to fit its dimensions
 export default function StandaloneText({
   widget,
+  color,
   text,
   className,
   style,
@@ -32,7 +33,7 @@ export default function StandaloneText({
         fontFamily: getFontFamily(widget.font) ?? undefined,
         fontWeight: "bold",
         fontVariantNumeric: "tabular-nums",
-        color: getWidgetColor(widget.color),
+        color,
         ...style,
       }}
     >
@@ -43,18 +44,4 @@ export default function StandaloneText({
       />
     </div>
   );
-}
-
-// TODO: Replace with the player's real color
-export function getSamplePlayerColor(playerNum: number): BingosyncColor {
-  return COLORS[(playerNum - 1) % COLORS.length];
-}
-
-export function getWidgetColor(color: HasColor["color"]): string {
-  switch (color.type) {
-    case "custom_color":
-      return color.color;
-    case "player_color":
-      return getColorHex(getSamplePlayerColor(color.playerNum));
-  }
 }

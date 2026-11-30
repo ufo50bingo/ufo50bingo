@@ -1,14 +1,16 @@
 import { memo } from "react";
+import type { MatchState } from "./useMatchState";
 import { isAspectRatioLocked } from "./widgetInfo";
 import WidgetContent, { getWidgetPositionStyle } from "./WidgetContent";
 import type { Widget } from "./widgetTypes";
 
 type Props = {
   widget: Widget;
+  match: MatchState;
 };
 
 // a widget in the layout editor
-function WidgetView({ widget }: Props) {
+function WidgetView({ widget, match }: Props) {
   return (
     <div
       className="editor-widget"
@@ -18,7 +20,7 @@ function WidgetView({ widget }: Props) {
       }
       style={{ ...getWidgetPositionStyle(widget), userSelect: "none" }}
     >
-      <WidgetContent widget={widget} />
+      <WidgetContent widget={widget} match={match} />
     </div>
   );
 }

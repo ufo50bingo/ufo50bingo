@@ -4,6 +4,9 @@ import type { GeneralCount } from "./widgetTypes";
 
 type Props = {
   widget: GeneralCount;
+  color: string;
+  count: number;
+  isComplete: boolean;
 };
 
 const CHECK_STYLE = {
@@ -12,14 +15,16 @@ const CHECK_STYLE = {
   verticalAlign: "baseline",
 } as const;
 
-export default function StandaloneGeneralCount({ widget }: Props) {
-  // TODO: Deal with this
-  const isComplete = widget.generalNumber % 2 === 0;
-  const count = widget.generalNumber + 1;
-
+export default function StandaloneGeneralCount({
+  widget,
+  color,
+  count,
+  isComplete,
+}: Props) {
   return (
     <StandaloneText
       widget={widget}
+      color={color}
       text={
         !isComplete ? (
           count

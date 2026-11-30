@@ -1,66 +1,26 @@
 import type { CSSProperties } from "react";
 import Board from "../Board";
-import { BingosyncColor, getColorSquareClass } from "../color";
-import type { Widget } from "./widgetTypes";
-import PlayedGame from "../room/[id]/cast/PlayedGame";
-import { ORDERED_PROPER_GAMES } from "../goals";
-import getGameList from "../room/[id]/common/getGameList";
-import { STANDARD_UFO } from "../pastas/standardUfo";
-import GeneralIcon from "../room/[id]/cast/GeneralIcon";
-import StandaloneGeneralCount from "./StandaloneGeneralCount";
-import StandaloneText, {
-  getSamplePlayerColor,
-  getWidgetColor,
-} from "./StandaloneText";
+import { getColorHex, getColorSquareClass } from "../color";
+import type { BingosyncColor } from "../color";
 import { getFontFamily } from "../font/getFontClassname";
-import getDurationText from "../practice/getDurationText";
-import findGoal, { FoundGoalWithCast } from "../findGoal";
+import playedGameClasses from "../room/[id]/cast/PlayedGame.module.css";
+import GeneralIcon from "../room/[id]/cast/GeneralIcon";
+import PlayedGame from "../room/[id]/cast/PlayedGame";
+import PlayedGameDuration from "../room/[id]/cast/PlayedGameDuration";
+import type { TPlayedGame } from "../room/[id]/cast/PlayedGameState";
+import NotStartedBoardCover from "../room/[id]/common/NotStartedBoardCover";
+import SyncedTimer from "../room/[id]/common/SyncedTimer";
+import SyncedTimerBoardCover from "../room/[id]/common/SyncedTimerBoardCover";
+import type { PlayerMember } from "../room/[id]/common/useMembers";
+import StandaloneGeneralCount from "./StandaloneGeneralCount";
+import StandaloneText from "./StandaloneText";
+import type { MatchState } from "./useMatchState";
+import type { HasColor, Widget } from "./widgetTypes";
 
 type Props = {
   widget: Widget;
+  match: MatchState;
 };
-
-const UFO_50_SUBCATEGORIES = new Map(
-  ORDERED_PROPER_GAMES.map((game, idx) => [idx + 1, game]),
-);
-const UFO_50_GAME_LIST = getGameList(STANDARD_UFO);
-
-// placeholder general goals until the layout is connected to a match, one list
-// per subcategory so consecutive general numbers cycle through subcategories
-const SAMPLE_GENERAL_SUBCATEGORIES = [
-  "gift",
-  "goldcherry",
-  "bossenemy",
-  "level",
-  "theme",
-] as const;
-const SAMPLE_GENERAL_GOALS: ReadonlyArray<
-  ReadonlyArray<FoundGoalWithCast<string, string, string>>
-> = SAMPLE_GENERAL_SUBCATEGORIES.map((subcategory) =>
-  STANDARD_UFO.goals.general[subcategory]
-    .map((goal) =>
-      findGoal(typeof goal === "string" ? goal : goal.name, STANDARD_UFO),
-    )
-    .filter(
-      (found): found is FoundGoalWithCast<string, string, string> =>
-        found?.cast != null,
-    ),
-);
-
-function getSampleGeneralGoal(
-  generalNumber: number,
-): FoundGoalWithCast<string, string, string> {
-  const index = generalNumber - 1;
-  const goals = SAMPLE_GENERAL_GOALS[index % SAMPLE_GENERAL_GOALS.length];
-  return goals[Math.floor(index / SAMPLE_GENERAL_GOALS.length) % goals.length];
-}
-
-// placeholder values until the layout is connected to a match
-function getSampleRecentGameSeconds(recentGameNumber: number): number {
-  return 42 * ((recentGameNumber % 20) + 1);
-}
-const SAMPLE_MATCH_DURATION_MS = (47 * 60 + 12) * 1000;
-const SAMPLE_PRONOUNS = ["he/him", "she/her", "they/them"];
 
 const TIEBREAKER_STYLE = {
   display: "inline-block",
@@ -68,13 +28,6 @@ const TIEBREAKER_STYLE = {
   // 3px at the cast view's 44px score
   borderBottom: "0.07em solid currentColor",
 } as const;
-
-const squareNames: ReadonlyArray<string> = Array(25).fill(
-  "BARBUTA: Speak to 2 different Bean NPCs",
-);
-const squareColors: ReadonlyArray<ReadonlyArray<BingosyncColor>> = Array(
-  25,
-).fill([]);
 
 // where the widget goes on the canvas
 export function getWidgetPositionStyle(widget: Widget): CSSProperties {
@@ -92,93 +45,225 @@ export function getWidgetPositionStyle(widget: Widget): CSSProperties {
   };
 }
 
-// what the widget shows
-export default function WidgetContent({ widget }: Props) {
+function getPlayer(match: MatchState, playerNum: number): null | PlayerMember {
+  return match.players[playerNum - 1] ?? null;
+}
+
+function getPlayerColor(match: MatchState, playerNum: number): BingosyncColor {
+  return getPlayer(match, playerNum)?.color ?? "red";
+}
+
+function getWidgetColor(color: HasColor["color"], match: MatchState): string {
+  switch (color.type) {
+    case "custom_color":
+      return color.color;
+    case "player_color":
+      return getColorHex(getPlayerColor(match, color.playerNum));
+  }
+}
+
+function getRecentGame(
+  match: MatchState,
+  playerNum: number,
+  recentGameNumber: number,
+): null | TPlayedGame {
+  const player = getPlayer(match, playerNum);
+  if (player == null) {
+    return null;
+  }
+  const games = match.playedGameState.getPlayedGames(player.userId);
+  return games[games.length - recentGameNumber] ?? null;
+}
+
+function getCurrentGameHighlights(
+  match: MatchState,
+): ReadonlyArray<ReadonlyArray<BingosyncColor>> {
+  const highlights: Array<Array<BingosyncColor>> = match.squareNames.map(
+    () => [],
+  );
+  for (const {
+    userId,
+    subcategoryId,
+  } of match.playedGameState.getAllActiveIds()) {
+    const subcategoryName = match.subcategoryIdToName.get(subcategoryId);
+    const color = match.allMembers.get(userId)?.color;
+    if (subcategoryName == null || color == null) {
+      continue;
+    }
+    for (const [, index] of match.gameToGoals[subcategoryName] ?? []) {
+      if (!highlights[index].includes(color)) {
+        highlights[index].push(color);
+      }
+    }
+  }
+  return highlights;
+}
+
+export default function WidgetContent({ widget, match }: Props) {
+  const { game } = match.game;
+  const isNotStarted = match.timerState.type === "not_started";
   switch (widget.type) {
     case "board":
       return (
         <Board
-          squareNames={squareNames}
-          squareColors={squareColors}
-          onClickSquare={() => {}}
-          boardCover={null}
+          pasta={match.pasta}
+          squareNames={match.squareNames}
+          squareColors={match.boardState.squares.map((colors) => [...colors])}
+          highlights={getCurrentGameHighlights(match)}
+          onClickSquare={null}
+          boardCover={
+            isNotStarted ? (
+              <NotStartedBoardCover />
+            ) : (
+              <SyncedTimerBoardCover
+                isCast={true}
+                timerState={match.timerState}
+                isBoardVisibleByDefault={true}
+                forceReveal={match.forceReveal}
+              />
+            )
+          }
           shownDifficulties={[]}
-          viewerColor="red"
+          viewerColor={null}
+          castInfo={{
+            leftColor: getPlayerColor(match, 1),
+            rightColor: getPlayerColor(match, 2),
+          }}
           maxFontSize={widget.defaultSize}
           minFontSize={widget.canShrink ? widget.minSize : widget.defaultSize}
-          rows={5}
-          columns={5}
+          rows={game.rows}
+          columns={game.cols}
           squarePadding={widget.squarePadding}
           borderWidth={widget.borderWidth}
           borderColor={widget.borderColor}
           blankSquareColor={widget.blankSquareColor}
           fontFamily={getFontFamily(widget.font) ?? undefined}
-          textColor={getWidgetColor(widget.color)}
+          textColor={getWidgetColor(widget.color, match)}
         />
       );
-    case "recent_game":
+    case "recent_game": {
+      const recentGame = getRecentGame(
+        match,
+        widget.playerNum,
+        widget.recentGameNumber,
+      );
+      if (recentGame == null) {
+        return (
+          <div className={playedGameClasses.container}>
+            <img
+              alt="No game"
+              src={`/cobwebs/cobwebs${(widget.recentGameNumber - 1) % 6}.png`}
+              className={playedGameClasses.gameIcon}
+            />
+          </div>
+        );
+      }
       return (
         <PlayedGame
-          recentGame={{
-            subcategoryId: widget.recentGameNumber % 50,
-            type: "finished",
-            duration: getSampleRecentGameSeconds(widget.recentGameNumber),
-          }}
-          subcategoryIdToName={UFO_50_SUBCATEGORIES}
+          recentGame={recentGame}
+          subcategoryIdToName={match.subcategoryIdToName}
           font={widget.font}
-          gameList={UFO_50_GAME_LIST}
+          gameList={match.gameList}
           showTimer={widget.hasDefaultTimer}
         />
       );
+    }
+    case "recent_game_timer": {
+      const recentGame = getRecentGame(
+        match,
+        widget.playerNum,
+        widget.recentGameNumber,
+      );
+      if (recentGame == null) {
+        return null;
+      }
+      return (
+        <StandaloneText
+          widget={widget}
+          color={getWidgetColor(widget.color, match)}
+          text={<PlayedGameDuration recentGame={recentGame} />}
+        />
+      );
+    }
     case "general_icon":
+    case "general_count": {
+      const general = match.generalGoals[widget.generalNumber - 1];
+      if (general == null) {
+        return null;
+      }
+      const player = getPlayer(match, widget.playerNum);
+      const countState =
+        player != null
+          ? match.generalCounts[general.foundGoal.resolvedGoal]?.[player.userId]
+          : null;
+      const count = Object.values(countState ?? {}).reduce(
+        (sum, n) => sum + n,
+        0,
+      );
+      const markedColors = match.boardState.squares[general.squareIndex];
+      const isComplete = markedColors.has(
+        getPlayerColor(match, widget.playerNum),
+      );
+      if (widget.type === "general_count") {
+        return (
+          <StandaloneGeneralCount
+            widget={widget}
+            color={getWidgetColor(widget.color, match)}
+            count={count}
+            isComplete={isComplete}
+          />
+        );
+      }
+      // in a non-lockout match, another team completing the general doesn't
+      // gray it out
+      const isOpponentClaimed =
+        game.isLockout && !isComplete && markedColors.size > 0;
       return (
         <GeneralIcon
-          foundGoal={getSampleGeneralGoal(widget.generalNumber)}
+          foundGoal={general.foundGoal}
           iconType={widget.iconSet}
-          isHidden={false}
-          isGray={false}
+          isHidden={isNotStarted}
+          isGray={isComplete || isOpponentClaimed}
           countInfo={
             widget.hasInsetCount
-              ? { hasCheck: false, count: 3, font: widget.font }
+              ? { hasCheck: isComplete, count, font: widget.font }
               : undefined
           }
         />
       );
-    case "general_count":
-      return <StandaloneGeneralCount widget={widget} />;
-    case "recent_game_timer":
-      return (
-        <StandaloneText
-          widget={widget}
-          text={getDurationText(
-            getSampleRecentGameSeconds(widget.recentGameNumber) * 1000,
-            false,
-          )}
-        />
-      );
+    }
     case "match_timer":
       return (
         <StandaloneText
           widget={widget}
-          text={getDurationText(SAMPLE_MATCH_DURATION_MS, false)}
+          color={getWidgetColor(widget.color, match)}
+          text={
+            <SyncedTimer
+              timerState={match.timerState}
+              showStart={widget.showStart}
+            />
+          }
         />
       );
     case "player_score": {
-      const score = Math.max(0, 14 - 3 * widget.playerNum);
+      const color = getPlayerColor(match, widget.playerNum);
+      const score =
+        getPlayer(match, widget.playerNum) != null
+          ? (match.boardState.getScores().get(color) ?? 0)
+          : 0;
       return (
         <StandaloneText
           widget={widget}
+          color={getWidgetColor(widget.color, match)}
           text={
-            widget.showTiebreaker ? (
+            widget.showTiebreaker && match.tiebreakWinner === color ? (
               <span style={TIEBREAKER_STYLE}>{score}</span>
             ) : (
               score
             )
           }
           className={
-            widget.hasDefaultBackground
-              ? getColorSquareClass(getSamplePlayerColor(widget.playerNum))
-              : undefined
+            widget.hasDefaultBackground ? getColorSquareClass(color) : undefined
           }
           style={widget.hasDefaultBackground ? { borderRadius: 8 } : undefined}
         />
@@ -188,14 +273,18 @@ export default function WidgetContent({ widget }: Props) {
       return (
         <StandaloneText
           widget={widget}
-          text={
-            SAMPLE_PRONOUNS[(widget.playerNum - 1) % SAMPLE_PRONOUNS.length]
-          }
+          color={getWidgetColor(widget.color, match)}
+          // TODO: use the player's pronouns once they're in the feed
+          text={getPlayer(match, widget.playerNum) != null ? "they/them" : ""}
         />
       );
     case "player_name":
       return (
-        <StandaloneText widget={widget} text={`Player ${widget.playerNum}`} />
+        <StandaloneText
+          widget={widget}
+          color={getWidgetColor(widget.color, match)}
+          text={getPlayer(match, widget.playerNum)?.name ?? ""}
+        />
       );
     case "plain_text":
       return (

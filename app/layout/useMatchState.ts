@@ -1,0 +1,130 @@
+import { useMemo } from "react";
+import type { BingosyncColor } from "../color";
+import type { FullParsedGame, NewFeed } from "../fetchFeed";
+import type { UFOPasta } from "../generator/ufoGenerator";
+import type BoardState from "../match/[id]/BoardState";
+import getFeedWithoutMistakes from "../match/[id]/getFeedWithoutMistakes";
+import getMatchResult from "../match/[id]/getMatchResult";
+import useBoardState from "../match/[id]/useBoardState";
+import type { GeneralItem } from "../room/[id]/cast/Cast";
+import type { GeneralCounts } from "../room/[id]/cast/CastPage";
+import { getGameToGoals } from "../room/[id]/cast/findAllGames";
+import type { GameToGoals } from "../room/[id]/cast/findAllGames";
+import PlayedGameState from "../room/[id]/cast/PlayedGameState";
+import useGeneralCounts from "../room/[id]/cast/useGeneralCounts";
+import getGameList from "../room/[id]/common/getGameList";
+import useGeneralGoals from "../room/[id]/common/useGeneralGoals";
+import useMembers from "../room/[id]/common/useMembers";
+import type {
+  GenericMember,
+  PlayerMember,
+} from "../room/[id]/common/useMembers";
+import usePasta from "../room/[id]/common/usePasta";
+import useSyncedTimer from "../room/[id]/common/useSyncedTimer";
+import type { SyncedTimerState } from "../room/[id]/common/useSyncedTimer";
+
+// TODO: Add audio
+const noAudio = () => {};
+
+export type MatchState = {
+  game: FullParsedGame;
+  squareNames: ReadonlyArray<string>;
+  pasta: null | UFOPasta;
+  gameList: { [game: string]: string };
+  gameToGoals: GameToGoals;
+  players: ReadonlyArray<PlayerMember>;
+  allMembers: ReadonlyMap<number, GenericMember>;
+  boardState: BoardState;
+  playedGameState: PlayedGameState;
+  generalGoals: ReadonlyArray<GeneralItem>;
+  generalCounts: GeneralCounts;
+  subcategoryIdToName: ReadonlyMap<number, string>;
+  timerState: SyncedTimerState;
+  forceReveal: () => void;
+  tiebreakWinner: null | BingosyncColor;
+};
+
+export default function useMatchState(
+  fullParsedGame: FullParsedGame,
+  feed: NewFeed,
+): MatchState {
+  const { game, squares, subcategories } = fullParsedGame;
+  const { allMembers, players } = useMembers(feed);
+  const boardStateParams = useMemo(
+    () => ({ rows: game.rows, cols: game.cols, isLockout: game.isLockout }),
+    [game.rows, game.cols, game.isLockout],
+  );
+  const boardState = useBoardState(feed, boardStateParams);
+  const pasta = usePasta(fullParsedGame);
+  const gameList = useMemo(() => getGameList(pasta), [pasta]);
+  const squareNames = useMemo(() => squares.map((s) => s.name), [squares]);
+  const gameToGoals = useMemo(
+    () =>
+      getGameToGoals(
+        squareNames,
+        Object.keys(gameList).toSorted((a, b) => b.length - a.length),
+        pasta,
+      ),
+    [squareNames, gameList, pasta],
+  );
+  const generalCounts = useGeneralCounts(feed, squares, subcategories);
+  const generalGoals = useGeneralGoals(pasta, squareNames);
+  const playedGameState = useMemo(() => PlayedGameState.fromFeed(feed), [feed]);
+  const subcategoryIdToName = useMemo(
+    () => new Map(subcategories.map((sc) => [sc.subcategoryId, sc.name])),
+    [subcategories],
+  );
+  const { timerState, forceReveal } = useSyncedTimer({
+    gameId: game.id,
+    feed,
+    playAudio: noAudio,
+    isCast: false,
+    members: allMembers,
+  });
+  const tiebreakWinner = useMemo(() => {
+    const matchResult = getMatchResult(
+      getFeedWithoutMistakes(feed, boardStateParams),
+      boardStateParams,
+    );
+    return matchResult.length > 0 && matchResult[0].winType === "Tiebreak"
+      ? matchResult[0].color
+      : null;
+  }, [feed, boardStateParams]);
+
+  return useMemo(
+    () => ({
+      game: fullParsedGame,
+      squareNames,
+      pasta,
+      gameList,
+      gameToGoals,
+      players,
+      allMembers,
+      boardState,
+      playedGameState,
+      generalGoals,
+      generalCounts,
+      subcategoryIdToName,
+      timerState,
+      forceReveal,
+      tiebreakWinner,
+    }),
+    [
+      fullParsedGame,
+      squareNames,
+      pasta,
+      gameList,
+      gameToGoals,
+      players,
+      allMembers,
+      boardState,
+      playedGameState,
+      generalGoals,
+      generalCounts,
+      subcategoryIdToName,
+      timerState,
+      forceReveal,
+      tiebreakWinner,
+    ],
+  );
+}

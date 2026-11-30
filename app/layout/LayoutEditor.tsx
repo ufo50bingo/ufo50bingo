@@ -3,9 +3,11 @@
 import { useCallback, useMemo, useState } from "react";
 import CanvasViewport from "./CanvasViewport";
 import LayoutSidebar from "./LayoutSidebar";
+import { SAMPLE_GAME } from "./sampleGame";
 import WidgetView from "./WidgetView";
 import useCanvasScale from "./useCanvasScale";
 import useEditorHistory from "./useEditorHistory";
+import useMatchState from "./useMatchState";
 import useSelection from "./useSelection";
 import useUndoRedoShortcuts from "./useUndoRedoShortcuts";
 import useWidgetInteractions from "./useWidgetInteractions";
@@ -80,6 +82,7 @@ export default function LayoutEditor(props: Props) {
   );
 
   const { widgets, commit, undo, redo } = useEditorHistory(initialWidgets);
+  const match = useMatchState(SAMPLE_GAME, SAMPLE_GAME.feed);
   const [viewportEl, setViewportEl] = useState<HTMLDivElement | null>(null);
   const scale = useCanvasScale(viewportEl, canvasWidth, canvasHeight);
   const selection = useSelection();
@@ -161,7 +164,7 @@ export default function LayoutEditor(props: Props) {
         selection={selection}
       >
         {widgets.map((widget) => (
-          <WidgetView key={widget.id} widget={widget} />
+          <WidgetView key={widget.id} widget={widget} match={match} />
         ))}
       </CanvasViewport>
     </div>

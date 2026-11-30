@@ -168,14 +168,14 @@ function generateCandidate(
     Object.keys(pasta.category_counts).map((category) => [category]);
   const tierCounts = difficultyTiers.map((tier) =>
     tier.reduce(
-      (acc, difficulty) => acc + pasta.category_counts[difficulty],
+      (acc, difficulty) => acc + (pasta.category_counts[difficulty] ?? 0),
       0,
     ),
   );
   const tierLayout = getDifficultyLayout(tierCounts, rows, cols).board;
   const categoriesByTier = difficultyTiers.map((tier) => {
     const categories: Array<string> = tier.flatMap((category) =>
-      Array(pasta.category_counts[category]).fill(category),
+      Array(pasta.category_counts[category] ?? 0).fill(category),
     );
     if (tier.length > 1) {
       shuffle(categories);

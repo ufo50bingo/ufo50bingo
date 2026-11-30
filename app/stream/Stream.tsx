@@ -28,8 +28,8 @@ export default function Stream({ game, layout }: StreamProps) {
     <div
       style={{
         position: "relative",
-        width: layout.canvasWidth,
-        height: layout.canvasHeight,
+        width: layout.width,
+        height: layout.height,
         overflow: "hidden",
       }}
     >

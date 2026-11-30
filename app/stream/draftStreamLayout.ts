@@ -1,8 +1,11 @@
 import type { Widget } from "../layout/widgetTypes";
 
 export type StreamLayout = {
-  canvasWidth: number;
-  canvasHeight: number;
+  id: number;
+  creatorId: number;
+  name: string;
+  width: number;
+  height: number;
   widgets: ReadonlyArray<Widget>;
 };
 
@@ -95,8 +98,11 @@ function getPlayerWidgets(
 }
 
 export const DRAFT_STREAM_LAYOUT: StreamLayout = {
-  canvasWidth: CANVAS_WIDTH,
-  canvasHeight: CANVAS_HEIGHT,
+  id: 0,
+  creatorId: 0,
+  name: "Draft layout",
+  width: CANVAS_WIDTH,
+  height: CANVAS_HEIGHT,
   widgets: [
     {
       id: "match-timer",

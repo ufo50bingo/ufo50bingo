@@ -1,0 +1,26 @@
+import getSql from "../getSql";
+import type { StreamLayout } from "../stream/draftStreamLayout";
+
+export default async function fetchLayout(
+  id: number,
+): Promise<null | StreamLayout> {
+  const sql = getSql(false);
+  const rows = await sql`
+    SELECT id, name, creator_id, width, height, widgets
+    FROM stream_layout
+    WHERE id = ${id}
+  `;
+  if (rows.length === 0) {
+    return null;
+  }
+  const row = rows[0];
+  return {
+    id: row.id,
+    name: row.name,
+    creatorId: row.creator_id,
+    width: row.width,
+    height: row.height,
+    // already parsed by getSql
+    widgets: row.widgets,
+  };
+}

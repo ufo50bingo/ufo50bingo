@@ -1,16 +1,29 @@
 "use client";
 
+import type { FullParsedGame } from "../fetchFeed";
 import WidgetContent, { getWidgetPositionStyle } from "../layout/WidgetContent";
-import { SAMPLE_GAME } from "../layout/sampleGame";
 import useMatchState from "../layout/useMatchState";
+import useFeedSocket from "../room/[id]/common/useFeedSocket";
 import type { StreamLayout } from "./draftStreamLayout";
 
 export type StreamProps = {
+  game: FullParsedGame;
   layout: StreamLayout;
 };
 
-export default function Stream({ layout }: StreamProps) {
-  const match = useMatchState(SAMPLE_GAME, SAMPLE_GAME.feed);
+// TODO: Add audio
+const noAudio = () => {};
+
+export default function Stream({ game, layout }: StreamProps) {
+  const { feed } = useFeedSocket({
+    gameId: game.game.id,
+    initialFeed: game.feed,
+    userId: null,
+    playAudio: noAudio,
+    token: null,
+    isPlay: false,
+  });
+  const match = useMatchState(game, feed);
   return (
     <div
       style={{

@@ -4,6 +4,11 @@ import { useCallback, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { parseBackgroundImageUrl } from "./backgroundImage";
 import CanvasViewport from "./CanvasViewport";
+import {
+  DEFAULT_CANVAS_HEIGHT,
+  DEFAULT_CANVAS_WIDTH,
+  DEFAULT_WIDGETS,
+} from "./defaultLayout";
 import LayoutSidebar from "./LayoutSidebar";
 import saveLayout from "./saveLayout";
 import { SAMPLE_GAME } from "./sampleGame";
@@ -23,59 +28,11 @@ type Props = {
   initialLayout: null | StreamLayout;
 };
 
-const initialWidgets: ReadonlyArray<Widget> = [
-  {
-    id: "1",
-    type: "plain_text",
-    x: 50,
-    y: 50,
-    z: 0,
-    width: 100,
-    height: 100,
-    text: "Random widget",
-    font: "default",
-    defaultSize: 24,
-    canShrink: true,
-    minSize: 8,
-  },
-  {
-    id: "2",
-    type: "recent_game",
-    x: 200,
-    y: 50,
-    z: 0,
-    width: 60,
-    height: 68,
-    playerNum: 1,
-    font: "default",
-    hasDefaultTimer: true,
-    recentGameNumber: 1,
-  },
-  {
-    id: "3",
-    type: "board",
-    x: 350,
-    y: 50,
-    z: 0,
-    width: 525,
-    height: 475,
-    font: "default",
-    defaultSize: 100,
-    canShrink: true,
-    minSize: 9.1,
-    color: { type: "custom_color", color: "#ffffff" },
-    squarePadding: 5,
-    borderWidth: 1,
-    borderColor: "#424242",
-    blankSquareColor: "#181818",
-  },
-];
-
 export default function LayoutEditor({ initialLayout }: Props) {
   const [name, setName] = useState(initialLayout?.name ?? "Untitled layout");
   const [canvasSize, setCanvasSize] = useState({
-    width: initialLayout?.width ?? 1920,
-    height: initialLayout?.height ?? 1080,
+    width: initialLayout?.width ?? DEFAULT_CANVAS_WIDTH,
+    height: initialLayout?.height ?? DEFAULT_CANVAS_HEIGHT,
   });
   const canvasWidth = canvasSize.width;
   const canvasHeight = canvasSize.height;
@@ -91,7 +48,7 @@ export default function LayoutEditor({ initialLayout }: Props) {
   );
 
   const { widgets, commit, undo, redo } = useEditorHistory(
-    initialLayout?.widgets ?? initialWidgets,
+    initialLayout?.widgets ?? DEFAULT_WIDGETS,
   );
   // null until a new layout is first saved
   const [layoutId, setLayoutId] = useState(initialLayout?.id ?? null);

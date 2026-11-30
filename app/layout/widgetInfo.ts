@@ -1,3 +1,4 @@
+import { getColorHex } from "../color";
 import type { Widget } from "./widgetTypes";
 
 export type WidgetType = Widget["type"];
@@ -63,6 +64,7 @@ const PLAYER_COLOR = {
   color: { type: "player_color", playerNum: 1 } as const,
 };
 const WHITE = { type: "custom_color", color: "#ffffffff" } as const;
+const RED = { type: "custom_color", color: getColorHex("red") } as const;
 
 export function createWidget(type: WidgetType, id: string, z: number): Widget {
   const base = { id, x: 0, y: 0, z, width: 200, height: 50 };
@@ -72,6 +74,9 @@ export function createWidget(type: WidgetType, id: string, z: number): Widget {
         type,
         ...base,
         ...TEXT,
+        // Board's default sizes
+        defaultSize: 14,
+        minSize: 9.1,
         color: WHITE,
         width: 525,
         height: 475,
@@ -108,7 +113,7 @@ export function createWidget(type: WidgetType, id: string, z: number): Widget {
         showTiebreaker: false,
       };
     case "match_timer":
-      return { type, ...base, ...TEXT, ...PLAYER_COLOR, showStart: true };
+      return { type, ...base, ...TEXT, color: RED, showStart: true };
     case "general_icon":
       return {
         type,

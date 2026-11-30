@@ -29,7 +29,7 @@ export default function Stream({ game, layout }: StreamProps) {
   });
   const match = useMatchState(game, feed);
   const backgroundImageUrl =
-    layout.backgroundImageUrl != null
+    layout.showBackgroundOnStream && layout.backgroundImageUrl != null
       ? parseBackgroundImageUrl(layout.backgroundImageUrl)
       : null;
   return (

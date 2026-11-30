@@ -13,8 +13,14 @@ export default async function saveLayout(
     throw new Error("You must be signed in to save a layout");
   }
   const userId = Number(session.user.id);
-  const { name, width, height, backgroundImageUrl, widgets } =
-    LAYOUT_SCHEMA.parse(layout);
+  const {
+    name,
+    width,
+    height,
+    backgroundImageUrl,
+    showBackgroundOnStream,
+    widgets,
+  } = LAYOUT_SCHEMA.parse(layout);
   const widgetsJson = JSON.stringify(widgets);
 
   const sql = getSql(false);
@@ -26,6 +32,7 @@ export default async function saveLayout(
         width,
         height,
         background_image_url,
+        show_background_on_stream,
         widgets
       ) VALUES (
         ${name},
@@ -33,6 +40,7 @@ export default async function saveLayout(
         ${width},
         ${height},
         ${backgroundImageUrl},
+        ${showBackgroundOnStream},
         ${widgetsJson}::jsonb
       )
       RETURNING id
@@ -50,6 +58,7 @@ export default async function saveLayout(
       width = ${width},
       height = ${height},
       background_image_url = ${backgroundImageUrl},
+      show_background_on_stream = ${showBackgroundOnStream},
       widgets = ${widgetsJson}::jsonb,
       date_updated = now()
     WHERE id = ${layout.id} AND creator_id = ${userId}

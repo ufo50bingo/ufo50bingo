@@ -145,5 +145,6 @@ export const LAYOUT_SCHEMA: zod.ZodType<StreamLayout> = zod.strictObject({
     .url({ protocol: /^https?$/ })
     .max(MAX_URL_LENGTH)
     .nullable(),
+  showBackgroundOnStream: zod.boolean(),
   widgets: zod.array(widget).max(MAX_WIDGETS),
 });

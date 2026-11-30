@@ -163,6 +163,8 @@ export default function LayoutEditor({ initialLayout }: Props) {
         height: canvasHeight,
         backgroundImageUrl:
           backgroundImageUrl.trim() === "" ? null : backgroundImageUrl.trim(),
+        // keeps the saved setting until the editor can change it
+        showBackgroundOnStream: initialLayout?.showBackgroundOnStream ?? true,
         widgets,
       });
       if (layoutId == null) {

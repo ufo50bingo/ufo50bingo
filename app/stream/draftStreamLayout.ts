@@ -10,6 +10,8 @@ export type StreamLayout = {
   width: number;
   height: number;
   backgroundImageUrl: null | string;
+  // otherwise it's only shown in the editor
+  showBackgroundOnStream: boolean;
   widgets: ReadonlyArray<Widget>;
 };
 
@@ -108,6 +110,7 @@ export const DRAFT_STREAM_LAYOUT: StreamLayout = {
   width: CANVAS_WIDTH,
   height: CANVAS_HEIGHT,
   backgroundImageUrl: null,
+  showBackgroundOnStream: true,
   widgets: [
     {
       id: "match-timer",

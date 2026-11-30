@@ -94,11 +94,15 @@ export function createWidget(type: WidgetType, id: string, z: number): Widget {
     case "player_pronouns":
       return { type, ...base, ...TEXT, ...PLAYER_COLOR, playerNum: 1 };
     case "player_score":
+      // same as the cast view's score square
       return {
         type,
         ...base,
         ...TEXT,
-        ...PLAYER_COLOR,
+        width: 62,
+        height: 62,
+        defaultSize: 44,
+        color: WHITE,
         playerNum: 1,
         hasDefaultBackground: true,
         showTiebreaker: false,

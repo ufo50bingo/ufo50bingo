@@ -136,7 +136,7 @@ function LayoutProperties({
       </Group>
       <TextInput
         label="Background image URL"
-        description="Stretched to fit the canvas"
+        description="Upload to a service such as imgur, then paste the direct link to the image here"
         placeholder="https://"
         value={backgroundImageUrl}
         onChange={(event) =>

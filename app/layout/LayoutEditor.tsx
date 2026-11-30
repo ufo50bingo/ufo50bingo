@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import CanvasViewport from "./CanvasViewport";
 import LayoutSidebar from "./LayoutSidebar";
+import saveLayout from "./saveLayout";
 import { SAMPLE_GAME } from "./sampleGame";
 import WidgetView from "./WidgetView";
 import useCanvasScale from "./useCanvasScale";
@@ -84,6 +85,10 @@ export default function LayoutEditor({ initialLayout }: Props) {
   const { widgets, commit, undo, redo } = useEditorHistory(
     initialLayout?.widgets ?? initialWidgets,
   );
+  // null until a new layout is first saved
+  const [layoutId, setLayoutId] = useState(initialLayout?.id ?? null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<null | string>(null);
   const match = useMatchState(SAMPLE_GAME, SAMPLE_GAME.feed);
   const [viewportEl, setViewportEl] = useState<HTMLDivElement | null>(null);
   const scale = useCanvasScale(viewportEl, canvasWidth, canvasHeight);
@@ -141,6 +146,31 @@ export default function LayoutEditor({ initialLayout }: Props) {
     [commit],
   );
 
+  const handleSave = useCallback(async () => {
+    setIsSaving(true);
+    setSaveError(null);
+    try {
+      const savedId = await saveLayout({
+        id: layoutId,
+        // the server sets the creator, so this is ignored
+        creatorId: initialLayout?.creatorId ?? 0,
+        name,
+        width: canvasWidth,
+        height: canvasHeight,
+        widgets,
+      });
+      if (layoutId == null) {
+        // show the new layout's URL without reloading the editor
+        window.history.replaceState(null, "", `/layout/${savedId}`);
+      }
+      setLayoutId(savedId);
+    } catch {
+      setSaveError("Couldn't save the layout. Make sure you're signed in.");
+    } finally {
+      setIsSaving(false);
+    }
+  }, [layoutId, initialLayout, name, canvasWidth, canvasHeight, widgets]);
+
   useUndoRedoShortcuts({ undo: handleUndo, redo: handleRedo });
 
   return (
@@ -155,6 +185,9 @@ export default function LayoutEditor({ initialLayout }: Props) {
         onDeselect={clearSelection}
         onAddWidget={handleAddWidget}
         onWidgetChange={handleWidgetChange}
+        onSave={handleSave}
+        isSaving={isSaving}
+        saveError={saveError}
       />
       <CanvasViewport
         canvasWidth={canvasWidth}

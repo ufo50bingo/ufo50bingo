@@ -29,6 +29,9 @@ type Props = {
   selectedWidgets: ReadonlyArray<Widget>;
   onDeselect: () => void;
   onWidgetChange: WidgetChangeHandler;
+  onSave: () => void;
+  isSaving: boolean;
+  saveError: null | string;
 };
 
 export default function LayoutSidebar({
@@ -41,6 +44,9 @@ export default function LayoutSidebar({
   selectedWidgets,
   onDeselect,
   onWidgetChange,
+  onSave,
+  isSaving,
+  saveError,
 }: Props) {
   return (
     <Box
@@ -62,6 +68,9 @@ export default function LayoutSidebar({
           canvasHeight={canvasHeight}
           onCanvasSizeChange={onCanvasSizeChange}
           onAddWidget={onAddWidget}
+          onSave={onSave}
+          isSaving={isSaving}
+          saveError={saveError}
         />
       ) : (
         <SelectionProperties
@@ -83,6 +92,9 @@ function LayoutProperties({
   canvasHeight,
   onCanvasSizeChange,
   onAddWidget,
+  onSave,
+  isSaving,
+  saveError,
 }: Omit<Props, "selectedWidgets" | "onDeselect" | "onWidgetChange">) {
   return (
     <Stack>
@@ -116,6 +128,14 @@ function LayoutProperties({
           ))}
         </Menu.Dropdown>
       </Menu>
+      <Button onClick={onSave} loading={isSaving} color="green">
+        Save
+      </Button>
+      {saveError != null && (
+        <Text c="red" size="sm">
+          {saveError}
+        </Text>
+      )}
     </Stack>
   );
 }

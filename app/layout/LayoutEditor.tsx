@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { parseBackgroundImageUrl } from "./backgroundImage";
 import CanvasViewport from "./CanvasViewport";
 import LayoutSidebar from "./LayoutSidebar";
 import saveLayout from "./saveLayout";
@@ -77,6 +78,9 @@ export default function LayoutEditor({ initialLayout }: Props) {
   });
   const canvasWidth = canvasSize.width;
   const canvasHeight = canvasSize.height;
+  const [backgroundImageUrl, setBackgroundImageUrl] = useState(
+    initialLayout?.backgroundImageUrl ?? "",
+  );
   const handleCanvasSizeChange = useCallback(
     (width: number, height: number) => setCanvasSize({ width, height }),
     [],
@@ -157,8 +161,8 @@ export default function LayoutEditor({ initialLayout }: Props) {
         name,
         width: canvasWidth,
         height: canvasHeight,
-        // keeps the saved image until the editor can change it
-        backgroundImageUrl: initialLayout?.backgroundImageUrl ?? null,
+        backgroundImageUrl:
+          backgroundImageUrl.trim() === "" ? null : backgroundImageUrl.trim(),
         widgets,
       });
       if (layoutId == null) {
@@ -171,7 +175,15 @@ export default function LayoutEditor({ initialLayout }: Props) {
     } finally {
       setIsSaving(false);
     }
-  }, [layoutId, initialLayout, name, canvasWidth, canvasHeight, widgets]);
+  }, [
+    layoutId,
+    initialLayout,
+    name,
+    canvasWidth,
+    canvasHeight,
+    backgroundImageUrl,
+    widgets,
+  ]);
 
   useUndoRedoShortcuts({ undo: handleUndo, redo: handleRedo });
 
@@ -183,6 +195,8 @@ export default function LayoutEditor({ initialLayout }: Props) {
         canvasWidth={canvasWidth}
         canvasHeight={canvasHeight}
         onCanvasSizeChange={handleCanvasSizeChange}
+        backgroundImageUrl={backgroundImageUrl}
+        onBackgroundImageUrlChange={setBackgroundImageUrl}
         selectedWidgets={selectedWidgets}
         onDeselect={clearSelection}
         onAddWidget={handleAddWidget}
@@ -194,6 +208,7 @@ export default function LayoutEditor({ initialLayout }: Props) {
       <CanvasViewport
         canvasWidth={canvasWidth}
         canvasHeight={canvasHeight}
+        backgroundImageUrl={parseBackgroundImageUrl(backgroundImageUrl)}
         scale={scale}
         viewportEl={viewportEl}
         onViewportRef={setViewportEl}

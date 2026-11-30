@@ -12,6 +12,7 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
+import { parseBackgroundImageUrl } from "./backgroundImage";
 import WidgetEditor from "./WidgetEditor";
 import type { WidgetChangeHandler } from "./WidgetEditor";
 import { WIDGET_TYPES, getWidgetLabel } from "./widgetInfo";
@@ -25,6 +26,8 @@ type Props = {
   canvasWidth: number;
   canvasHeight: number;
   onCanvasSizeChange: (width: number, height: number) => void;
+  backgroundImageUrl: string;
+  onBackgroundImageUrlChange: (url: string) => void;
   onAddWidget: (type: WidgetType) => void;
   selectedWidgets: ReadonlyArray<Widget>;
   onDeselect: () => void;
@@ -40,6 +43,8 @@ export default function LayoutSidebar({
   canvasWidth,
   canvasHeight,
   onCanvasSizeChange,
+  backgroundImageUrl,
+  onBackgroundImageUrlChange,
   onAddWidget,
   selectedWidgets,
   onDeselect,
@@ -67,6 +72,8 @@ export default function LayoutSidebar({
           canvasWidth={canvasWidth}
           canvasHeight={canvasHeight}
           onCanvasSizeChange={onCanvasSizeChange}
+          backgroundImageUrl={backgroundImageUrl}
+          onBackgroundImageUrlChange={onBackgroundImageUrlChange}
           onAddWidget={onAddWidget}
           onSave={onSave}
           isSaving={isSaving}
@@ -91,6 +98,8 @@ function LayoutProperties({
   canvasWidth,
   canvasHeight,
   onCanvasSizeChange,
+  backgroundImageUrl,
+  onBackgroundImageUrlChange,
   onAddWidget,
   onSave,
   isSaving,
@@ -116,6 +125,21 @@ function LayoutProperties({
           onChange={(height) => onCanvasSizeChange(canvasWidth, height)}
         />
       </Group>
+      <TextInput
+        label="Background image URL"
+        description="Stretched to fit the canvas"
+        placeholder="https://"
+        value={backgroundImageUrl}
+        onChange={(event) =>
+          onBackgroundImageUrlChange(event.currentTarget.value)
+        }
+        error={
+          backgroundImageUrl.trim() !== "" &&
+          parseBackgroundImageUrl(backgroundImageUrl) == null
+            ? "Enter an http or https URL"
+            : undefined
+        }
+      />
       <Menu position="bottom-start">
         <Menu.Target>
           <Button>Add widget</Button>

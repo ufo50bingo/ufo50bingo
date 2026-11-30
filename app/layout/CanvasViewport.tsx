@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { getBackgroundImageStyle } from "./backgroundImage";
 import SelectionControls from "./SelectionControls";
 import type { SelectionApi } from "./useSelection";
 import type { WidgetInteractionHandlers } from "./useWidgetInteractions";
@@ -9,6 +10,7 @@ import type { WidgetInteractionHandlers } from "./useWidgetInteractions";
 type Props = {
   canvasWidth: number;
   canvasHeight: number;
+  backgroundImageUrl: null | string;
   scale: number;
   viewportEl: HTMLDivElement | null;
   onViewportRef: (element: HTMLDivElement | null) => void;
@@ -20,6 +22,7 @@ type Props = {
 export default function CanvasViewport({
   canvasWidth,
   canvasHeight,
+  backgroundImageUrl,
   scale,
   viewportEl,
   onViewportRef,
@@ -62,9 +65,13 @@ export default function CanvasViewport({
             left: 0,
             transform: `scale(${scale})`,
             transformOrigin: "top left",
-            backgroundImage:
-              "repeating-conic-gradient(#ccc 0% 25%, #fff 0% 50%)",
-            backgroundSize: "40px 40px",
+            ...(backgroundImageUrl != null
+              ? getBackgroundImageStyle(backgroundImageUrl)
+              : {
+                  backgroundImage:
+                    "repeating-conic-gradient(#ccc 0% 25%, #fff 0% 50%)",
+                  backgroundSize: "40px 40px",
+                }),
           }}
         >
           {children}

@@ -24,6 +24,7 @@ import {
   IconCamera,
   IconClock,
   IconDeviceTv,
+  IconFlag,
   IconLink,
   IconList,
   IconSettings,
@@ -48,6 +49,7 @@ import useFont from "../font/useFont";
 import { useShouldShortenContext } from "../settings/ShouldShortenContext";
 import Feed from "../room/[id]/common/Feed";
 import EditVodModal from "../matches/EditVodModal";
+import EndMatchModal, { useCanEndMatch } from "../matches/EndMatchModal";
 import formatMatchDate from "../matches/formatMatchDate";
 import { getVariantText } from "../matches/matchUtil";
 import { displayTier } from "../matches/tier";
@@ -188,6 +190,8 @@ export default function SingleMatchView({ game }: Props) {
   const [showFeed, setShowFeed] = useState(false);
   const [showTimes, setShowTimes] = useState(true);
   const [isEditingVod, setIsEditingVod] = useState(false);
+  const [isEndingMatch, setIsEndingMatch] = useState(false);
+  const canEndMatch = useCanEndMatch(game.feed);
 
   const ref = useRef<HTMLDivElement>(null);
 
@@ -408,6 +412,14 @@ export default function SingleMatchView({ game }: Props) {
                     >
                       {vodLink !== "" ? "Edit" : "Add"} VOD Link
                     </Menu.Item>
+                    {canEndMatch && (
+                      <Menu.Item
+                        leftSection={<IconFlag size={16} />}
+                        onClick={() => setIsEndingMatch(true)}
+                      >
+                        End match
+                      </Menu.Item>
+                    )}
                   </Menu.Dropdown>
                 </Menu>
               </Group>
@@ -499,6 +511,14 @@ export default function SingleMatchView({ game }: Props) {
           isMobile={isMobile}
           match={game}
           onClose={() => setIsEditingVod(false)}
+        />
+      )}
+      {isEndingMatch && (
+        <EndMatchModal
+          gameId={game.game.id}
+          feed={game.feed}
+          isMobile={isMobile}
+          onClose={() => setIsEndingMatch(false)}
         />
       )}
     </>

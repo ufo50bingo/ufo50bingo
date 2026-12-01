@@ -15,6 +15,7 @@ import {
   IconBrandTwitch,
   IconBrandYoutube,
   IconEye,
+  IconFlag,
   IconMicrophone,
   IconPencil,
   IconTournament,
@@ -36,6 +37,7 @@ import { authClient } from "../authClient";
 import EditLeagueModal from "./EditLeagueModal";
 import EditVodModal from "./EditVodModal";
 import deleteMatch from "./deleteMatch";
+import EndMatchModal, { useCanEndMatch } from "./EndMatchModal";
 import { LEAGUE_SEASON } from "../createboard/leagueConstants";
 import MatchModal from "./MatchModal";
 import useTeams from "./useTeams";
@@ -62,6 +64,7 @@ export function MatchRow({ game, isMobile }: Props) {
   const [isDeletionProessing, setIsDeletionProcessing] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [isEditingLeague, setIsEditingLeague] = useState(false);
+  const [isEndingMatch, setIsEndingMatch] = useState(false);
 
   const { game: info, feed } = game;
 
@@ -89,6 +92,7 @@ export function MatchRow({ game, isMobile }: Props) {
   );
 
   const isEnded = useIsEnded(feed);
+  const canEndMatch = useCanEndMatch(feed);
   const hasWinner =
     isEnded &&
     teamsWithResults.length > 0 &&
@@ -318,6 +322,14 @@ export function MatchRow({ game, isMobile }: Props) {
               >
                 {vod?.url != null && vod?.url !== "" ? "Edit" : "Add"} VOD Link
               </Menu.Item>
+              {canEndMatch && (
+                <Menu.Item
+                  leftSection={<IconFlag size={16} />}
+                  onClick={() => setIsEndingMatch(true)}
+                >
+                  End match
+                </Menu.Item>
+              )}
               {!canEditLeague ? (
                 <Tooltip label="You can only edit Standard matches you created.">
                   {editLeagueItem}
@@ -384,6 +396,14 @@ export function MatchRow({ game, isMobile }: Props) {
             </Button>
           </Group>
         </Modal>
+      )}
+      {isEndingMatch && (
+        <EndMatchModal
+          gameId={info.id}
+          feed={feed}
+          isMobile={isMobile}
+          onClose={() => setIsEndingMatch(false)}
+        />
       )}
       {isModalOpen && (
         <MatchModal

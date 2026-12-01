@@ -98,6 +98,7 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
     name: selfMember.overrideName ?? selfMember.name,
     isInvite: selfMember.isInvite,
     image: selfMember.image,
+    pronouns: selfMember.pronouns,
   };
 
   // 525px is the width of the board, which is also the default width of the modal

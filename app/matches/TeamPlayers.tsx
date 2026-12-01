@@ -29,6 +29,7 @@ export default function TeamPlayers({
             image: null,
             color: team.color,
             isInvite: false,
+            pronouns: null,
           },
         ];
   return (

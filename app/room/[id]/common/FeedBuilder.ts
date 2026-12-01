@@ -188,6 +188,7 @@ export default class FeedBuilder {
           isInvite: item.isInvite,
           initialTime: existing?.initialTime ?? item.time,
           image: item.image,
+          pronouns: item.pronouns,
         });
         if (existing == null || this.disconnected.has(item.userId)) {
           this.disconnected.delete(item.userId);

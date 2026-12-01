@@ -279,8 +279,7 @@ export default function WidgetContent({ widget, match, display }: Props) {
         <StandaloneText
           widget={widget}
           color={getWidgetColor(widget.color, match)}
-          // TODO: use the player's pronouns once they're in the feed
-          text={getPlayer(match, widget.playerNum) != null ? "they/them" : ""}
+          text={getPlayer(match, widget.playerNum)?.pronouns ?? ""}
         />
       );
     case "player_name":

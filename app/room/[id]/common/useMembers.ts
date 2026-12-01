@@ -11,6 +11,7 @@ export interface CasterMember {
 
 export interface PlayerMember extends CasterMember {
   color: BingosyncColor;
+  pronouns: null | string;
 }
 
 export type GenericMember = {
@@ -21,6 +22,7 @@ export type GenericMember = {
   initialTime: number;
   isInvite: boolean;
   image: null | string;
+  pronouns: null | string;
 };
 
 export default function useMembers(feed: NewFeed): {
@@ -43,6 +45,7 @@ export default function useMembers(feed: NewFeed): {
           isInvite: item.isInvite,
           initialTime: existing?.initialTime ?? item.time,
           image: item.image,
+          pronouns: item.pronouns,
         });
         disconnected.delete(item.userId);
       } else if (item.type === "player_color_change") {
@@ -90,6 +93,7 @@ export default function useMembers(feed: NewFeed): {
           isInvite: member.isInvite,
           color: member.color,
           image: member.image,
+          pronouns: member.pronouns,
         });
       } else {
         casters.push({

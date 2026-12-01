@@ -132,6 +132,15 @@ const widget: zod.ZodType<Widget> = zod.discriminatedUnion("type", [
     type: zod.literal("plain_text"),
     text: zod.string().max(MAX_TEXT_LENGTH),
   }),
+  zod.strictObject({
+    ...base,
+    font,
+    defaultSize: zod.number().positive(),
+    type: zod.literal("feed"),
+    borderWidth: zod.number().nonnegative(),
+    borderColor: shortString,
+    backgroundColor: shortString,
+  }),
 ]);
 
 const sound = zod

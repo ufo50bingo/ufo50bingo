@@ -116,24 +116,14 @@ export default function WidgetEditor({
         />
       )}
 
-      {widget.type === "board" && (
+      {"borderWidth" in widget && (
         <Group grow gap="xs">
-          <NumberField
-            label="Square padding"
-            min={0}
-            value={widget.squarePadding}
-            onChange={(squarePadding) => onChange({ ...widget, squarePadding })}
-          />
           <NumberField
             label="Border width"
             min={0}
             value={widget.borderWidth}
             onChange={(borderWidth) => onChange({ ...widget, borderWidth })}
           />
-        </Group>
-      )}
-      {widget.type === "board" && (
-        <Group grow gap="xs">
           <ColorInput
             key={widget.borderColor}
             label="Border color"
@@ -142,6 +132,16 @@ export default function WidgetEditor({
             onBlur={commitTextOnBlur(widget.borderColor, (borderColor) =>
               onChange({ ...widget, borderColor }),
             )}
+          />
+        </Group>
+      )}
+      {widget.type === "board" && (
+        <Group grow gap="xs">
+          <NumberField
+            label="Square padding"
+            min={0}
+            value={widget.squarePadding}
+            onChange={(squarePadding) => onChange({ ...widget, squarePadding })}
           />
           <ColorInput
             key={widget.blankSquareColor}
@@ -154,6 +154,17 @@ export default function WidgetEditor({
             )}
           />
         </Group>
+      )}
+      {"backgroundColor" in widget && (
+        <ColorInput
+          key={widget.backgroundColor}
+          label="Background color"
+          defaultValue={widget.backgroundColor}
+          format="hexa"
+          onBlur={commitTextOnBlur(widget.backgroundColor, (backgroundColor) =>
+            onChange({ ...widget, backgroundColor }),
+          )}
+        />
       )}
 
       {"playerNum" in widget && (

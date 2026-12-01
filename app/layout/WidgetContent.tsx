@@ -14,6 +14,7 @@ import SyncedTimer from "../room/[id]/common/SyncedTimer";
 import SyncedTimerBoardCover from "../room/[id]/common/SyncedTimerBoardCover";
 import type { PlayerMember } from "../room/[id]/common/useMembers";
 import type { DisplaySettings } from "../stream/draftStreamLayout";
+import StandaloneFeed from "./StandaloneFeed";
 import StandaloneGeneralCount from "./StandaloneGeneralCount";
 import StandaloneText from "./StandaloneText";
 import type { MatchState } from "./useMatchState";
@@ -301,6 +302,16 @@ export default function WidgetContent({ widget, match, display }: Props) {
         >
           {widget.text}
         </div>
+      );
+    case "feed":
+      return (
+        <StandaloneFeed
+          widget={widget}
+          feed={match.feed}
+          boardStateParams={game}
+          squareNames={match.squareNames}
+          members={match.allMembers}
+        />
       );
     default:
       widget satisfies never;

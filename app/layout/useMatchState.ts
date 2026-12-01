@@ -29,6 +29,7 @@ const noAudio = () => {};
 
 export type MatchState = {
   game: FullParsedGame;
+  feed: NewFeed;
   squareNames: ReadonlyArray<string>;
   pasta: null | UFOPasta;
   iconSets: ReadonlyArray<string>;
@@ -97,6 +98,7 @@ export default function useMatchState(
   return useMemo(
     () => ({
       game: fullParsedGame,
+      feed,
       squareNames,
       pasta,
       iconSets,
@@ -115,6 +117,7 @@ export default function useMatchState(
     }),
     [
       fullParsedGame,
+      feed,
       squareNames,
       pasta,
       iconSets,

@@ -95,6 +95,13 @@ export interface PlayerName extends BaseWidget, CanShrinkFont, HasColor {
   allowCustomName: boolean;
 }
 
+export interface LayoutFeed extends BaseWidget, HasFontWithSize {
+  type: "feed";
+  borderWidth: number;
+  borderColor: string;
+  backgroundColor: string;
+}
+
 export type Widget =
   | RecentGame
   | RecentGameTimer
@@ -105,4 +112,5 @@ export type Widget =
   | GeneralCount
   | PlayerPronouns
   | PlayerName
-  | PlainText;
+  | PlainText
+  | LayoutFeed;

@@ -13,6 +13,7 @@ export const WIDGET_TYPES: ReadonlyArray<WidgetType> = [
   "general_count",
   "recent_game",
   "recent_game_timer",
+  "feed",
 ];
 
 export function getWidgetLabel(type: WidgetType): string {
@@ -37,6 +38,8 @@ export function getWidgetLabel(type: WidgetType): string {
       return "Player Name";
     case "plain_text":
       return "Plain Text";
+    case "feed":
+      return "Feed";
   }
 }
 
@@ -53,6 +56,7 @@ export function isAspectRatioLocked(type: WidgetType): boolean {
     case "player_pronouns":
     case "player_name":
     case "plain_text":
+    case "feed":
       return false;
   }
 }
@@ -152,6 +156,19 @@ export function createWidget(type: WidgetType, id: string, z: number): Widget {
         ...PLAYER_COLOR,
         playerNum: 1,
         recentGameNumber: 1,
+      };
+    case "feed":
+      // same as the cast view's feed
+      return {
+        type,
+        ...base,
+        ...FONT,
+        width: 356,
+        height: 400,
+        defaultSize: 16,
+        borderWidth: 1,
+        borderColor: "#424242",
+        backgroundColor: "#2e2e2e",
       };
   }
 }

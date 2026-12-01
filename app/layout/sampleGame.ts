@@ -113,7 +113,7 @@ function getMember(
     name,
     overrideName: null,
     image: null,
-    pronouns: null,
+    pronouns: "they/them",
   };
 }
 

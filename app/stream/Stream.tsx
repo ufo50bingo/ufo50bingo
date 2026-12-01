@@ -8,6 +8,7 @@ import {
 import WidgetContent, { getWidgetPositionStyle } from "../layout/WidgetContent";
 import useMatchState from "../layout/useMatchState";
 import useFeedSocket from "../room/[id]/common/useFeedSocket";
+import useSoundPlayer from "../room/[id]/play/useSoundPlayer";
 import type { StreamLayout } from "./draftStreamLayout";
 
 export type StreamProps = {
@@ -15,16 +16,14 @@ export type StreamProps = {
   layout: StreamLayout;
 };
 
-// TODO: Add audio
-const noAudio = () => {};
-
 export default function Stream({ game, layout }: StreamProps) {
+  const playAudio = useSoundPlayer(layout.settings.sounds);
   const { feed } = useFeedSocket({
     gameId: game.game.id,
     initialFeed: game.feed,
     boardStateParams: game.game,
     userId: null,
-    playAudio: noAudio,
+    playAudio,
     token: null,
     isPlay: false,
   });

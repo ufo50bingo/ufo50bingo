@@ -1,4 +1,6 @@
 import { Metadata } from "next";
+import getSession from "../getSession";
+import fetchUserLayouts from "./fetchUserLayouts";
 import NewLayout from "./NewLayout";
 
 export const metadata: Metadata = {
@@ -6,6 +8,9 @@ export const metadata: Metadata = {
   description: "Edit your casting layout",
 };
 
-export default function LayoutPage() {
-  return <NewLayout />;
+export default async function LayoutPage() {
+  const session = await getSession();
+  const layouts =
+    session != null ? await fetchUserLayouts(Number(session.user.id)) : [];
+  return <NewLayout layouts={layouts} />;
 }

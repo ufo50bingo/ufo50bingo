@@ -47,6 +47,7 @@ export default function SelectionControls({
         rootContainer={viewportEl}
         dragContainer={viewportEl}
         selectableTargets={[".editor-widget"]}
+        hitRate={85}
         selectByClick
         selectFromInside
         continueSelect={false}

@@ -123,7 +123,6 @@ export function createWidget(type: WidgetType, id: string, z: number): Widget {
         playerNum: 1,
         generalNumber: 1,
         hasInsetCount: true,
-        iconSet: "WinnerBit",
       };
     case "general_count":
       return {

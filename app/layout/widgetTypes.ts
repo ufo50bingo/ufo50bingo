@@ -69,7 +69,6 @@ export interface GeneralIcon extends BaseWidget, HasFont {
   playerNum: number;
   generalNumber: number;
   hasInsetCount: boolean;
-  iconSet: string;
 }
 
 export interface GeneralCount extends BaseWidget, CanShrinkFont, HasColor {

@@ -45,6 +45,7 @@ type Props = {
   setSoundChoices: SetSoundChoices;
   displaySettings: DisplaySettings;
   onDisplaySettingsChange: (displaySettings: DisplaySettings) => void;
+  iconSets: ReadonlyArray<string>;
   previewMatch: PreviewMatch;
   onAddWidget: (type: WidgetType) => void;
   selectedWidgets: ReadonlyArray<Widget>;
@@ -69,6 +70,7 @@ export default function LayoutSidebar({
   setSoundChoices,
   displaySettings,
   onDisplaySettingsChange,
+  iconSets,
   previewMatch,
   onAddWidget,
   selectedWidgets,
@@ -105,6 +107,7 @@ export default function LayoutSidebar({
           setSoundChoices={setSoundChoices}
           displaySettings={displaySettings}
           onDisplaySettingsChange={onDisplaySettingsChange}
+          iconSets={iconSets}
           previewMatch={previewMatch}
           onAddWidget={onAddWidget}
           onSave={onSave}
@@ -138,6 +141,7 @@ function LayoutProperties({
   setSoundChoices,
   displaySettings,
   onDisplaySettingsChange,
+  iconSets,
   previewMatch,
   onAddWidget,
   onSave,
@@ -190,6 +194,7 @@ function LayoutProperties({
         <DisplaySettingsSection
           displaySettings={displaySettings}
           onChange={onDisplaySettingsChange}
+          iconSets={iconSets}
         />
         <NotificationsSection
           soundChoices={soundChoices}

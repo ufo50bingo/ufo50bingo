@@ -205,6 +205,7 @@ export default function LayoutEditor({
         soundChoices={soundChoices}
         displaySettings={displaySettings}
         onDisplaySettingsChange={setDisplaySettings}
+        iconSets={match.iconSets}
         setSoundChoices={soundChoiceSetters}
         previewMatch={previewMatch}
         selectedWidgets={selectedWidgets}

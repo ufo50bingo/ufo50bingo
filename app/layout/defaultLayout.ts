@@ -78,7 +78,6 @@ function getPlayerWidgets(
           playerNum,
           generalNumber: index + 1,
           hasInsetCount: false,
-          iconSet: "WinnerBit",
         },
         {
           id: `p${playerNum}-general-count-${index + 1}`,

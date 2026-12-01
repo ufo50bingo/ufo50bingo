@@ -5,6 +5,7 @@ import type { BingosyncColor } from "../color";
 import { getFontFamily } from "../font/getFontClassname";
 import playedGameClasses from "../room/[id]/cast/PlayedGame.module.css";
 import GeneralIcon from "../room/[id]/cast/GeneralIcon";
+import { pickIconSet } from "../room/[id]/cast/iconSets";
 import PlayedGame from "../room/[id]/cast/PlayedGame";
 import PlayedGameDuration from "../room/[id]/cast/PlayedGameDuration";
 import type { TPlayedGame } from "../room/[id]/cast/PlayedGameState";
@@ -224,7 +225,7 @@ export default function WidgetContent({ widget, match, display }: Props) {
       return (
         <GeneralIcon
           foundGoal={general.foundGoal}
-          iconType={widget.iconSet}
+          iconType={pickIconSet(display.iconSet, match.iconSets)}
           isHidden={isNotStarted}
           isGray={isComplete || isOpponentClaimed}
           countInfo={

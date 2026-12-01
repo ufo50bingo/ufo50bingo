@@ -102,7 +102,6 @@ const widget: zod.ZodType<Widget> = zod.discriminatedUnion("type", [
     playerNum,
     generalNumber: zod.int().positive(),
     hasInsetCount: zod.boolean(),
-    iconSet: shortString,
   }),
   zod.strictObject({
     ...base,
@@ -163,6 +162,7 @@ export const LAYOUT_SCHEMA: zod.ZodType<StreamLayout> = zod.strictObject({
     display: zod.strictObject({
       shortenGoals: zod.boolean(),
       shownDifficulties: zod.array(zod.enum(ORDERED_DIFFICULTY)),
+      iconSet: shortString,
     }),
     previewMatchId: zod.int().positive().nullable(),
   }),

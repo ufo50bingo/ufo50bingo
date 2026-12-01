@@ -1,5 +1,6 @@
 import type { Difficulty } from "../goals";
 import type { Widget } from "../layout/widgetTypes";
+import { BUILT_IN_ICON_SETS } from "../room/[id]/cast/iconSets";
 import type { SoundChoices } from "../room/[id]/common/NotificationsSection";
 
 export const MIN_CANVAS_SIZE = 1;
@@ -27,6 +28,8 @@ export type StreamLayoutSettings = {
 export type DisplaySettings = {
   shortenGoals: boolean;
   shownDifficulties: ReadonlyArray<Difficulty>;
+  // falls back to the match's first icon set if it doesn't have this one
+  iconSet: string;
 };
 
 export const DEFAULT_LAYOUT_SETTINGS: StreamLayoutSettings = {
@@ -34,6 +37,7 @@ export const DEFAULT_LAYOUT_SETTINGS: StreamLayoutSettings = {
   display: {
     shortenGoals: false,
     shownDifficulties: ["easy", "veryhard", "general"],
+    iconSet: BUILT_IN_ICON_SETS[0],
   },
   previewMatchId: null,
 };
@@ -63,7 +67,6 @@ function getPlayerWidgets(
     playerNum,
     generalNumber: index + 1,
     hasInsetCount: true,
-    iconSet: "WinnerBit",
   }));
   const recentGames = Array.from({ length: 4 }, (_, index): Widget => ({
     id: `p${playerNum}-recent-${index + 1}`,

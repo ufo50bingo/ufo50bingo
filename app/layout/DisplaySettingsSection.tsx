@@ -1,16 +1,19 @@
-import { Accordion, Alert, Checkbox, Stack, Text } from "@mantine/core";
+import { Accordion, Alert, Checkbox, Select, Stack, Text } from "@mantine/core";
 import { IconAlertSquareRounded } from "@tabler/icons-react";
 import { DIFFICULTY_NAMES, ORDERED_DIFFICULTY } from "../goals";
+import { pickIconSet } from "../room/[id]/cast/iconSets";
 import type { DisplaySettings } from "../stream/draftStreamLayout";
 
 type Props = {
   displaySettings: DisplaySettings;
   onChange: (displaySettings: DisplaySettings) => void;
+  iconSets: ReadonlyArray<string>;
 };
 
 export default function DisplaySettingsSection({
   displaySettings,
   onChange,
+  iconSets,
 }: Props) {
   const { shortenGoals, shownDifficulties } = displaySettings;
   return (
@@ -53,6 +56,18 @@ export default function DisplaySettingsSection({
               label={DIFFICULTY_NAMES[difficulty]}
             />
           ))}
+          {iconSets.length > 1 && (
+            <Select
+              label="Icon type"
+              data={iconSets}
+              value={pickIconSet(displaySettings.iconSet, iconSets)}
+              onChange={(iconSet) => {
+                if (iconSet != null) {
+                  onChange({ ...displaySettings, iconSet });
+                }
+              }}
+            />
+          )}
         </Stack>
       </Accordion.Panel>
     </Accordion.Item>

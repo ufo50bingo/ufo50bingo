@@ -2,7 +2,6 @@
 
 import type { FocusEvent } from "react";
 import {
-  Autocomplete,
   ColorInput,
   Group,
   NumberInput,
@@ -12,14 +11,10 @@ import {
   Textarea,
 } from "@mantine/core";
 import LayoutFontSelector from "./LayoutFontSelector";
-import { STANDARD_UFO } from "../pastas/standardUfo";
-import { getPastaIconSets } from "../room/[id]/cast/iconSets";
 import { isAspectRatioLocked } from "./widgetInfo";
 import type { Widget } from "./widgetTypes";
 
 export type WidgetChangeHandler = (widget: Widget) => void;
-
-const ICON_SETS = getPastaIconSets(STANDARD_UFO);
 
 type Props = {
   widget: Widget;
@@ -185,17 +180,6 @@ export default function WidgetEditor({
           min={1}
           value={widget.generalNumber}
           onChange={(generalNumber) => onChange({ ...widget, generalNumber })}
-        />
-      )}
-      {widget.type === "general_icon" && (
-        <Autocomplete
-          key={widget.iconSet}
-          label="Icon set"
-          data={ICON_SETS}
-          defaultValue={widget.iconSet}
-          onBlur={commitTextOnBlur(widget.iconSet, (iconSet) =>
-            onChange({ ...widget, iconSet }),
-          )}
         />
       )}
 

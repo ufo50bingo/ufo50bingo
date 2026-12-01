@@ -12,6 +12,7 @@ import { getGameToGoals } from "../room/[id]/cast/findAllGames";
 import type { GameToGoals } from "../room/[id]/cast/findAllGames";
 import PlayedGameState from "../room/[id]/cast/PlayedGameState";
 import useGeneralCounts from "../room/[id]/cast/useGeneralCounts";
+import { getPastaIconSets } from "../room/[id]/cast/iconSets";
 import getGameList from "../room/[id]/common/getGameList";
 import useGeneralGoals from "../room/[id]/common/useGeneralGoals";
 import useMembers from "../room/[id]/common/useMembers";
@@ -30,6 +31,7 @@ export type MatchState = {
   game: FullParsedGame;
   squareNames: ReadonlyArray<string>;
   pasta: null | UFOPasta;
+  iconSets: ReadonlyArray<string>;
   gameList: { [game: string]: string };
   gameToGoals: GameToGoals;
   players: ReadonlyArray<PlayerMember>;
@@ -56,6 +58,7 @@ export default function useMatchState(
   );
   const boardState = useBoardState(feed, boardStateParams);
   const pasta = usePasta(fullParsedGame);
+  const iconSets = useMemo(() => getPastaIconSets(pasta), [pasta]);
   const gameList = useMemo(() => getGameList(pasta), [pasta]);
   const squareNames = useMemo(() => squares.map((s) => s.name), [squares]);
   const gameToGoals = useMemo(
@@ -96,6 +99,7 @@ export default function useMatchState(
       game: fullParsedGame,
       squareNames,
       pasta,
+      iconSets,
       gameList,
       gameToGoals,
       players,
@@ -113,6 +117,7 @@ export default function useMatchState(
       fullParsedGame,
       squareNames,
       pasta,
+      iconSets,
       gameList,
       gameToGoals,
       players,

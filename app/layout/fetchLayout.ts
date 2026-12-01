@@ -1,4 +1,5 @@
 import getSql from "../getSql";
+import { DEFAULT_LAYOUT_SETTINGS } from "../stream/draftStreamLayout";
 import type { StreamLayout } from "../stream/draftStreamLayout";
 
 export default async function fetchLayout(
@@ -25,6 +26,7 @@ export default async function fetchLayout(
     showBackgroundOnStream: row.show_background_on_stream,
     // already parsed by getSql
     widgets: row.widgets,
-    settings: row.settings,
+    // fills in settings added after the layout was saved
+    settings: { ...DEFAULT_LAYOUT_SETTINGS, ...row.settings },
   };
 }

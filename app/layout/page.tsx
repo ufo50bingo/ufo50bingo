@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function LayoutPage() {
-  return <LayoutEditorClient initialLayout={null} />;
+  return <LayoutEditorClient initialLayout={null} initialPreviewGame={null} />;
 }

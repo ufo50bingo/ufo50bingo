@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { parseBackgroundImageUrl } from "./backgroundImage";
+import type { FullParsedGame } from "../fetchFeed";
 import CanvasViewport from "./CanvasViewport";
 import {
   DEFAULT_CANVAS_HEIGHT,
@@ -28,9 +29,13 @@ import type { SetSoundChoices } from "../room/[id]/common/NotificationsSection";
 
 type Props = {
   initialLayout: null | StreamLayout;
+  initialPreviewGame: null | FullParsedGame;
 };
 
-export default function LayoutEditor({ initialLayout }: Props) {
+export default function LayoutEditor({
+  initialLayout,
+  initialPreviewGame,
+}: Props) {
   const [name, setName] = useState(initialLayout?.name ?? "Untitled layout");
   const [canvasSize, setCanvasSize] = useState({
     width: initialLayout?.width ?? DEFAULT_CANVAS_WIDTH,
@@ -68,7 +73,7 @@ export default function LayoutEditor({ initialLayout }: Props) {
   const [layoutId, setLayoutId] = useState(initialLayout?.id ?? null);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<null | string>(null);
-  const previewMatch = usePreviewMatch();
+  const previewMatch = usePreviewMatch(initialPreviewGame);
   const match = useMatchState(previewMatch.game, previewMatch.game.feed);
   const [viewportEl, setViewportEl] = useState<HTMLDivElement | null>(null);
   const scale = useCanvasScale(viewportEl, canvasWidth, canvasHeight);
@@ -150,7 +155,10 @@ export default function LayoutEditor({ initialLayout }: Props) {
           backgroundImageUrl.trim() === "" ? null : backgroundImageUrl.trim(),
         showBackgroundOnStream,
         widgets,
-        settings: { sounds: soundChoices },
+        settings: {
+          sounds: soundChoices,
+          previewMatchId: previewMatch.matchId,
+        },
       });
       if (layoutId == null) {
         // show the new layout's URL without reloading the editor
@@ -172,6 +180,7 @@ export default function LayoutEditor({ initialLayout }: Props) {
     showBackgroundOnStream,
     widgets,
     soundChoices,
+    previewMatch.matchId,
   ]);
 
   useUndoRedoShortcuts({ undo: handleUndo, redo: handleRedo });

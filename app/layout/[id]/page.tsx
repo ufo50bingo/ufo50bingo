@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import fetchLayout from "../fetchLayout";
+import fetchPreviewGame from "../fetchPreviewGame";
 import LayoutEditorClient from "../LayoutEditorClient";
 
 export const metadata: Metadata = {
@@ -22,5 +23,13 @@ export default async function SavedLayoutPage({
   if (layout == null) {
     notFound();
   }
-  return <LayoutEditorClient initialLayout={layout} />;
+  const { previewMatchId } = layout.settings;
+  const initialPreviewGame =
+    previewMatchId != null ? await fetchPreviewGame(previewMatchId) : null;
+  return (
+    <LayoutEditorClient
+      initialLayout={layout}
+      initialPreviewGame={initialPreviewGame}
+    />
+  );
 }

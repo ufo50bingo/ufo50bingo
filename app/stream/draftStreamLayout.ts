@@ -19,10 +19,12 @@ export type StreamLayout = {
 
 export type StreamLayoutSettings = {
   sounds: SoundChoices;
+  previewMatchId: null | number;
 };
 
 export const DEFAULT_LAYOUT_SETTINGS: StreamLayoutSettings = {
   sounds: { pause: "Alarm 1", square: "Chime 1", chat: "Chime 2" },
+  previewMatchId: null,
 };
 
 const CANVAS_WIDTH = 1920;

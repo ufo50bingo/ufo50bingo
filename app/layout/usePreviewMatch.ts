@@ -11,8 +11,10 @@ export type PreviewMatch = {
   load: (matchId: null | number) => Promise<void>;
 };
 
-export default function usePreviewMatch(): PreviewMatch {
-  const [game, setGame] = useState<null | FullParsedGame>(null);
+export default function usePreviewMatch(
+  initialGame: null | FullParsedGame,
+): PreviewMatch {
+  const [game, setGame] = useState(initialGame);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<null | string>(null);
 

@@ -159,5 +159,6 @@ export const LAYOUT_SCHEMA: zod.ZodType<StreamLayout> = zod.strictObject({
       square: sound,
       chat: sound,
     }),
+    previewMatchId: zod.int().positive().nullable(),
   }),
 });

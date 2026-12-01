@@ -260,7 +260,7 @@ function PreviewMatchInput({ previewMatch }: { previewMatch: PreviewMatch }) {
   );
 }
 
-function CanvasSizeInput({
+export function CanvasSizeInput({
   label,
   value,
   onChange,

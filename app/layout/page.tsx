@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import LayoutEditorClient from "./LayoutEditorClient";
+import NewLayout from "./NewLayout";
 
 export const metadata: Metadata = {
   title: "UFO 50 Bingo Layout Editor",
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function LayoutPage() {
-  return <LayoutEditorClient initialLayout={null} initialPreviewGame={null} />;
+  return <NewLayout />;
 }

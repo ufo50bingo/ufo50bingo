@@ -2,6 +2,7 @@ import zod from "zod";
 import { SOUNDS } from "../room/[id]/common/sounds";
 import type { Sound } from "../room/[id]/common/sounds";
 import { LAYOUT_FONT_OPTIONS } from "../font/fontOptions";
+import { ORDERED_DIFFICULTY } from "../goals";
 import type { LayoutFont } from "../font/fontOptions";
 import { MAX_CANVAS_SIZE, MIN_CANVAS_SIZE } from "../stream/draftStreamLayout";
 import type { StreamLayout } from "../stream/draftStreamLayout";
@@ -158,6 +159,10 @@ export const LAYOUT_SCHEMA: zod.ZodType<StreamLayout> = zod.strictObject({
       pause: sound,
       square: sound,
       chat: sound,
+    }),
+    display: zod.strictObject({
+      shortenGoals: zod.boolean(),
+      shownDifficulties: zod.array(zod.enum(ORDERED_DIFFICULTY)),
     }),
     previewMatchId: zod.int().positive().nullable(),
   }),

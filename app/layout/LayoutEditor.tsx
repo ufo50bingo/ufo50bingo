@@ -52,6 +52,9 @@ export default function LayoutEditor({
   const [soundChoices, setSoundChoices] = useState(
     initialLayout?.settings.sounds ?? DEFAULT_LAYOUT_SETTINGS.sounds,
   );
+  const [displaySettings, setDisplaySettings] = useState(
+    initialLayout?.settings.display ?? DEFAULT_LAYOUT_SETTINGS.display,
+  );
   const soundChoiceSetters = useMemo(
     (): SetSoundChoices => ({
       setPause: (pause) => setSoundChoices((sounds) => ({ ...sounds, pause })),
@@ -157,6 +160,7 @@ export default function LayoutEditor({
         widgets,
         settings: {
           sounds: soundChoices,
+          display: displaySettings,
           previewMatchId: previewMatch.matchId,
         },
       });
@@ -180,6 +184,7 @@ export default function LayoutEditor({
     showBackgroundOnStream,
     widgets,
     soundChoices,
+    displaySettings,
     previewMatch.matchId,
   ]);
 
@@ -198,6 +203,8 @@ export default function LayoutEditor({
         showBackgroundOnStream={showBackgroundOnStream}
         onShowBackgroundOnStreamChange={setShowBackgroundOnStream}
         soundChoices={soundChoices}
+        displaySettings={displaySettings}
+        onDisplaySettingsChange={setDisplaySettings}
         setSoundChoices={soundChoiceSetters}
         previewMatch={previewMatch}
         selectedWidgets={selectedWidgets}
@@ -219,7 +226,12 @@ export default function LayoutEditor({
         selection={selection}
       >
         {widgets.map((widget) => (
-          <WidgetView key={widget.id} widget={widget} match={match} />
+          <WidgetView
+            key={widget.id}
+            widget={widget}
+            match={match}
+            display={displaySettings}
+          />
         ))}
       </CanvasViewport>
     </div>

@@ -21,6 +21,7 @@ import type {
   SoundChoices,
 } from "../room/[id]/common/NotificationsSection";
 import { parseBackgroundImageUrl } from "./backgroundImage";
+import DisplaySettingsSection from "./DisplaySettingsSection";
 import WidgetEditor from "./WidgetEditor";
 import type { WidgetChangeHandler } from "./WidgetEditor";
 import { WIDGET_TYPES, getWidgetLabel } from "./widgetInfo";
@@ -28,6 +29,7 @@ import type { WidgetType } from "./widgetInfo";
 import type { PreviewMatch } from "./usePreviewMatch";
 import type { Widget } from "./widgetTypes";
 import { MAX_CANVAS_SIZE, MIN_CANVAS_SIZE } from "../stream/draftStreamLayout";
+import type { DisplaySettings } from "../stream/draftStreamLayout";
 
 type Props = {
   name: string;
@@ -41,6 +43,8 @@ type Props = {
   onShowBackgroundOnStreamChange: (show: boolean) => void;
   soundChoices: SoundChoices;
   setSoundChoices: SetSoundChoices;
+  displaySettings: DisplaySettings;
+  onDisplaySettingsChange: (displaySettings: DisplaySettings) => void;
   previewMatch: PreviewMatch;
   onAddWidget: (type: WidgetType) => void;
   selectedWidgets: ReadonlyArray<Widget>;
@@ -63,6 +67,8 @@ export default function LayoutSidebar({
   onShowBackgroundOnStreamChange,
   soundChoices,
   setSoundChoices,
+  displaySettings,
+  onDisplaySettingsChange,
   previewMatch,
   onAddWidget,
   selectedWidgets,
@@ -97,6 +103,8 @@ export default function LayoutSidebar({
           onShowBackgroundOnStreamChange={onShowBackgroundOnStreamChange}
           soundChoices={soundChoices}
           setSoundChoices={setSoundChoices}
+          displaySettings={displaySettings}
+          onDisplaySettingsChange={onDisplaySettingsChange}
           previewMatch={previewMatch}
           onAddWidget={onAddWidget}
           onSave={onSave}
@@ -128,6 +136,8 @@ function LayoutProperties({
   onShowBackgroundOnStreamChange,
   soundChoices,
   setSoundChoices,
+  displaySettings,
+  onDisplaySettingsChange,
   previewMatch,
   onAddWidget,
   onSave,
@@ -177,6 +187,10 @@ function LayoutProperties({
         }
       />
       <Accordion variant="contained">
+        <DisplaySettingsSection
+          displaySettings={displaySettings}
+          onChange={onDisplaySettingsChange}
+        />
         <NotificationsSection
           soundChoices={soundChoices}
           setSoundChoices={setSoundChoices}

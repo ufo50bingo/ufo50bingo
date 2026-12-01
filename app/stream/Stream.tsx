@@ -46,7 +46,11 @@ export default function Stream({ game, layout }: StreamProps) {
     >
       {layout.widgets.map((widget) => (
         <div key={widget.id} style={getWidgetPositionStyle(widget)}>
-          <WidgetContent widget={widget} match={match} />
+          <WidgetContent
+            widget={widget}
+            match={match}
+            display={layout.settings.display}
+          />
         </div>
       ))}
     </div>

@@ -1,3 +1,4 @@
+import type { Difficulty } from "../goals";
 import type { Widget } from "../layout/widgetTypes";
 import type { SoundChoices } from "../room/[id]/common/NotificationsSection";
 
@@ -19,11 +20,21 @@ export type StreamLayout = {
 
 export type StreamLayoutSettings = {
   sounds: SoundChoices;
+  display: DisplaySettings;
   previewMatchId: null | number;
+};
+
+export type DisplaySettings = {
+  shortenGoals: boolean;
+  shownDifficulties: ReadonlyArray<Difficulty>;
 };
 
 export const DEFAULT_LAYOUT_SETTINGS: StreamLayoutSettings = {
   sounds: { pause: "Alarm 1", square: "Chime 1", chat: "Chime 2" },
+  display: {
+    shortenGoals: false,
+    shownDifficulties: ["easy", "veryhard", "general"],
+  },
   previewMatchId: null,
 };
 

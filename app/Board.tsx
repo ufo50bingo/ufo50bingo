@@ -42,6 +42,7 @@ type Props = {
   maxFontSize?: number;
   minFontSize?: number;
   canShowRecent?: boolean;
+  shouldShorten?: boolean;
   squarePadding?: number;
   borderWidth?: number;
   borderColor?: string;
@@ -164,6 +165,7 @@ export default function Board({
   maxFontSize = 14,
   minFontSize = 9.1,
   canShowRecent = true,
+  shouldShorten: shouldShortenOverride,
   squarePadding = 5,
   borderWidth = 1,
   borderColor = DEFAULT_BORDER_COLOR,
@@ -203,7 +205,8 @@ export default function Board({
   }, [squareColors, viewerColor, canShowRecent]);
 
   const shouldShorten =
-    castInfo != null ? shouldShortenCast : shouldShortenPlay;
+    shouldShortenOverride ??
+    (castInfo != null ? shouldShortenCast : shouldShortenPlay);
 
   const rightClickHighlights = useMemo(() => {
     if (

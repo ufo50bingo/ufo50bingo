@@ -12,6 +12,7 @@ import NotStartedBoardCover from "../room/[id]/common/NotStartedBoardCover";
 import SyncedTimer from "../room/[id]/common/SyncedTimer";
 import SyncedTimerBoardCover from "../room/[id]/common/SyncedTimerBoardCover";
 import type { PlayerMember } from "../room/[id]/common/useMembers";
+import type { DisplaySettings } from "../stream/draftStreamLayout";
 import StandaloneGeneralCount from "./StandaloneGeneralCount";
 import StandaloneText from "./StandaloneText";
 import type { MatchState } from "./useMatchState";
@@ -20,6 +21,7 @@ import type { HasColor, Widget } from "./widgetTypes";
 type Props = {
   widget: Widget;
   match: MatchState;
+  display: DisplaySettings;
 };
 
 const TIEBREAKER_STYLE = {
@@ -99,7 +101,7 @@ function getCurrentGameHighlights(
   return highlights;
 }
 
-export default function WidgetContent({ widget, match }: Props) {
+export default function WidgetContent({ widget, match, display }: Props) {
   const { game } = match.game;
   const isNotStarted = match.timerState.type === "not_started";
   switch (widget.type) {
@@ -123,7 +125,8 @@ export default function WidgetContent({ widget, match }: Props) {
               />
             )
           }
-          shownDifficulties={[]}
+          shownDifficulties={display.shownDifficulties}
+          shouldShorten={display.shortenGoals}
           viewerColor={null}
           castInfo={{
             leftColor: getPlayerColor(match, 1),

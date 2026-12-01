@@ -1,4 +1,3 @@
-import { getColorHex } from "../color";
 import type { Widget } from "./widgetTypes";
 
 export const DEFAULT_CANVAS_WIDTH = 1920;
@@ -27,7 +26,7 @@ const TIMER_HEIGHT = 100;
 
 const TEXT = { font: "default", canShrink: true, minSize: 8 } as const;
 const WHITE = { type: "custom_color", color: "#ffffffff" } as const;
-const RED = { type: "custom_color", color: getColorHex("red") } as const;
+const CAST_TEXT = { type: "custom_color", color: "#c9c9c9" } as const;
 
 function getCellY(cellIndex: number, cellCount: number, height: number) {
   const cellHeight = BOARD_HEIGHT / cellCount;
@@ -178,7 +177,7 @@ export const DEFAULT_WIDGETS: ReadonlyArray<Widget> = [
     height: TIMER_HEIGHT,
     ...TEXT,
     defaultSize: 64,
-    color: RED,
+    color: CAST_TEXT,
     showStart: true,
   },
   {

@@ -46,7 +46,6 @@ interface ResizeItem {
 interface ResizeSession {
   items: ReadonlyArray<ResizeItem>;
   direction: ResizeDirection;
-  lockRatio: boolean;
   // position when resize began
   pointer: Point;
 }
@@ -179,10 +178,6 @@ export default function useWidgetInteractions({
       resizeSession.current = {
         items,
         direction,
-        // One locked widget locks the whole selection
-        lockRatio: items.some(
-          ({ target }) => target.dataset.lockAspectRatio === "true",
-        ),
         pointer,
       };
     },
@@ -216,7 +211,6 @@ export default function useWidgetInteractions({
         canvasWidth,
         canvasHeight,
         session.direction,
-        session.lockRatio,
       );
 
       session.items.forEach(({ target }, i) => {

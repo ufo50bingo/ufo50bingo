@@ -155,7 +155,6 @@ export function constrainGroupResize(
   canvasWidth: number,
   canvasHeight: number,
   direction: ResizeDirection,
-  keepRatio = false,
 ): ReadonlyArray<Rect> {
   if (start.length === 0) {
     return start;
@@ -184,7 +183,7 @@ export function constrainGroupResize(
   let sx = 1;
   let sy = 1;
 
-  if (keepRatio && xAxis != null && yAxis != null) {
+  if (xAxis != null && yAxis != null) {
     const lo = Math.max(xAxis.minScale, yAxis.minScale);
     const hi = Math.max(lo, Math.min(xAxis.maxScale, yAxis.maxScale));
 

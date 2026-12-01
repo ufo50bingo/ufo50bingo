@@ -25,8 +25,6 @@ interface CasterState extends BaseState {
   setHideByDefault: (newHideByDefault: boolean) => unknown;
   showGameSelector: boolean;
   setShowGameSelector: (newShowGameSelector: boolean) => unknown;
-  highlightCurrentGame: boolean;
-  setHighlightCurrentGame: (newHighlightCurrentGame: boolean) => unknown;
   showRecentGames: boolean;
   setShowRecentGames: (newShowRecentGames: boolean) => unknown;
 }
@@ -58,10 +56,6 @@ export default function useLocalState(gameId: number): CasterState {
   });
   const [showGameSelector, setShowGameSelector] = useLocalBool({
     key: "show_game_selector",
-    defaultValue: true,
-  });
-  const [highlightCurrentGame, setHighlightCurrentGame] = useLocalBool({
-    key: "highlight_current_game",
     defaultValue: true,
   });
   const [showRecentGames, setShowRecentGames] = useLocalBool({
@@ -97,8 +91,6 @@ export default function useLocalState(gameId: number): CasterState {
       setHideByDefault,
       showGameSelector,
       setShowGameSelector,
-      highlightCurrentGame,
-      setHighlightCurrentGame,
       showRecentGames,
       setShowRecentGames,
     };
@@ -114,8 +106,6 @@ export default function useLocalState(gameId: number): CasterState {
     setHideByDefault,
     showGameSelector,
     setShowGameSelector,
-    highlightCurrentGame,
-    setHighlightCurrentGame,
     showRecentGames,
     setShowRecentGames,
   ]);

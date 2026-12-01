@@ -25,7 +25,6 @@ import FontSelector from "@/app/font/FontSelector";
 import { SyncedTimerState } from "../common/useSyncedTimer";
 import TimerSection from "../common/TimerSection";
 import { useShouldShortenContext } from "@/app/settings/ShouldShortenContext";
-import { useShouldShowRecentContext } from "@/app/settings/ShouldShowRecentContext";
 import AutoGameSection from "./AutoGameSection";
 import { CountChange } from "./useSyncedState";
 import { GameToGoals } from "./findAllGames";
@@ -58,8 +57,6 @@ type Props = {
   generalGoals: ReadonlyArray<GeneralItem>;
   showGameSelector: boolean;
   setShowGameSelector: (newShowGameSelector: boolean) => unknown;
-  highlightCurrentGame: boolean;
-  setHighlightCurrentGame: (newHighlightCurrentGame: boolean) => unknown;
   showRecentGames: boolean;
   setShowRecentGames: (newShowRecentGames: boolean) => unknown;
   playedGameState: PlayedGameState;
@@ -100,8 +97,6 @@ export default function CastSettings({
   generalGoals,
   showGameSelector,
   setShowGameSelector,
-  highlightCurrentGame,
-  setHighlightCurrentGame,
   showRecentGames,
   setShowRecentGames,
   playedGameState,
@@ -124,8 +119,6 @@ export default function CastSettings({
 }: Props) {
   const [isShown, setIsShown] = useState(false);
   const { shouldShortenCast, setShouldShortenCast } = useShouldShortenContext();
-  const { shouldShowRecentCast, setShouldShowRecentCast } =
-    useShouldShowRecentContext();
   return (
     <>
       <Affix position={{ top: 6, right: 6 }}>
@@ -189,13 +182,6 @@ export default function CastSettings({
                           <br />
                         </Alert>
                       )}
-                      <Checkbox
-                        checked={shouldShowRecentCast}
-                        onChange={(event) =>
-                          setShouldShowRecentCast(event.target.checked)
-                        }
-                        label="Highlight recently-claimed squares"
-                      />
                       <Text size="sm">Display difficulty tags for:</Text>
                       {ORDERED_DIFFICULTY.map((difficulty) => (
                         <Checkbox
@@ -269,13 +255,6 @@ export default function CastSettings({
                       checked={showGameSelector}
                       onChange={(event) =>
                         setShowGameSelector(event.target.checked)
-                      }
-                    />
-                    <Checkbox
-                      label="Highlight current game goals"
-                      checked={highlightCurrentGame}
-                      onChange={(event) =>
-                        setHighlightCurrentGame(event.target.checked)
                       }
                     />
                     <Checkbox

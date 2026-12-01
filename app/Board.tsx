@@ -16,7 +16,6 @@ import { useRightClickBehaviorContext } from "./settings/RightClickBehaviorConte
 import { useShouldShortenContext } from "./settings/ShouldShortenContext";
 import { NES_50_UFO } from "./pastas/nes50Ufo";
 import { EVERY_GAME_UFO } from "./pastas/everyGameUfo";
-import { useShouldShowRecentContext } from "./settings/ShouldShowRecentContext";
 import HeldHandIcon from "./HeldHandIcon";
 import { UFOPasta } from "./generator/ufoGenerator";
 import {
@@ -36,7 +35,6 @@ type Props = {
   shownDifficulties: ReadonlyArray<Difficulty>;
   viewerColor: BingosyncColor | null;
   boardCover: ReactNode;
-  isPlay?: boolean;
   castInfo?: { leftColor: BingosyncColor; rightColor: BingosyncColor };
   pasta?: null | UFOPasta;
   rows?: number;
@@ -161,7 +159,6 @@ export default function Board({
   boardCover,
   castInfo,
   pasta,
-  isPlay = false,
   rows = 5,
   columns = 5,
   maxFontSize = 14,
@@ -176,15 +173,6 @@ export default function Board({
 }: Props) {
   const { rightClickBehavior } = useRightClickBehaviorContext();
   const { shouldShortenPlay, shouldShortenCast } = useShouldShortenContext();
-  const { shouldShowRecentPlay, shouldShowRecentCast } =
-    useShouldShowRecentContext();
-  const shouldShowRecent =
-    canShowRecent &&
-    (castInfo != null
-      ? shouldShowRecentCast
-      : isPlay
-        ? shouldShowRecentPlay
-        : false);
   const [rightClickCounts, setRightClickCounts] = useState<
     ReadonlyArray<number | null>
   >(squareNames.map((_) => null));
@@ -192,7 +180,7 @@ export default function Board({
   const prevSquareColors = useRef(squareColors);
   const [isRecent, setIsRecent] = useState(() => squareNames.map((_) => false));
   useEffect(() => {
-    if (!shouldShowRecent) {
+    if (!canShowRecent) {
       return;
     }
     // A square is recent if someone other than the viewer added or removed
@@ -212,7 +200,7 @@ export default function Board({
     }
 
     prevSquareColors.current = squareColors;
-  }, [squareColors, viewerColor, shouldShowRecent]);
+  }, [squareColors, viewerColor, canShowRecent]);
 
   const shouldShorten =
     castInfo != null ? shouldShortenCast : shouldShortenPlay;
@@ -296,7 +284,7 @@ export default function Board({
           }
         }
         const recentClass =
-          isRecent[squareIndex] && shouldShowRecent ? classes.recent : "";
+          isRecent[squareIndex] && canShowRecent ? classes.recent : "";
         const colorClass =
           colors.length === 0
             ? BLANK_SQUARE_CLASS

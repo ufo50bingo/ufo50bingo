@@ -26,7 +26,6 @@ import GeneralSection, {
   GeneralSettings,
   GeneralSetters,
 } from "./GeneralSection";
-import { useShouldShowRecentContext } from "@/app/settings/ShouldShowRecentContext";
 import { FeedPlayerColorChange, NewFeedItem } from "@/app/fetchFeed";
 import PlayerMembersSection from "./PlayerMembersSection";
 import {
@@ -88,8 +87,6 @@ export default function PlaySettings({
   const [isShown, setIsShown] = useState(color == null);
   const { getServerMsFromClientMs } = useServerOffsetContext();
   const { shouldShortenPlay, setShouldShortenPlay } = useShouldShortenContext();
-  const { shouldShowRecentPlay, setShouldShowRecentPlay } =
-    useShouldShowRecentContext();
   return (
     <>
       <Button
@@ -166,13 +163,6 @@ export default function PlaySettings({
                         comfortable with the entire goal set.
                       </Alert>
                     )}
-                    <Checkbox
-                      checked={shouldShowRecentPlay}
-                      onChange={(event) =>
-                        setShouldShowRecentPlay(event.target.checked)
-                      }
-                      label="Highlight opponent's recently-claimed squares"
-                    />
                     <Text size="sm">Display difficulty tags for:</Text>
                     {ORDERED_DIFFICULTY.filter(
                       (difficulty) =>

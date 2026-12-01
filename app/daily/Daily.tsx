@@ -289,6 +289,7 @@ export default function Daily({
                     }
                     shownDifficulties={["general"]}
                     viewerColor={color}
+                    canShowRecent={false}
                   />
                 </StandardBoardWrapper>
                 <Group justify="space-between">

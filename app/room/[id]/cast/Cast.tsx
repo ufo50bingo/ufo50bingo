@@ -151,8 +151,6 @@ export default function Cast({
     setHideByDefault,
     showGameSelector,
     setShowGameSelector,
-    highlightCurrentGame,
-    setHighlightCurrentGame,
     showRecentGames,
     setShowRecentGames,
   } = useLocalState(gameId);
@@ -492,8 +490,6 @@ export default function Cast({
         generalGoals={generalGoals}
         showGameSelector={showGameSelector}
         setShowGameSelector={setShowGameSelector}
-        highlightCurrentGame={highlightCurrentGame}
-        setHighlightCurrentGame={setHighlightCurrentGame}
         showRecentGames={showRecentGames}
         setShowRecentGames={setShowRecentGames}
         addSubcategoryName={addSubcategoryName}

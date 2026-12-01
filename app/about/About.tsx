@@ -59,6 +59,7 @@ export default function About({ squareNames }: Props) {
               }
               shownDifficulties={[]}
               viewerColor={COLOR}
+              canShowRecent={false}
             />
           </StandardBoardWrapper>
         </div>

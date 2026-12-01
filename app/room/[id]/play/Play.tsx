@@ -246,7 +246,6 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
                   forceReveal={forceReveal}
                 />
               }
-              isPlay={true}
               rows={game.rows}
               columns={game.cols}
             />

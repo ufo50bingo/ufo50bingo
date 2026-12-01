@@ -59,6 +59,7 @@ export default function DailyBoardModal({
               boardCover={null}
               shownDifficulties={["general"]}
               viewerColor={color}
+              canShowRecent={false}
             />
           </StandardBoardWrapper>
         </div>

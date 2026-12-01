@@ -11,11 +11,11 @@ import {
 } from "./defaultLayout";
 import LayoutSidebar from "./LayoutSidebar";
 import saveLayout from "./saveLayout";
-import { SAMPLE_GAME } from "./sampleGame";
 import WidgetView from "./WidgetView";
 import useCanvasScale from "./useCanvasScale";
 import useEditorHistory from "./useEditorHistory";
 import useMatchState from "./useMatchState";
+import usePreviewMatch from "./usePreviewMatch";
 import useSelection from "./useSelection";
 import useUndoRedoShortcuts from "./useUndoRedoShortcuts";
 import useWidgetInteractions from "./useWidgetInteractions";
@@ -68,7 +68,8 @@ export default function LayoutEditor({ initialLayout }: Props) {
   const [layoutId, setLayoutId] = useState(initialLayout?.id ?? null);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<null | string>(null);
-  const match = useMatchState(SAMPLE_GAME, SAMPLE_GAME.feed);
+  const previewMatch = usePreviewMatch();
+  const match = useMatchState(previewMatch.game, previewMatch.game.feed);
   const [viewportEl, setViewportEl] = useState<HTMLDivElement | null>(null);
   const scale = useCanvasScale(viewportEl, canvasWidth, canvasHeight);
   const selection = useSelection();
@@ -189,6 +190,7 @@ export default function LayoutEditor({ initialLayout }: Props) {
         onShowBackgroundOnStreamChange={setShowBackgroundOnStream}
         soundChoices={soundChoices}
         setSoundChoices={soundChoiceSetters}
+        previewMatch={previewMatch}
         selectedWidgets={selectedWidgets}
         onDeselect={clearSelection}
         onAddWidget={handleAddWidget}

@@ -14,6 +14,7 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
+import { useState } from "react";
 import NotificationsSection from "../room/[id]/common/NotificationsSection";
 import type {
   SetSoundChoices,
@@ -24,6 +25,7 @@ import WidgetEditor from "./WidgetEditor";
 import type { WidgetChangeHandler } from "./WidgetEditor";
 import { WIDGET_TYPES, getWidgetLabel } from "./widgetInfo";
 import type { WidgetType } from "./widgetInfo";
+import type { PreviewMatch } from "./usePreviewMatch";
 import type { Widget } from "./widgetTypes";
 import { MAX_CANVAS_SIZE, MIN_CANVAS_SIZE } from "../stream/draftStreamLayout";
 
@@ -39,6 +41,7 @@ type Props = {
   onShowBackgroundOnStreamChange: (show: boolean) => void;
   soundChoices: SoundChoices;
   setSoundChoices: SetSoundChoices;
+  previewMatch: PreviewMatch;
   onAddWidget: (type: WidgetType) => void;
   selectedWidgets: ReadonlyArray<Widget>;
   onDeselect: () => void;
@@ -60,6 +63,7 @@ export default function LayoutSidebar({
   onShowBackgroundOnStreamChange,
   soundChoices,
   setSoundChoices,
+  previewMatch,
   onAddWidget,
   selectedWidgets,
   onDeselect,
@@ -93,6 +97,7 @@ export default function LayoutSidebar({
           onShowBackgroundOnStreamChange={onShowBackgroundOnStreamChange}
           soundChoices={soundChoices}
           setSoundChoices={setSoundChoices}
+          previewMatch={previewMatch}
           onAddWidget={onAddWidget}
           onSave={onSave}
           isSaving={isSaving}
@@ -123,6 +128,7 @@ function LayoutProperties({
   onShowBackgroundOnStreamChange,
   soundChoices,
   setSoundChoices,
+  previewMatch,
   onAddWidget,
   onSave,
   isSaving,
@@ -176,6 +182,7 @@ function LayoutProperties({
           setSoundChoices={setSoundChoices}
         />
       </Accordion>
+      <PreviewMatchInput previewMatch={previewMatch} />
       <Menu position="bottom-start">
         <Menu.Target>
           <Button>Add widget</Button>
@@ -197,6 +204,40 @@ function LayoutProperties({
         </Text>
       )}
     </Stack>
+  );
+}
+
+function PreviewMatchInput({ previewMatch }: { previewMatch: PreviewMatch }) {
+  const [value, setValue] = useState(previewMatch.matchId?.toString() ?? "");
+  const trimmed = value.trim();
+  const matchId = trimmed === "" ? null : Number(trimmed);
+  const isValid = matchId == null || (Number.isInteger(matchId) && matchId > 0);
+  const isLoaded = matchId === previewMatch.matchId;
+
+  return (
+    <div>
+      <Group align="flex-end" gap="xs" wrap="nowrap">
+        <TextInput
+          style={{ flexGrow: 1 }}
+          label="Preview match ID"
+          value={value}
+          onChange={(event) => setValue(event.currentTarget.value)}
+          error={!isValid || previewMatch.error != null}
+        />
+        <Button
+          loading={previewMatch.isLoading}
+          disabled={!isValid || isLoaded}
+          onClick={() => void previewMatch.load(matchId)}
+        >
+          Go
+        </Button>
+      </Group>
+      {(!isValid || previewMatch.error != null) && (
+        <Text c="red" size="sm" mt={4}>
+          {!isValid ? "Enter a match ID number" : previewMatch.error}
+        </Text>
+      )}
+    </div>
   );
 }
 

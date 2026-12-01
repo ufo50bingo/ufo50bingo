@@ -34,7 +34,7 @@ import { getRoomLink } from "../roomApi";
 import ufoDoubleGenerator from "../generator/ufoDoubleGenerator";
 import findGoal from "../findGoal";
 import BoardSizeSelectors from "./BoardSizeSelectors";
-import scaleCounts from "./scaleCounts";
+import getDefaultDifficultyCounts from "./getDefaultDifficultyCounts";
 
 type CustomType = "ufo" | "fixed_board";
 
@@ -758,21 +758,4 @@ export default function NonLeagueMatch({ visible }: Props) {
       )}
     </>
   );
-}
-
-function getDefaultDifficultyCounts(
-  pasta: UFOPasta,
-  rows: number,
-  cols: number,
-): Counts {
-  if (rows === 5 && cols === 5) {
-    return pasta.category_counts;
-  }
-  const foundConfig = pasta.other_category_counts?.find(
-    (config) => config.rows === rows && config.cols === cols,
-  );
-  if (foundConfig != null) {
-    return foundConfig.category_counts;
-  }
-  return scaleCounts(pasta.category_counts, rows * cols);
 }

@@ -50,6 +50,7 @@ type Props = {
   onAddWidget: (type: WidgetType) => void;
   selectedWidgets: ReadonlyArray<Widget>;
   onDeselect: () => void;
+  onDeleteSelected: () => void;
   onWidgetChange: WidgetChangeHandler;
   onSave: () => void;
   isSaving: boolean;
@@ -75,6 +76,7 @@ export default function LayoutSidebar({
   onAddWidget,
   selectedWidgets,
   onDeselect,
+  onDeleteSelected,
   onWidgetChange,
   onSave,
   isSaving,
@@ -120,6 +122,7 @@ export default function LayoutSidebar({
           canvasWidth={canvasWidth}
           canvasHeight={canvasHeight}
           onDeselect={onDeselect}
+          onDelete={onDeleteSelected}
           onWidgetChange={onWidgetChange}
         />
       )}
@@ -147,7 +150,10 @@ function LayoutProperties({
   onSave,
   isSaving,
   saveError,
-}: Omit<Props, "selectedWidgets" | "onDeselect" | "onWidgetChange">) {
+}: Omit<
+  Props,
+  "selectedWidgets" | "onDeselect" | "onDeleteSelected" | "onWidgetChange"
+>) {
   return (
     <Stack>
       <Title order={4}>Layout</Title>
@@ -294,12 +300,14 @@ function SelectionProperties({
   canvasWidth,
   canvasHeight,
   onDeselect,
+  onDelete,
   onWidgetChange,
 }: {
   widgets: ReadonlyArray<Widget>;
   canvasWidth: number;
   canvasHeight: number;
   onDeselect: () => void;
+  onDelete: () => void;
   onWidgetChange: WidgetChangeHandler;
 }) {
   const widget = widgets.length === 1 ? widgets[0] : null;
@@ -323,11 +331,12 @@ function SelectionProperties({
           canvasHeight={canvasHeight}
           onChange={onWidgetChange}
         />
-      ) : (
-        <Text size="sm" c="dimmed">
-          TODO
-        </Text>
-      )}
+      ) : null}
+      <Button color="red" variant="light" onClick={onDelete}>
+        {widgets.length === 1
+          ? "Delete widget"
+          : `Delete ${widgets.length} widgets`}
+      </Button>
     </Stack>
   );
 }

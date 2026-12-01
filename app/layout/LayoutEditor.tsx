@@ -143,6 +143,14 @@ export default function LayoutEditor({
     [commit],
   );
 
+  const handleDeleteSelected = useCallback(() => {
+    const selectedIds = new Set(selectedWidgets.map((widget) => widget.id));
+    clearSelection();
+    commit((widgets) =>
+      widgets.filter((widget) => !selectedIds.has(widget.id)),
+    );
+  }, [selectedWidgets, clearSelection, commit]);
+
   const handleSave = useCallback(async () => {
     setIsSaving(true);
     setSaveError(null);
@@ -212,6 +220,7 @@ export default function LayoutEditor({
         previewMatch={previewMatch}
         selectedWidgets={selectedWidgets}
         onDeselect={clearSelection}
+        onDeleteSelected={handleDeleteSelected}
         onAddWidget={handleAddWidget}
         onWidgetChange={handleWidgetChange}
         onSave={handleSave}

@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
+import { useRouter } from "next/navigation";
 import { parseBackgroundImageUrl } from "./backgroundImage";
 import type { FullParsedGame } from "../fetchFeed";
 import CanvasViewport from "./CanvasViewport";
@@ -71,6 +72,7 @@ export default function LayoutEditor({
   const [layoutId, setLayoutId] = useState(initialLayout.id);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<null | string>(null);
+  const router = useRouter();
   const { previewBoardSize } = initialLayout.settings;
   const sampleGame = useMemo(
     () => createSampleGame(previewBoardSize.rows, previewBoardSize.cols),
@@ -151,28 +153,46 @@ export default function LayoutEditor({
     );
   }, [selectedWidgets, clearSelection, commit]);
 
+  const currentLayout = useMemo(
+    (): StreamLayout => ({
+      id: layoutId,
+      // the server sets the creator, so this is ignored
+      creatorId: initialLayout.creatorId,
+      name,
+      width: canvasWidth,
+      height: canvasHeight,
+      backgroundImageUrl:
+        backgroundImageUrl.trim() === "" ? null : backgroundImageUrl.trim(),
+      showBackgroundOnStream,
+      widgets,
+      settings: {
+        sounds: soundChoices,
+        display: displaySettings,
+        previewMatchId: previewMatch.matchId,
+        previewBoardSize,
+      },
+    }),
+    [
+      layoutId,
+      initialLayout.creatorId,
+      name,
+      canvasWidth,
+      canvasHeight,
+      backgroundImageUrl,
+      showBackgroundOnStream,
+      widgets,
+      soundChoices,
+      displaySettings,
+      previewMatch.matchId,
+      previewBoardSize,
+    ],
+  );
+
   const handleSave = useCallback(async () => {
     setIsSaving(true);
     setSaveError(null);
     try {
-      const savedId = await saveLayout({
-        id: layoutId,
-        // the server sets the creator, so this is ignored
-        creatorId: initialLayout.creatorId,
-        name,
-        width: canvasWidth,
-        height: canvasHeight,
-        backgroundImageUrl:
-          backgroundImageUrl.trim() === "" ? null : backgroundImageUrl.trim(),
-        showBackgroundOnStream,
-        widgets,
-        settings: {
-          sounds: soundChoices,
-          display: displaySettings,
-          previewMatchId: previewMatch.matchId,
-          previewBoardSize,
-        },
-      });
+      const savedId = await saveLayout(currentLayout);
       if (layoutId == null) {
         // show the new layout's URL without reloading the editor
         window.history.replaceState(null, "", `/layout/${savedId}`);
@@ -183,20 +203,19 @@ export default function LayoutEditor({
     } finally {
       setIsSaving(false);
     }
-  }, [
-    layoutId,
-    initialLayout,
-    name,
-    canvasWidth,
-    canvasHeight,
-    backgroundImageUrl,
-    showBackgroundOnStream,
-    widgets,
-    soundChoices,
-    displaySettings,
-    previewMatch.matchId,
-    previewBoardSize,
-  ]);
+  }, [currentLayout, layoutId]);
+
+  const handleClone = useCallback(
+    async (cloneName: string) => {
+      const clonedId = await saveLayout({
+        ...currentLayout,
+        id: null,
+        name: cloneName,
+      });
+      router.push(`/layout/${clonedId}`);
+    },
+    [currentLayout, router],
+  );
 
   useUndoRedoShortcuts({ undo: handleUndo, redo: handleRedo });
 
@@ -224,6 +243,7 @@ export default function LayoutEditor({
         onAddWidget={handleAddWidget}
         onWidgetChange={handleWidgetChange}
         onSave={handleSave}
+        onClone={layoutId != null ? handleClone : null}
         isSaving={isSaving}
         saveError={saveError}
       />

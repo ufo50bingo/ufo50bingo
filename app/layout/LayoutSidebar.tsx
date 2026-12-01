@@ -21,6 +21,7 @@ import type {
   SoundChoices,
 } from "../room/[id]/common/NotificationsSection";
 import { parseBackgroundImageUrl } from "./backgroundImage";
+import CloneLayoutButton from "./CloneLayoutButton";
 import DisplaySettingsSection from "./DisplaySettingsSection";
 import WidgetEditor from "./WidgetEditor";
 import type { WidgetChangeHandler } from "./WidgetEditor";
@@ -53,6 +54,7 @@ type Props = {
   onDeleteSelected: () => void;
   onWidgetChange: WidgetChangeHandler;
   onSave: () => void;
+  onClone: null | ((name: string) => Promise<void>);
   isSaving: boolean;
   saveError: null | string;
 };
@@ -79,6 +81,7 @@ export default function LayoutSidebar({
   onDeleteSelected,
   onWidgetChange,
   onSave,
+  onClone,
   isSaving,
   saveError,
 }: Props) {
@@ -113,6 +116,7 @@ export default function LayoutSidebar({
           previewMatch={previewMatch}
           onAddWidget={onAddWidget}
           onSave={onSave}
+          onClone={onClone}
           isSaving={isSaving}
           saveError={saveError}
         />
@@ -148,6 +152,7 @@ function LayoutProperties({
   previewMatch,
   onAddWidget,
   onSave,
+  onClone,
   isSaving,
   saveError,
 }: Omit<
@@ -156,7 +161,10 @@ function LayoutProperties({
 >) {
   return (
     <Stack>
-      <Title order={4}>Layout</Title>
+      <Group justify="space-between" wrap="nowrap">
+        <Title order={4}>Layout</Title>
+        {onClone != null && <CloneLayoutButton name={name} onClone={onClone} />}
+      </Group>
       <TextInput
         label="Name"
         value={name}

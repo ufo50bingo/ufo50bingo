@@ -28,6 +28,7 @@ export default async function SavedLayoutPage({
     previewMatchId != null ? await fetchPreviewGame(previewMatchId) : null;
   return (
     <LayoutEditorClient
+      key={layout.id}
       initialLayout={layout}
       initialPreviewGame={initialPreviewGame}
     />

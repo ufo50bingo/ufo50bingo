@@ -23,6 +23,7 @@ export type StreamLayoutSettings = {
   sounds: SoundChoices;
   display: DisplaySettings;
   previewMatchId: null | number;
+  previewBoardSize: { rows: number; cols: number };
 };
 
 export type DisplaySettings = {
@@ -40,6 +41,7 @@ export const DEFAULT_LAYOUT_SETTINGS: StreamLayoutSettings = {
     iconSet: BUILT_IN_ICON_SETS[0],
   },
   previewMatchId: null,
+  previewBoardSize: { rows: 5, cols: 5 },
 };
 
 const CANVAS_WIDTH = 1920;

@@ -1,7 +1,6 @@
 import { useCallback, useState } from "react";
 import type { FullParsedGame } from "../fetchFeed";
 import fetchPreviewGame from "./fetchPreviewGame";
-import { SAMPLE_GAME } from "./sampleGame";
 
 export type PreviewMatch = {
   matchId: null | number;
@@ -13,6 +12,7 @@ export type PreviewMatch = {
 
 export default function usePreviewMatch(
   initialGame: null | FullParsedGame,
+  sampleGame: FullParsedGame,
 ): PreviewMatch {
   const [game, setGame] = useState(initialGame);
   const [isLoading, setIsLoading] = useState(false);
@@ -41,7 +41,7 @@ export default function usePreviewMatch(
 
   return {
     matchId: game?.game.id ?? null,
-    game: game ?? SAMPLE_GAME,
+    game: game ?? sampleGame,
     isLoading,
     error,
     load,

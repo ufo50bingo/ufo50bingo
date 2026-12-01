@@ -12,6 +12,7 @@ export const MAX_LAYOUT_NAME_LENGTH = 100;
 const MAX_WIDGETS = 500;
 const MAX_TEXT_LENGTH = 1000;
 const MAX_URL_LENGTH = 2000;
+const MAX_BOARD_SIZE = 15;
 
 const shortString = zod.string().max(100);
 
@@ -174,5 +175,9 @@ export const LAYOUT_SCHEMA: zod.ZodType<StreamLayout> = zod.strictObject({
       iconSet: shortString,
     }),
     previewMatchId: zod.int().positive().nullable(),
+    previewBoardSize: zod.strictObject({
+      rows: zod.int().min(1).max(MAX_BOARD_SIZE),
+      cols: zod.int().min(1).max(MAX_BOARD_SIZE),
+    }),
   }),
 });

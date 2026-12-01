@@ -17,6 +17,7 @@ import useCanvasScale from "./useCanvasScale";
 import useEditorHistory from "./useEditorHistory";
 import useMatchState from "./useMatchState";
 import usePreviewMatch from "./usePreviewMatch";
+import createSampleGame from "./sampleGame";
 import useSelection from "./useSelection";
 import useUndoRedoShortcuts from "./useUndoRedoShortcuts";
 import useWidgetInteractions from "./useWidgetInteractions";
@@ -76,7 +77,14 @@ export default function LayoutEditor({
   const [layoutId, setLayoutId] = useState(initialLayout?.id ?? null);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<null | string>(null);
-  const previewMatch = usePreviewMatch(initialPreviewGame);
+  const previewBoardSize =
+    initialLayout?.settings.previewBoardSize ??
+    DEFAULT_LAYOUT_SETTINGS.previewBoardSize;
+  const sampleGame = useMemo(
+    () => createSampleGame(previewBoardSize.rows, previewBoardSize.cols),
+    [previewBoardSize.rows, previewBoardSize.cols],
+  );
+  const previewMatch = usePreviewMatch(initialPreviewGame, sampleGame);
   const match = useMatchState(previewMatch.game, previewMatch.game.feed);
   const [viewportEl, setViewportEl] = useState<HTMLDivElement | null>(null);
   const scale = useCanvasScale(viewportEl, canvasWidth, canvasHeight);
@@ -162,6 +170,7 @@ export default function LayoutEditor({
           sounds: soundChoices,
           display: displaySettings,
           previewMatchId: previewMatch.matchId,
+          previewBoardSize,
         },
       });
       if (layoutId == null) {
@@ -186,6 +195,7 @@ export default function LayoutEditor({
     soundChoices,
     displaySettings,
     previewMatch.matchId,
+    previewBoardSize,
   ]);
 
   useUndoRedoShortcuts({ undo: handleUndo, redo: handleRedo });

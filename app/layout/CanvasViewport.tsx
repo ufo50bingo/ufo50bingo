@@ -69,7 +69,7 @@ export default function CanvasViewport({
               ? getBackgroundImageStyle(backgroundImageUrl)
               : {
                   backgroundImage:
-                    "repeating-conic-gradient(#ccc 0% 25%, #fff 0% 50%)",
+                    "repeating-conic-gradient(#3a3a3a 0% 25%, #2a2a2a 0% 50%)",
                   backgroundSize: "40px 40px",
                 }),
           }}

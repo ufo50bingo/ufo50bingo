@@ -26,6 +26,8 @@ import { SyncedTimerState } from "../common/useSyncedTimer";
 import TimerSection from "../common/TimerSection";
 import { useShouldShortenContext } from "@/app/settings/ShouldShortenContext";
 import AutoGameSection from "./AutoGameSection";
+import BrowserSourceSection from "./BrowserSourceSection";
+import type { LayoutSummary } from "@/app/layout/fetchUserLayouts";
 import { CountChange } from "./useSyncedState";
 import { GameToGoals } from "./findAllGames";
 import SelectRightClickBehavior from "@/app/settings/SelectRightClickBehavior";
@@ -78,6 +80,8 @@ type Props = {
   members: ReadonlyMap<number, GenericMember>;
   subcategoryIdToName: ReadonlyMap<number, string>;
   isUfo50GameList: boolean;
+  gameId: number;
+  layouts: null | ReadonlyArray<LayoutSummary>;
 };
 
 export default function CastSettings({
@@ -116,6 +120,8 @@ export default function CastSettings({
   members,
   subcategoryIdToName,
   isUfo50GameList,
+  gameId,
+  layouts,
 }: Props) {
   const [isShown, setIsShown] = useState(false);
   const { shouldShortenCast, setShouldShortenCast } = useShouldShortenContext();
@@ -271,6 +277,9 @@ export default function CastSettings({
                 soundChoices={soundChoices}
                 setSoundChoices={setSoundChoices}
               />
+              {layouts != null && (
+                <BrowserSourceSection gameId={gameId} layouts={layouts} />
+              )}
               {isUfo50GameList &&
                 sendEvents != null &&
                 addSubcategoryName != null &&

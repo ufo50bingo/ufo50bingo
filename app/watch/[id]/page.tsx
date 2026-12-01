@@ -12,5 +12,13 @@ export default async function CastPage({
 
   const sql = getSql(false);
   const data = await fetchData(sql, gameId, "spectate");
-  return <CastWrapper game={data} userId={null} token={null} isWatch={true} />;
+  return (
+    <CastWrapper
+      game={data}
+      userId={null}
+      token={null}
+      isWatch={true}
+      layouts={null}
+    />
+  );
 }

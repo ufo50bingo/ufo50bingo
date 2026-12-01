@@ -9,6 +9,7 @@ import GeneralGoal from "./GeneralGoal";
 import InfoCard from "./InfoCard";
 import GameInfo from "./GameInfo";
 import CastSettings from "./CastSettings";
+import type { LayoutSummary } from "@/app/layout/fetchUserLayouts";
 import EditSquare from "./EditSquare";
 import { CountChange } from "./useSyncedState";
 import useLocalState from "./useLocalState";
@@ -71,6 +72,7 @@ export type CastProps = {
   userId: null | number;
   token: null | string;
   isWatch: boolean;
+  layouts: null | ReadonlyArray<LayoutSummary>;
 };
 
 export default function Cast({
@@ -78,6 +80,7 @@ export default function Cast({
   userId,
   token,
   isWatch,
+  layouts,
 }: CastProps) {
   const { game, feed: initialFeed, squares, subcategories } = fullParsedGame;
   const gameId = game.id;
@@ -509,6 +512,8 @@ export default function Cast({
         playedGameState={playedGameState}
         subcategoryIdToName={subcategoryIdToName}
         isUfo50GameList={isUfo50GameList}
+        gameId={game.id}
+        layouts={layouts}
       />
       {sendEvents != null && userId != null && editingIndex != null && (
         <EditSquare

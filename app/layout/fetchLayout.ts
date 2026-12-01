@@ -7,7 +7,7 @@ export default async function fetchLayout(
   const sql = getSql(false);
   const rows = await sql`
     SELECT id, name, creator_id, width, height, background_image_url,
-      show_background_on_stream, widgets
+      show_background_on_stream, widgets, settings
     FROM stream_layout
     WHERE id = ${id}
   `;
@@ -25,5 +25,6 @@ export default async function fetchLayout(
     showBackgroundOnStream: row.show_background_on_stream,
     // already parsed by getSql
     widgets: row.widgets,
+    settings: row.settings,
   };
 }

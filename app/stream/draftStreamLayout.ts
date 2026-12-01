@@ -1,4 +1,5 @@
 import type { Widget } from "../layout/widgetTypes";
+import type { SoundChoices } from "../room/[id]/common/NotificationsSection";
 
 export const MIN_CANVAS_SIZE = 1;
 export const MAX_CANVAS_SIZE = 3840;
@@ -13,6 +14,15 @@ export type StreamLayout = {
   // otherwise it's only shown in the editor
   showBackgroundOnStream: boolean;
   widgets: ReadonlyArray<Widget>;
+  settings: StreamLayoutSettings;
+};
+
+export type StreamLayoutSettings = {
+  sounds: SoundChoices;
+};
+
+export const DEFAULT_LAYOUT_SETTINGS: StreamLayoutSettings = {
+  sounds: { pause: "Alarm 1", square: "Chime 1", chat: "Chime 2" },
 };
 
 const CANVAS_WIDTH = 1920;
@@ -111,6 +121,7 @@ export const DRAFT_STREAM_LAYOUT: StreamLayout = {
   height: CANVAS_HEIGHT,
   backgroundImageUrl: null,
   showBackgroundOnStream: true,
+  settings: DEFAULT_LAYOUT_SETTINGS,
   widgets: [
     {
       id: "match-timer",

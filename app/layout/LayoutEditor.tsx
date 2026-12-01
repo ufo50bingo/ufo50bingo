@@ -22,6 +22,7 @@ import useWidgetInteractions from "./useWidgetInteractions";
 import { createWidget } from "./widgetInfo";
 import type { WidgetType } from "./widgetInfo";
 import type { Widget } from "./widgetTypes";
+import { DEFAULT_LAYOUT_SETTINGS } from "../stream/draftStreamLayout";
 import type { StreamLayout } from "../stream/draftStreamLayout";
 
 type Props = {
@@ -135,6 +136,8 @@ export default function LayoutEditor({ initialLayout }: Props) {
           backgroundImageUrl.trim() === "" ? null : backgroundImageUrl.trim(),
         showBackgroundOnStream,
         widgets,
+        // keeps the saved settings until the editor can change them
+        settings: initialLayout?.settings ?? DEFAULT_LAYOUT_SETTINGS,
       });
       if (layoutId == null) {
         // show the new layout's URL without reloading the editor

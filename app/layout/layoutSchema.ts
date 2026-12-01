@@ -1,4 +1,6 @@
 import zod from "zod";
+import { SOUNDS } from "../room/[id]/common/sounds";
+import type { Sound } from "../room/[id]/common/sounds";
 import { LAYOUT_FONT_OPTIONS } from "../font/fontOptions";
 import type { LayoutFont } from "../font/fontOptions";
 import { MAX_CANVAS_SIZE, MIN_CANVAS_SIZE } from "../stream/draftStreamLayout";
@@ -132,6 +134,10 @@ const widget: zod.ZodType<Widget> = zod.discriminatedUnion("type", [
   }),
 ]);
 
+const sound = zod
+  .enum(Object.keys(SOUNDS) as [Sound, ...Array<Sound>])
+  .nullable();
+
 const canvasSize = zod.int().min(MIN_CANVAS_SIZE).max(MAX_CANVAS_SIZE);
 
 // for checking layouts that come from the client before saving them
@@ -147,4 +153,11 @@ export const LAYOUT_SCHEMA: zod.ZodType<StreamLayout> = zod.strictObject({
     .nullable(),
   showBackgroundOnStream: zod.boolean(),
   widgets: zod.array(widget).max(MAX_WIDGETS),
+  settings: zod.strictObject({
+    sounds: zod.strictObject({
+      pause: sound,
+      square: sound,
+      chat: sound,
+    }),
+  }),
 });

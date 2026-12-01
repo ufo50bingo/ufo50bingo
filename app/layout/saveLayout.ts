@@ -20,8 +20,10 @@ export default async function saveLayout(
     backgroundImageUrl,
     showBackgroundOnStream,
     widgets,
+    settings,
   } = LAYOUT_SCHEMA.parse(layout);
   const widgetsJson = JSON.stringify(widgets);
+  const settingsJson = JSON.stringify(settings);
 
   const sql = getSql(false);
   if (layout.id == null) {
@@ -33,7 +35,8 @@ export default async function saveLayout(
         height,
         background_image_url,
         show_background_on_stream,
-        widgets
+        widgets,
+        settings
       ) VALUES (
         ${name},
         ${userId},
@@ -41,7 +44,8 @@ export default async function saveLayout(
         ${height},
         ${backgroundImageUrl},
         ${showBackgroundOnStream},
-        ${widgetsJson}::jsonb
+        ${widgetsJson}::jsonb,
+        ${settingsJson}::jsonb
       )
       RETURNING id
     `;
@@ -60,6 +64,7 @@ export default async function saveLayout(
       background_image_url = ${backgroundImageUrl},
       show_background_on_stream = ${showBackgroundOnStream},
       widgets = ${widgetsJson}::jsonb,
+      settings = ${settingsJson}::jsonb,
       date_updated = now()
     WHERE id = ${layout.id} AND creator_id = ${userId}
     RETURNING id

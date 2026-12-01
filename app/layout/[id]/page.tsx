@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
+import getSession from "../../getSession";
 import fetchLayout from "../fetchLayout";
 import fetchPreviewGame from "../fetchPreviewGame";
 import LayoutEditorClient from "../LayoutEditorClient";
@@ -23,6 +24,7 @@ export default async function SavedLayoutPage({
   if (layout == null) {
     notFound();
   }
+  const session = await getSession();
   const { previewMatchId } = layout.settings;
   const initialPreviewGame =
     previewMatchId != null ? await fetchPreviewGame(previewMatchId) : null;
@@ -31,6 +33,9 @@ export default async function SavedLayoutPage({
       key={layout.id}
       initialLayout={layout}
       initialPreviewGame={initialPreviewGame}
+      isReadOnly={
+        session == null || Number(session.user.id) !== layout.creatorId
+      }
     />
   );
 }

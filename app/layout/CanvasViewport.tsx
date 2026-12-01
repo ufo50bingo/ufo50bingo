@@ -8,6 +8,7 @@ import type { SelectionApi } from "./useSelection";
 import type { WidgetInteractionHandlers } from "./useWidgetInteractions";
 
 type Props = {
+  isReadOnly: boolean;
   canvasWidth: number;
   canvasHeight: number;
   backgroundImageUrl: null | string;
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export default function CanvasViewport({
+  isReadOnly,
   canvasWidth,
   canvasHeight,
   backgroundImageUrl,
@@ -76,7 +78,7 @@ export default function CanvasViewport({
         >
           {children}
 
-          {viewportEl != null && stageEl != null && (
+          {!isReadOnly && viewportEl != null && stageEl != null && (
             <SelectionControls
               viewportEl={viewportEl}
               stageEl={stageEl}

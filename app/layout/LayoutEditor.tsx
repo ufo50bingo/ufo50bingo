@@ -25,11 +25,13 @@ import type { SetSoundChoices } from "../room/[id]/common/NotificationsSection";
 
 type Props = {
   initialLayout: StreamLayout;
+  isReadOnly: boolean;
   initialPreviewGame: null | FullParsedGame;
 };
 
 export default function LayoutEditor({
   initialLayout,
+  isReadOnly,
   initialPreviewGame,
 }: Props) {
   const [name, setName] = useState(initialLayout.name);
@@ -222,6 +224,7 @@ export default function LayoutEditor({
   return (
     <div style={{ display: "flex", width: "100vw", height: "100vh" }}>
       <LayoutSidebar
+        isReadOnly={isReadOnly}
         name={name}
         onNameChange={setName}
         canvasWidth={canvasWidth}
@@ -248,6 +251,7 @@ export default function LayoutEditor({
         saveError={saveError}
       />
       <CanvasViewport
+        isReadOnly={isReadOnly}
         canvasWidth={canvasWidth}
         canvasHeight={canvasHeight}
         backgroundImageUrl={parseBackgroundImageUrl(backgroundImageUrl)}

@@ -49,7 +49,11 @@ export default function LayoutsPage({ layouts }: Props) {
 
   if (newLayout != null) {
     return (
-      <LayoutEditorClient initialLayout={newLayout} initialPreviewGame={null} />
+      <LayoutEditorClient
+        initialLayout={newLayout}
+        initialPreviewGame={null}
+        isReadOnly={false}
+      />
     );
   }
   return (

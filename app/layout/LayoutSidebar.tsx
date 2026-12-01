@@ -2,10 +2,12 @@
 
 import {
   Accordion,
+  Alert,
   Box,
   Button,
   Checkbox,
   CloseButton,
+  Fieldset,
   Group,
   Menu,
   NumberInput,
@@ -33,6 +35,7 @@ import { MAX_CANVAS_SIZE, MIN_CANVAS_SIZE } from "../stream/draftStreamLayout";
 import type { DisplaySettings } from "../stream/draftStreamLayout";
 
 type Props = {
+  isReadOnly: boolean;
   name: string;
   onNameChange: (name: string) => void;
   canvasWidth: number;
@@ -60,6 +63,7 @@ type Props = {
 };
 
 export default function LayoutSidebar({
+  isReadOnly,
   name,
   onNameChange,
   canvasWidth,
@@ -99,6 +103,7 @@ export default function LayoutSidebar({
     >
       {selectedWidgets.length === 0 ? (
         <LayoutProperties
+          isReadOnly={isReadOnly}
           name={name}
           onNameChange={onNameChange}
           canvasWidth={canvasWidth}
@@ -135,6 +140,7 @@ export default function LayoutSidebar({
 }
 
 function LayoutProperties({
+  isReadOnly,
   name,
   onNameChange,
   canvasWidth,
@@ -165,77 +171,84 @@ function LayoutProperties({
         <Title order={4}>Layout</Title>
         {onClone != null && <CloneLayoutButton name={name} onClone={onClone} />}
       </Group>
-      <TextInput
-        label="Name"
-        value={name}
-        onChange={(event) => onNameChange(event.currentTarget.value)}
-      />
-      <Group grow gap="xs">
-        <CanvasSizeInput
-          label="Width"
-          value={canvasWidth}
-          onChange={(width) => onCanvasSizeChange(width, canvasHeight)}
-        />
-        <CanvasSizeInput
-          label="Height"
-          value={canvasHeight}
-          onChange={(height) => onCanvasSizeChange(canvasWidth, height)}
-        />
-      </Group>
-      <TextInput
-        label="Background image URL"
-        description="Upload to a service such as imgur, then paste the direct link to the image here"
-        placeholder="https://"
-        value={backgroundImageUrl}
-        onChange={(event) =>
-          onBackgroundImageUrlChange(event.currentTarget.value)
-        }
-        error={
-          backgroundImageUrl.trim() !== "" &&
-          parseBackgroundImageUrl(backgroundImageUrl) == null
-            ? "Enter an http or https URL"
-            : undefined
-        }
-      />
-      <Checkbox
-        label="Show background image on stream"
-        checked={showBackgroundOnStream}
-        onChange={(event) =>
-          onShowBackgroundOnStreamChange(event.currentTarget.checked)
-        }
-      />
-      <Accordion variant="contained">
-        <DisplaySettingsSection
-          displaySettings={displaySettings}
-          onChange={onDisplaySettingsChange}
-          iconSets={iconSets}
-        />
-        <NotificationsSection
-          soundChoices={soundChoices}
-          setSoundChoices={setSoundChoices}
-        />
-      </Accordion>
-      <PreviewMatchInput previewMatch={previewMatch} />
-      <Menu position="bottom-start">
-        <Menu.Target>
-          <Button>Add widget</Button>
-        </Menu.Target>
-        <Menu.Dropdown>
-          {WIDGET_TYPES.map((type) => (
-            <Menu.Item key={type} onClick={() => onAddWidget(type)}>
-              {getWidgetLabel(type)}
-            </Menu.Item>
-          ))}
-        </Menu.Dropdown>
-      </Menu>
-      <Button onClick={onSave} loading={isSaving} color="green">
-        Save
-      </Button>
-      {saveError != null && (
-        <Text c="red" size="sm">
-          {saveError}
-        </Text>
+      {isReadOnly && (
+        <Alert>You do not own this layout. Clone it to edit.</Alert>
       )}
+      <Fieldset variant="unstyled" disabled={isReadOnly}>
+        <Stack>
+          <TextInput
+            label="Name"
+            value={name}
+            onChange={(event) => onNameChange(event.currentTarget.value)}
+          />
+          <Group grow gap="xs">
+            <CanvasSizeInput
+              label="Width"
+              value={canvasWidth}
+              onChange={(width) => onCanvasSizeChange(width, canvasHeight)}
+            />
+            <CanvasSizeInput
+              label="Height"
+              value={canvasHeight}
+              onChange={(height) => onCanvasSizeChange(canvasWidth, height)}
+            />
+          </Group>
+          <TextInput
+            label="Background image URL"
+            description="Upload to a service such as imgur, then paste the direct link to the image here"
+            placeholder="https://"
+            value={backgroundImageUrl}
+            onChange={(event) =>
+              onBackgroundImageUrlChange(event.currentTarget.value)
+            }
+            error={
+              backgroundImageUrl.trim() !== "" &&
+              parseBackgroundImageUrl(backgroundImageUrl) == null
+                ? "Enter an http or https URL"
+                : undefined
+            }
+          />
+          <Checkbox
+            label="Show background image on stream"
+            checked={showBackgroundOnStream}
+            onChange={(event) =>
+              onShowBackgroundOnStreamChange(event.currentTarget.checked)
+            }
+          />
+          <Accordion variant="contained">
+            <DisplaySettingsSection
+              displaySettings={displaySettings}
+              onChange={onDisplaySettingsChange}
+              iconSets={iconSets}
+            />
+            <NotificationsSection
+              soundChoices={soundChoices}
+              setSoundChoices={setSoundChoices}
+            />
+          </Accordion>
+          <PreviewMatchInput previewMatch={previewMatch} />
+          <Menu position="bottom-start">
+            <Menu.Target>
+              <Button>Add widget</Button>
+            </Menu.Target>
+            <Menu.Dropdown>
+              {WIDGET_TYPES.map((type) => (
+                <Menu.Item key={type} onClick={() => onAddWidget(type)}>
+                  {getWidgetLabel(type)}
+                </Menu.Item>
+              ))}
+            </Menu.Dropdown>
+          </Menu>
+          <Button onClick={onSave} loading={isSaving} color="green">
+            Save
+          </Button>
+          {saveError != null && (
+            <Text c="red" size="sm">
+              {saveError}
+            </Text>
+          )}
+        </Stack>
+      </Fieldset>
     </Stack>
   );
 }

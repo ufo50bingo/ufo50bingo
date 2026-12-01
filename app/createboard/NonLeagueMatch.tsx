@@ -137,7 +137,7 @@ export default function NonLeagueMatch({ visible }: Props) {
     rawFormat === "Custom" ||
     rawFormat === "Draft" ||
     (metadata.type === "Custom" && customType === "fixed_board")
-      ? boardSize.rows
+      ? boardSize.cols
       : rawFormat === "6x6"
         ? 6
         : 5;

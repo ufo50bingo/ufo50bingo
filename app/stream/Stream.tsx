@@ -22,6 +22,7 @@ export default function Stream({ game, layout }: StreamProps) {
   const { feed } = useFeedSocket({
     gameId: game.game.id,
     initialFeed: game.feed,
+    boardStateParams: game.game,
     userId: null,
     playAudio: noAudio,
     token: null,

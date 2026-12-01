@@ -64,6 +64,7 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
   } = useFeedSocket({
     gameId,
     initialFeed,
+    boardStateParams: game,
     userId,
     playAudio,
     token,

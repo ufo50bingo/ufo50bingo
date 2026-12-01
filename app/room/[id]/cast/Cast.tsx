@@ -88,6 +88,7 @@ export default function Cast({
   const { feed, reconnectModal, sendEvents } = useFeedSocket({
     gameId,
     initialFeed,
+    boardStateParams: game,
     userId,
     playAudio,
     token,

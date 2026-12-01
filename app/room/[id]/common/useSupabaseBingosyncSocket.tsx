@@ -3,6 +3,7 @@ import { Modal, Stack, Group, Button, Text } from "@mantine/core";
 import { REALTIME_SUBSCRIBE_STATES } from "@supabase/supabase-js";
 import { SoundChoices } from "./NotificationsSection";
 import { NewFeed, NewFeedItem } from "@/app/fetchFeed";
+import BoardState, { BoardStateParams } from "@/app/match/[id]/BoardState";
 import persistEvents from "./persistEvents";
 import useIsEnded from "./useIsEnded";
 import getSupabaseClient, {
@@ -21,6 +22,7 @@ type ConnectionWarning = {
 type Props = {
   gameId: number;
   initialFeed: NewFeed;
+  boardStateParams: BoardStateParams;
   userId: null | number;
   playAudio: (soundType: keyof SoundChoices) => void;
   token: string | null;
@@ -37,6 +39,7 @@ type Response = {
 export default function useSupabaseBingosyncSocket({
   gameId,
   initialFeed,
+  boardStateParams,
   userId,
   playAudio,
   token,
@@ -52,6 +55,9 @@ export default function useSupabaseBingosyncSocket({
   const playAudioRef = useRef(playAudio);
   // eslint-disable-next-line react-hooks/refs
   playAudioRef.current = playAudio;
+  const feedRef = useRef(feed);
+  // eslint-disable-next-line react-hooks/refs
+  feedRef.current = feed;
 
   const addItems = useCallback((newItems: ReadonlyArray<NewFeedItem>) => {
     setFeed((prevFeed: NewFeed) => {
@@ -62,7 +68,11 @@ export default function useSupabaseBingosyncSocket({
   }, []);
 
   const onMessage = useCallback(
-    (newItem: NewFeedItem) => {
+    (newItem: NewFeedItem, boardState: BoardState) => {
+      // failed marks, like marking a square another team already has in
+      // lockout, don't change the board
+      const isChangedMark =
+        newItem.type === "color_mark" && boardState.apply(newItem);
       if (newItem.type === "player_order") {
         return;
       }
@@ -70,7 +80,9 @@ export default function useSupabaseBingosyncSocket({
         return;
       }
       if (newItem.type === "color_mark") {
-        playAudioRef.current("square");
+        if (isChangedMark) {
+          playAudioRef.current("square");
+        }
       } else if (
         newItem.type === "chat" &&
         (!isPlay ||
@@ -121,8 +133,12 @@ export default function useSupabaseBingosyncSocket({
           if (itemsSenderId === senderId) {
             return;
           }
+          const boardState = BoardState.fromFeed(
+            feedRef.current,
+            boardStateParams,
+          );
           addItems(items);
-          items.forEach(onMessage);
+          items.forEach((item) => onMessage(item, boardState));
         },
       )
       .subscribe((status, error) => {
@@ -145,7 +161,15 @@ export default function useSupabaseBingosyncSocket({
       clearTimeout(connectTimer);
       supabase.removeChannel(newChannel);
     };
-  }, [gameId, supabase, addItems, onMessage, senderId, isEnded]);
+  }, [
+    gameId,
+    supabase,
+    addItems,
+    onMessage,
+    senderId,
+    isEnded,
+    boardStateParams,
+  ]);
 
   const sendEvents = useCallback(
     async (events: ReadonlyArray<NewFeedItem>): Promise<boolean> => {

@@ -11,6 +11,7 @@ export type BasicUser = {
   username: null | string;
   image: null | string;
   color: null | BingosyncColor;
+  pronouns: null | string;
 };
 
 export async function GET() {
@@ -31,7 +32,8 @@ const getUsers = unstable_cache(
       name,
       username,
       image,
-      color
+      color,
+      pronouns
     FROM "user"
     WHERE "isAnonymous" = FALSE
   `;
@@ -41,6 +43,7 @@ const getUsers = unstable_cache(
       username: raw.username ?? null,
       image: raw.image ?? null,
       color: raw.color ?? null,
+      pronouns: raw.pronouns ?? null,
     }));
     return users;
   },

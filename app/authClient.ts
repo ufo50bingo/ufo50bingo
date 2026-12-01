@@ -10,6 +10,7 @@ export const authClient = createAuthClient({
     inferAdditionalFields({
       user: {
         color: { type: "string" },
+        pronouns: { type: "string" },
         isAdmin: { type: "boolean", input: false },
       },
     }),

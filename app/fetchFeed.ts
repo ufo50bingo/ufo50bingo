@@ -47,6 +47,7 @@ export type FeedMember = {
   name: string;
   overrideName: null | string;
   image: null | string;
+  pronouns: null | string;
 };
 
 export type FeedGoalProgress = {
@@ -196,7 +197,8 @@ export function fetchMemberSql(sql: SQLTemplate, gameId: number): SQL {
       member.is_invite,
       member.override_name,
       "user".name,
-      "user".image
+      "user".image,
+      "user".pronouns
     FROM member
     INNER JOIN "user"
     ON member.user_id = "user".id
@@ -214,6 +216,7 @@ export function parseMemberResult(result: SQLResult): Array<FeedMember> {
     name: raw.name,
     overrideName: raw.override_name,
     image: raw.image,
+    pronouns: raw.pronouns,
   }));
 }
 

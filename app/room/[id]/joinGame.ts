@@ -53,6 +53,7 @@ export default async function joinGame(
     name: session.user.name,
     overrideName,
     image: session.user.image ?? null,
+    pronouns: session.user.pronouns ?? null,
   };
   await Promise.all([
     sql`

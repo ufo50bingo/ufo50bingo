@@ -99,6 +99,7 @@ function SwitchViewModal({
                 name: member.name,
                 overrideName: member.overrideName,
                 image: user?.image ?? null,
+                pronouns: user?.pronouns ?? null,
               };
               await sendEvents([event]);
               window.location.reload();

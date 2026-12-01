@@ -213,6 +213,7 @@ export default function CasterMembersSection({
                           isInvite: true,
                           name: p.name,
                           image: p.image,
+                          pronouns: p.pronouns,
                           overrideName: null,
                         }));
                       try {

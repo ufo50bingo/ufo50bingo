@@ -24,6 +24,7 @@ import type { WidgetType } from "./widgetInfo";
 import type { Widget } from "./widgetTypes";
 import { DEFAULT_LAYOUT_SETTINGS } from "../stream/draftStreamLayout";
 import type { StreamLayout } from "../stream/draftStreamLayout";
+import type { SetSoundChoices } from "../room/[id]/common/NotificationsSection";
 
 type Props = {
   initialLayout: null | StreamLayout;
@@ -42,6 +43,18 @@ export default function LayoutEditor({ initialLayout }: Props) {
   );
   const [showBackgroundOnStream, setShowBackgroundOnStream] = useState(
     initialLayout?.showBackgroundOnStream ?? true,
+  );
+  const [soundChoices, setSoundChoices] = useState(
+    initialLayout?.settings.sounds ?? DEFAULT_LAYOUT_SETTINGS.sounds,
+  );
+  const soundChoiceSetters = useMemo(
+    (): SetSoundChoices => ({
+      setPause: (pause) => setSoundChoices((sounds) => ({ ...sounds, pause })),
+      setSquare: (square) =>
+        setSoundChoices((sounds) => ({ ...sounds, square })),
+      setChat: (chat) => setSoundChoices((sounds) => ({ ...sounds, chat })),
+    }),
+    [],
   );
   const handleCanvasSizeChange = useCallback(
     (width: number, height: number) => setCanvasSize({ width, height }),
@@ -136,8 +149,7 @@ export default function LayoutEditor({ initialLayout }: Props) {
           backgroundImageUrl.trim() === "" ? null : backgroundImageUrl.trim(),
         showBackgroundOnStream,
         widgets,
-        // keeps the saved settings until the editor can change them
-        settings: initialLayout?.settings ?? DEFAULT_LAYOUT_SETTINGS,
+        settings: { sounds: soundChoices },
       });
       if (layoutId == null) {
         // show the new layout's URL without reloading the editor
@@ -158,6 +170,7 @@ export default function LayoutEditor({ initialLayout }: Props) {
     backgroundImageUrl,
     showBackgroundOnStream,
     widgets,
+    soundChoices,
   ]);
 
   useUndoRedoShortcuts({ undo: handleUndo, redo: handleRedo });
@@ -174,6 +187,8 @@ export default function LayoutEditor({ initialLayout }: Props) {
         onBackgroundImageUrlChange={setBackgroundImageUrl}
         showBackgroundOnStream={showBackgroundOnStream}
         onShowBackgroundOnStreamChange={setShowBackgroundOnStream}
+        soundChoices={soundChoices}
+        setSoundChoices={soundChoiceSetters}
         selectedWidgets={selectedWidgets}
         onDeselect={clearSelection}
         onAddWidget={handleAddWidget}

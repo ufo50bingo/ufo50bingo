@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Accordion,
   Box,
   Button,
   Checkbox,
@@ -13,6 +14,11 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
+import NotificationsSection from "../room/[id]/common/NotificationsSection";
+import type {
+  SetSoundChoices,
+  SoundChoices,
+} from "../room/[id]/common/NotificationsSection";
 import { parseBackgroundImageUrl } from "./backgroundImage";
 import WidgetEditor from "./WidgetEditor";
 import type { WidgetChangeHandler } from "./WidgetEditor";
@@ -31,6 +37,8 @@ type Props = {
   onBackgroundImageUrlChange: (url: string) => void;
   showBackgroundOnStream: boolean;
   onShowBackgroundOnStreamChange: (show: boolean) => void;
+  soundChoices: SoundChoices;
+  setSoundChoices: SetSoundChoices;
   onAddWidget: (type: WidgetType) => void;
   selectedWidgets: ReadonlyArray<Widget>;
   onDeselect: () => void;
@@ -50,6 +58,8 @@ export default function LayoutSidebar({
   onBackgroundImageUrlChange,
   showBackgroundOnStream,
   onShowBackgroundOnStreamChange,
+  soundChoices,
+  setSoundChoices,
   onAddWidget,
   selectedWidgets,
   onDeselect,
@@ -81,6 +91,8 @@ export default function LayoutSidebar({
           onBackgroundImageUrlChange={onBackgroundImageUrlChange}
           showBackgroundOnStream={showBackgroundOnStream}
           onShowBackgroundOnStreamChange={onShowBackgroundOnStreamChange}
+          soundChoices={soundChoices}
+          setSoundChoices={setSoundChoices}
           onAddWidget={onAddWidget}
           onSave={onSave}
           isSaving={isSaving}
@@ -109,6 +121,8 @@ function LayoutProperties({
   onBackgroundImageUrlChange,
   showBackgroundOnStream,
   onShowBackgroundOnStreamChange,
+  soundChoices,
+  setSoundChoices,
   onAddWidget,
   onSave,
   isSaving,
@@ -156,6 +170,12 @@ function LayoutProperties({
           onShowBackgroundOnStreamChange(event.currentTarget.checked)
         }
       />
+      <Accordion variant="contained">
+        <NotificationsSection
+          soundChoices={soundChoices}
+          setSoundChoices={setSoundChoices}
+        />
+      </Accordion>
       <Menu position="bottom-start">
         <Menu.Target>
           <Button>Add widget</Button>

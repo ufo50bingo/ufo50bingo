@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import type { FullParsedGame } from "../fetchFeed";
 import {
   getBackgroundImageStyle,
@@ -18,10 +19,15 @@ export type StreamProps = {
 
 export default function Stream({ game, layout }: StreamProps) {
   const playAudio = useSoundPlayer(layout.settings.sounds);
+  const { rows, cols, isLockout } = game.game;
+  const boardStateParams = useMemo(
+    () => ({ rows, cols, isLockout }),
+    [rows, cols, isLockout],
+  );
   const { feed } = useFeedSocket({
     gameId: game.game.id,
     initialFeed: game.feed,
-    boardStateParams: game.game,
+    boardStateParams,
     userId: null,
     playAudio,
     token: null,

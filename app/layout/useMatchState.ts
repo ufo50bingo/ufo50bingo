@@ -3,6 +3,7 @@ import type { BingosyncColor } from "../color";
 import type { FullParsedGame, NewFeed } from "../fetchFeed";
 import type { UFOPasta } from "../generator/ufoGenerator";
 import type BoardState from "../match/[id]/BoardState";
+import type { BoardStateParams } from "../match/[id]/BoardState";
 import getFeedWithoutMistakes from "../match/[id]/getFeedWithoutMistakes";
 import getMatchResult from "../match/[id]/getMatchResult";
 import useBoardState from "../match/[id]/useBoardState";
@@ -37,6 +38,7 @@ export type MatchState = {
   gameToGoals: GameToGoals;
   players: ReadonlyArray<PlayerMember>;
   allMembers: ReadonlyMap<number, GenericMember>;
+  boardStateParams: BoardStateParams;
   boardState: BoardState;
   playedGameState: PlayedGameState;
   generalGoals: ReadonlyArray<GeneralItem>;
@@ -106,6 +108,7 @@ export default function useMatchState(
       gameToGoals,
       players,
       allMembers,
+      boardStateParams,
       boardState,
       playedGameState,
       generalGoals,
@@ -125,6 +128,7 @@ export default function useMatchState(
       gameToGoals,
       players,
       allMembers,
+      boardStateParams,
       boardState,
       playedGameState,
       generalGoals,

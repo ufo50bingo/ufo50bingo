@@ -57,6 +57,10 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
   const isLockout = game.isLockout;
   const { getServerMsFromClientMs } = useServerOffsetContext();
   const [soundChoices, setSoundChoices, playAudio] = useSounds("play");
+  const boardStateParams = useMemo(
+    () => ({ rows: game.rows, cols: game.cols, isLockout: game.isLockout }),
+    [game.rows, game.cols, game.isLockout],
+  );
   const {
     feed,
     reconnectModal,
@@ -64,7 +68,7 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
   } = useFeedSocket({
     gameId,
     initialFeed,
-    boardStateParams: game,
+    boardStateParams,
     userId,
     playAudio,
     token,
@@ -72,10 +76,6 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
   });
   const sendEvents = sendEventsRaw!;
   const { players, casters, allMembers } = useMembers(feed);
-  const boardStateParams = useMemo(
-    () => ({ rows: game.rows, cols: game.cols, isLockout: game.isLockout }),
-    [game.rows, game.cols, game.isLockout],
-  );
   const boardState = useBoardState(feed, boardStateParams);
   const squareColors = useMemo(
     () => boardState.squares.map((colors) => [...colors]),

@@ -88,20 +88,20 @@ export default function Cast({
   const { getServerMsFromClientMs } = useServerOffsetContext();
   const squareNames = useMemo(() => squares.map((s) => s.name), [squares]);
   const [soundChoices, setSoundChoices, playAudio] = useSounds("cast");
+  const boardStateParams = useMemo(
+    () => ({ rows: game.rows, cols: game.cols, isLockout: game.isLockout }),
+    [game.rows, game.cols, game.isLockout],
+  );
   const { feed, reconnectModal, sendEvents } = useFeedSocket({
     gameId,
     initialFeed,
-    boardStateParams: game,
+    boardStateParams,
     userId,
     playAudio,
     token,
     isPlay: false,
   });
   const { allMembers, players, casters } = useMembers(feed);
-  const boardStateParams = useMemo(
-    () => ({ rows: game.rows, cols: game.cols, isLockout: game.isLockout }),
-    [game.rows, game.cols, game.isLockout],
-  );
   const boardState = useBoardState(feed, boardStateParams);
   const [rightClickBehavior, setRightClickBehavior] =
     useCastRightClickBehavior();

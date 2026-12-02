@@ -307,7 +307,7 @@ export default function WidgetContent({ widget, match, display }: Props) {
         <StandaloneFeed
           widget={widget}
           feed={match.feed}
-          boardStateParams={game}
+          boardStateParams={match.boardStateParams}
           squareNames={match.squareNames}
           members={match.allMembers}
         />

@@ -63,6 +63,7 @@ export default function useSupabaseBingosyncSocket({
   // used to ensure that broadcasts from this tab are ignored
   const [senderId] = useState(() => crypto.randomUUID());
   const [status, setStatus] = useState<null | ConnectionStatus>(null);
+  const [hasSaveError, setHasSaveError] = useState(false);
 
   const playAudioRef = useRef(playAudio);
   // eslint-disable-next-line react-hooks/refs
@@ -230,35 +231,87 @@ export default function useSupabaseBingosyncSocket({
         return false;
       }
       addItems(events);
-      await persistEvents(gameId, token, events, senderId);
+      try {
+        await persistEvents(gameId, token, events, senderId);
+      } catch (error) {
+        // undo the optimistic update, since the events weren't saved
+        setFeed((prevFeed) =>
+          prevFeed.filter((item) => !events.includes(item)),
+        );
+        setHasSaveError(true);
+        throw error;
+      }
       return true;
     },
     [addItems, gameId, token, senderId],
   );
 
-  return {
-    feed,
-    sendEvents: token != null ? sendEvents : null,
-    reconnectModal:
-      status == null ? null : status.type === "not_connected" ? (
-        <Modal
-          fullScreen={false}
-          centered={true}
+  const connectionWarning =
+    status == null ? null : status.type === "not_connected" ? (
+      <Modal
+        fullScreen={false}
+        centered={true}
+        onClose={() => setStatus(null)}
+        opened={true}
+        title="Could not connect"
+      >
+        <Stack>
+          <span>
+            Failed to connect to live updates! Please refresh your page.
+          </span>
+          <Text size="sm" c="dimmed">
+            Reason: {status.reason}
+          </Text>
+          <Group justify="end">
+            <Button onClick={() => setStatus(null)}>Ignore</Button>
+            <Button
+              color="green"
+              onClick={() => {
+                window.location.reload();
+              }}
+            >
+              Refresh
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
+    ) : (
+      <Affix
+        position={{ bottom: 16, left: 16, right: 16 }}
+        style={{ pointerEvents: "none" }}
+      >
+        <Notification
+          color={status.type === "reconnected" ? "green" : "red"}
+          icon={
+            status.type === "reconnected" ? (
+              <IconCheck size={20} />
+            ) : (
+              <IconX size={20} />
+            )
+          }
+          title={
+            status.type === "reconnecting"
+              ? "Reconnecting to live updates..."
+              : status.type === "reconnected"
+                ? "Reconnected"
+                : "Could not load missed updates"
+          }
+          withCloseButton={true}
           onClose={() => setStatus(null)}
-          opened={true}
-          title="Could not connect"
+          maw={500}
+          mx="auto"
+          style={{ pointerEvents: "auto" }}
         >
-          <Stack>
-            <span>
-              Failed to connect to live updates! Please refresh your page.
-            </span>
-            <Text size="sm" c="dimmed">
+          {status.type === "reconnecting" && (
+            <Text size="xs" c="dimmed">
               Reason: {status.reason}
             </Text>
-            <Group justify="end">
-              <Button onClick={() => setStatus(null)}>Ignore</Button>
+          )}
+          {status.type === "refetch_failed" && (
+            <Group justify="space-between">
+              <span>You may have missed changes from other people.</span>
               <Button
-                color="green"
+                size="xs"
                 onClick={() => {
                   window.location.reload();
                 }}
@@ -266,45 +319,34 @@ export default function useSupabaseBingosyncSocket({
                 Refresh
               </Button>
             </Group>
-          </Stack>
-        </Modal>
-      ) : (
-        <Affix
-          position={{ bottom: 16, left: 16, right: 16 }}
-          style={{ pointerEvents: "none" }}
-        >
-          <Notification
-            color={status.type === "reconnected" ? "green" : "red"}
-            icon={
-              status.type === "reconnected" ? (
-                <IconCheck size={20} />
-              ) : (
-                <IconX size={20} />
-              )
-            }
-            title={
-              status.type === "reconnecting"
-                ? "Reconnecting to live updates..."
-                : status.type === "reconnected"
-                  ? "Reconnected"
-                  : "Could not load missed updates"
-            }
-            withCloseButton={true}
-            onClose={() => setStatus(null)}
-            maw={500}
-            mx="auto"
-            style={{ pointerEvents: "auto" }}
+          )}
+        </Notification>
+      </Affix>
+    );
+
+  return {
+    feed,
+    sendEvents: token != null ? sendEvents : null,
+    reconnectModal: (
+      <>
+        {connectionWarning}
+        {hasSaveError && (
+          <Modal
+            fullScreen={false}
+            centered={true}
+            onClose={() => setHasSaveError(false)}
+            opened={true}
+            title="Could not save your change"
           >
-            {status.type === "reconnecting" && (
-              <Text size="xs" c="dimmed">
-                Reason: {status.reason}
-              </Text>
-            )}
-            {status.type === "refetch_failed" && (
-              <Group justify="space-between">
-                <span>You may have missed changes from other people.</span>
+            <Stack>
+              <span>
+                Your change failed to save. If this keeps happening, please
+                refresh your page.
+              </span>
+              <Group justify="end">
+                <Button onClick={() => setHasSaveError(false)}>Dismiss</Button>
                 <Button
-                  size="xs"
+                  color="green"
                   onClick={() => {
                     window.location.reload();
                   }}
@@ -312,10 +354,11 @@ export default function useSupabaseBingosyncSocket({
                   Refresh
                 </Button>
               </Group>
-            )}
-          </Notification>
-        </Affix>
-      ),
+            </Stack>
+          </Modal>
+        )}
+      </>
+    ),
   };
 }
 

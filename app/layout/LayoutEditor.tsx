@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import { parseBackgroundImageUrl } from "./backgroundImage";
@@ -15,13 +15,16 @@ import useMatchState from "./useMatchState";
 import usePreviewMatch from "./usePreviewMatch";
 import createSampleGame from "./sampleGame";
 import useSelection from "./useSelection";
-import useUndoRedoShortcuts from "./useUndoRedoShortcuts";
+import useEditorShortcuts from "./useEditorShortcuts";
 import useWidgetInteractions from "./useWidgetInteractions";
+import { getBounds } from "./layoutGeometry";
 import { createWidget } from "./widgetInfo";
 import type { WidgetType } from "./widgetInfo";
 import type { Widget } from "./widgetTypes";
 import type { StreamLayout } from "../stream/draftStreamLayout";
 import type { SetSoundChoices } from "../room/[id]/common/NotificationsSection";
+
+const PASTE_OFFSET = 10;
 
 type Props = {
   initialLayout: StreamLayout;
@@ -155,6 +158,43 @@ export default function LayoutEditor({
     );
   }, [selectedWidgets, clearSelection, commit]);
 
+  const copiedWidgetsRef = useRef<ReadonlyArray<Widget>>([]);
+
+  const handleCopy = useCallback(() => {
+    if (selectedWidgets.length > 0) {
+      copiedWidgetsRef.current = selectedWidgets;
+    }
+  }, [selectedWidgets]);
+
+  const handlePaste = useCallback(() => {
+    if (isReadOnly || copiedWidgetsRef.current.length === 0) {
+      return;
+    }
+    const bounds = getBounds(copiedWidgetsRef.current);
+    const dx = getPasteOffset(bounds.x, bounds.width, canvasWidth);
+    const dy = getPasteOffset(bounds.y, bounds.height, canvasHeight);
+    const pasted = copiedWidgetsRef.current.map((widget) => ({
+      ...widget,
+      id: crypto.randomUUID(),
+      x: widget.x + dx,
+      y: widget.y + dy,
+    }));
+    // render the pasted widgets right away so that they can be selected
+    flushSync(() => commit((widgets) => [...widgets, ...pasted]));
+    const pastedIds = new Set(pasted.map((widget) => widget.id));
+    const elements = [
+      ...(viewportEl?.querySelectorAll<HTMLElement>(".editor-widget") ?? []),
+    ].filter((element) => pastedIds.has(element.dataset.id ?? ""));
+    selectTargets(elements);
+  }, [
+    isReadOnly,
+    canvasWidth,
+    canvasHeight,
+    commit,
+    viewportEl,
+    selectTargets,
+  ]);
+
   const currentLayout = useMemo(
     (): StreamLayout => ({
       id: layoutId,
@@ -219,7 +259,12 @@ export default function LayoutEditor({
     [currentLayout, router],
   );
 
-  useUndoRedoShortcuts({ undo: handleUndo, redo: handleRedo });
+  useEditorShortcuts({
+    undo: handleUndo,
+    redo: handleRedo,
+    copy: handleCopy,
+    paste: handlePaste,
+  });
 
   return (
     <div style={{ display: "flex", width: "100vw", height: "100vh" }}>
@@ -272,4 +317,19 @@ export default function LayoutEditor({
       </CanvasViewport>
     </div>
   );
+}
+
+// shift pasted widgets forward if they fit on the canvas, otherwise backward
+function getPasteOffset(
+  start: number,
+  size: number,
+  canvasSize: number,
+): number {
+  if (start + size + PASTE_OFFSET <= canvasSize) {
+    return PASTE_OFFSET;
+  }
+  if (start >= PASTE_OFFSET) {
+    return -PASTE_OFFSET;
+  }
+  return 0;
 }

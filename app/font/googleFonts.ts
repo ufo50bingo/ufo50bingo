@@ -4,6 +4,7 @@ import {
   Bangers,
   Barlow_Condensed,
   Bebas_Neue,
+  Comic_Neue,
   Exo_2,
   Fredoka,
   Inter,
@@ -77,6 +78,11 @@ const lilitaOne = Lilita_One({
   preload: false,
 });
 const jetBrainsMono = JetBrains_Mono({ subsets: ["latin"], preload: false });
+const comicNeue = Comic_Neue({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  preload: false,
+});
 
 type LoadedFont = { className: string; style: { fontFamily: string } };
 
@@ -105,6 +111,7 @@ export const GOOGLE_FONTS = {
   bangers: { label: "Bangers", font: bangers },
   lilita_one: { label: "Lilita One", font: lilitaOne },
   jetbrains_mono: { label: "JetBrains Mono", font: jetBrainsMono },
+  comic_neue: { label: "Comic Neue", font: comicNeue },
 } as const satisfies Record<string, { label: string; font: LoadedFont }>;
 
 export type GoogleFont = keyof typeof GOOGLE_FONTS;

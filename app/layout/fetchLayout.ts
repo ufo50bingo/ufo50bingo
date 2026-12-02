@@ -1,8 +1,7 @@
 import getSql from "../getSql";
 import { DEFAULT_LAYOUT_SETTINGS } from "../stream/draftStreamLayout";
 import type { StreamLayout } from "../stream/draftStreamLayout";
-import { CENTERED, hasTextAlign } from "./widgetInfo";
-import type { Widget } from "./widgetTypes";
+import { fillMissingFields } from "./widgetInfo";
 
 export default async function fetchLayout(
   id: number,
@@ -27,10 +26,8 @@ export default async function fetchLayout(
     backgroundImageUrl: row.background_image_url,
     showBackgroundOnStream: row.show_background_on_stream,
     // already parsed by getSql
-    // fills in missing text alignment if necessary
-    widgets: row.widgets.map((widget: Widget) =>
-      hasTextAlign(widget.type) ? { ...CENTERED, ...widget } : widget,
-    ),
+    // fills in fields added after the layout was saved
+    widgets: row.widgets.map(fillMissingFields),
     // fills in settings added after the layout was saved
     settings: { ...DEFAULT_LAYOUT_SETTINGS, ...row.settings },
   };

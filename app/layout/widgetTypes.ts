@@ -41,9 +41,12 @@ export interface HasTextAlign {
 
 // -------------------- FINAL WIDGETS ------------------
 
-export interface PlainText extends BaseWidget, CanShrinkFont, HasTextAlign {
+export interface PlainText
+  extends BaseWidget, CanShrinkFont, HasColor, HasTextAlign {
   type: "plain_text";
   text: string;
+  borderWidth: number;
+  borderColor: string;
 }
 
 export interface RecentGame extends BaseWidget, HasFont {

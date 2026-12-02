@@ -92,6 +92,22 @@ const PLAYER_COLOR = {
 const WHITE = { type: "custom_color", color: "#ffffffff" } as const;
 const CAST_TEXT = { type: "custom_color", color: "#c9c9c9" } as const;
 
+// also how plain text looked before these options were added
+const PLAIN_TEXT_DEFAULTS = {
+  color: CAST_TEXT,
+  borderWidth: 0,
+  borderColor: "#424242",
+};
+
+// fills in fields added after the widget may have been saved
+export function fillMissingFields(widget: Widget): Widget {
+  return {
+    ...(hasTextAlign(widget.type) ? CENTERED : {}),
+    ...(widget.type === "plain_text" ? PLAIN_TEXT_DEFAULTS : {}),
+    ...widget,
+  };
+}
+
 export function createWidget(type: WidgetType, id: string, z: number): Widget {
   const base = { id, x: 0, y: 0, z, width: 200, height: 50 };
   switch (type) {
@@ -112,7 +128,14 @@ export function createWidget(type: WidgetType, id: string, z: number): Widget {
         blankSquareColor: "#181818",
       };
     case "plain_text":
-      return { type, ...base, ...TEXT, ...CENTERED, text: "Content" };
+      return {
+        type,
+        ...base,
+        ...TEXT,
+        ...CENTERED,
+        ...PLAIN_TEXT_DEFAULTS,
+        text: "Content",
+      };
     case "player_name":
       return {
         type,

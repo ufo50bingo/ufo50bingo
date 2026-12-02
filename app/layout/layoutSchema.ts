@@ -141,9 +141,12 @@ const widget: zod.ZodType<Widget> = zod.discriminatedUnion("type", [
   zod.strictObject({
     ...base,
     ...canShrinkFont,
+    ...hasColor,
     ...hasTextAlign,
     type: zod.literal("plain_text"),
     text: zod.string().max(MAX_TEXT_LENGTH),
+    borderWidth: zod.number().nonnegative(),
+    borderColor: shortString,
   }),
   zod.strictObject({
     ...base,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import { parseBackgroundImageUrl } from "./backgroundImage";
@@ -230,6 +230,23 @@ export default function LayoutEditor({
     ],
   );
 
+  const currentLayoutJson = useMemo(
+    () => JSON.stringify(currentLayout),
+    [currentLayout],
+  );
+  const [savedLayoutJson, setSavedLayoutJson] = useState(currentLayoutJson);
+  const hasUnsavedChanges =
+    !isReadOnly && currentLayoutJson !== savedLayoutJson;
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) {
+      return;
+    }
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [hasUnsavedChanges]);
+
   const handleSave = useCallback(async () => {
     setIsSaving(true);
     setSaveError(null);
@@ -240,6 +257,7 @@ export default function LayoutEditor({
         window.history.replaceState(null, "", `/layout/${savedId}`);
       }
       setLayoutId(savedId);
+      setSavedLayoutJson(JSON.stringify({ ...currentLayout, id: savedId }));
     } catch {
       setSaveError("Couldn't save the layout. Make sure you're signed in.");
     } finally {

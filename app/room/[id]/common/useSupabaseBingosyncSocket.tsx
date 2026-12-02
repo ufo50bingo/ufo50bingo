@@ -5,6 +5,7 @@ import { SoundChoices } from "./NotificationsSection";
 import { NewFeed, NewFeedItem } from "@/app/fetchFeed";
 import BoardState, { BoardStateParams } from "@/app/match/[id]/BoardState";
 import persistEvents from "./persistEvents";
+import refetchFeed from "./refetchFeed";
 import useIsEnded from "./useIsEnded";
 import getSupabaseClient, {
   FEED_EVENT,
@@ -120,6 +121,30 @@ export default function useSupabaseBingosyncSocket({
       }
     }, CONNECT_TIMEOUT_MS);
 
+    const receiveItems = (items: ReadonlyArray<NewFeedItem>) => {
+      if (items.length === 0) {
+        return;
+      }
+      const boardState = BoardState.fromFeed(feedRef.current, boardStateParams);
+      addItems(items);
+      items.forEach((item) => onMessage(item, boardState));
+    };
+
+    const catchUp = async () => {
+      try {
+        const fetchedFeed = await refetchFeed(gameId, isPlay);
+        if (isCleanedUp) {
+          return;
+        }
+        receiveItems(getMissedItems(feedRef.current, fetchedFeed));
+        if (!isDisconnected) {
+          setWarning(null);
+        }
+      } catch (error) {
+        console.error("[supabase] failed to refetch feed", error);
+      }
+    };
+
     const newChannel = supabase.channel(getFeedTopic(gameId), {
       config: { private: true },
     });
@@ -133,20 +158,19 @@ export default function useSupabaseBingosyncSocket({
           if (itemsSenderId === senderId) {
             return;
           }
-          const boardState = BoardState.fromFeed(
-            feedRef.current,
-            boardStateParams,
-          );
-          addItems(items);
-          items.forEach((item) => onMessage(item, boardState));
+          receiveItems(items);
         },
       )
       .subscribe((status, error) => {
         console.info("[supabase]", new Date().toISOString(), status, error);
         if (status === REALTIME_SUBSCRIBE_STATES.SUBSCRIBED) {
+          const isReconnect = hasConnected;
           hasConnected = true;
           isDisconnected = false;
           clearTimeout(connectTimer);
+          if (isReconnect) {
+            catchUp();
+          }
           return;
         }
         onFailure(
@@ -169,6 +193,7 @@ export default function useSupabaseBingosyncSocket({
     senderId,
     isEnded,
     boardStateParams,
+    isPlay,
   ]);
 
   const sendEvents = useCallback(
@@ -219,4 +244,30 @@ export default function useSupabaseBingosyncSocket({
       </Modal>
     ),
   };
+}
+
+// find any items which don't already appear in the feed
+// comparisons are a bit hacky
+function getMissedItems(
+  feed: NewFeed,
+  fetchedFeed: NewFeed,
+): ReadonlyArray<NewFeedItem> {
+  const unmatched = [...feed];
+  return fetchedFeed.filter((item) => {
+    const index = unmatched.findIndex(
+      (other) =>
+        other.type === item.type &&
+        getUserId(other) === getUserId(item) &&
+        Math.abs(other.time - item.time) < 1e-6,
+    );
+    if (index === -1) {
+      return true;
+    }
+    unmatched.splice(index, 1);
+    return false;
+  });
+}
+
+function getUserId(item: NewFeedItem): null | number {
+  return "userId" in item ? item.userId : null;
 }

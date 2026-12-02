@@ -6,8 +6,18 @@ import { ORDERED_PROPER_GAMES } from "../goals";
 import { STANDARD_UFO_HASH } from "../pastaHashes.generated";
 import { STANDARD_UFO } from "../pastas/standardUfo";
 
-const PLAYER_1 = 1;
-const PLAYER_2 = 2;
+const PLAYER_COLORS: ReadonlyArray<BingosyncColor> = [
+  "red",
+  "blue",
+  "green",
+  "orange",
+  "purple",
+  "teal",
+  "pink",
+  "yellow",
+];
+// only the first players mark squares on the board
+const MARKING_PLAYER_COUNT = 2;
 const GAME_COUNT = 6;
 const MARK_COUNT = 4;
 const GAME_SECONDS = [247, 361, 193, 318, 412, 266];
@@ -18,39 +28,52 @@ export default function createSampleGame(
 ): FullParsedGame {
   const squareNames = getBoard(rows, cols);
   const start = Date.now() / 1000 - 60 * 60;
-  const players = [
-    { userId: PLAYER_1, color: "red" },
-    { userId: PLAYER_2, color: "blue" },
-  ] as const;
   const events: Array<NewFeedItem> = [];
-  players.forEach(({ userId, color }, playerIndex) => {
+  PLAYER_COLORS.forEach((color, playerIndex) => {
+    const userId = playerIndex + 1;
     let time = start;
     for (let gameIndex = 0; gameIndex < GAME_COUNT; gameIndex++) {
       events.push(
-        getCurrentGame(userId, 2 * gameIndex + playerIndex + 1, time),
+        getCurrentGame(userId, getSubcategoryId(playerIndex, gameIndex), time),
       );
       // offset so the players finish games at different times
       time += GAME_SECONDS[(gameIndex + playerIndex * 3) % GAME_SECONDS.length];
       const squareIndex = 2 * gameIndex + playerIndex;
-      if (gameIndex < MARK_COUNT && squareIndex < squareNames.length) {
+      if (
+        playerIndex < MARKING_PLAYER_COUNT &&
+        gameIndex < MARK_COUNT &&
+        squareIndex < squareNames.length
+      ) {
         events.push(getMark(userId, color, squareIndex, time));
       }
+    }
+    // the other players aren't in a game, so their games don't highlight the
+    // board
+    if (playerIndex >= MARKING_PLAYER_COUNT) {
+      events.push(getCurrentGame(userId, null, time));
     }
   });
   events.sort((a, b) => a.time - b.time);
   const end = Math.max(...events.map((event) => event.time)) + 43;
   const feed: ReadonlyArray<NewFeedItem> = [
-    getMember(PLAYER_1, "Player 1", "red", start - 2),
-    getMember(PLAYER_2, "Player 2", "blue", start - 1),
+    // joining in order puts the players in order
+    ...PLAYER_COLORS.map((color, playerIndex) =>
+      getMember(
+        playerIndex + 1,
+        `Player ${playerIndex + 1}`,
+        color,
+        start - PLAYER_COLORS.length + playerIndex,
+      ),
+    ),
     {
       type: "timer_event",
-      userId: PLAYER_1,
+      userId: 1,
       time: start,
       event: "start",
       duration: null,
     },
     ...events,
-    { type: "end_game", userId: PLAYER_1, time: end },
+    { type: "end_game", userId: 1, time: end },
   ];
   return {
     game: {
@@ -76,6 +99,15 @@ export default function createSampleGame(
       name,
     })),
   };
+}
+
+// every player plays different games. the first two alternate through the
+// first games, and the rest follow in blocks
+function getSubcategoryId(playerIndex: number, gameIndex: number): number {
+  if (playerIndex < 2) {
+    return 2 * gameIndex + playerIndex + 1;
+  }
+  return 2 * GAME_COUNT + (playerIndex - 2) * GAME_COUNT + gameIndex + 1;
 }
 
 function getBoard(rows: number, cols: number) {
@@ -119,7 +151,7 @@ function getMember(
 
 function getCurrentGame(
   userId: number,
-  subcategoryId: number,
+  subcategoryId: null | number,
   time: number,
 ): NewFeedItem {
   return { type: "current_subcategory", userId, time, subcategoryId };

@@ -3,7 +3,8 @@ import { LAYOUT_FONT_OPTIONS, LayoutFont } from "../font/fontOptions";
 import { getFontFamily, getFontLabel } from "../font/getFontClassname";
 
 type Props = {
-  font: LayoutFont;
+  // null when the selected widgets have different fonts
+  font: null | LayoutFont;
   setFont: (font: LayoutFont) => unknown;
 };
 
@@ -19,6 +20,7 @@ export default function LayoutFontSelector({ font, setFont }: Props) {
       label="Font"
       data={DATA}
       value={font}
+      placeholder={font == null ? "Mixed" : undefined}
       allowDeselect={false}
       searchable={true}
       // each option is shown in its own font

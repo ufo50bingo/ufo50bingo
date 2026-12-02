@@ -142,11 +142,13 @@ export default function LayoutEditor({
     [commit, canvasWidth, canvasHeight, viewportEl, selectTargets],
   );
 
-  const handleWidgetChange = useCallback(
-    (edited: Widget) =>
+  const handleWidgetsChange = useCallback(
+    (edited: ReadonlyArray<Widget>) => {
+      const editedById = new Map(edited.map((widget) => [widget.id, widget]));
       commit((widgets) =>
-        widgets.map((widget) => (widget.id === edited.id ? edited : widget)),
-      ),
+        widgets.map((widget) => editedById.get(widget.id) ?? widget),
+      );
+    },
     [commit],
   );
 
@@ -308,7 +310,7 @@ export default function LayoutEditor({
         onDeselect={clearSelection}
         onDeleteSelected={handleDeleteSelected}
         onAddWidget={handleAddWidget}
-        onWidgetChange={handleWidgetChange}
+        onWidgetsChange={handleWidgetsChange}
         onSave={handleSave}
         onClone={layoutId != null ? handleClone : null}
         isSaving={isSaving}

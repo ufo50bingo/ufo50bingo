@@ -2,55 +2,114 @@
 
 import type { FocusEvent } from "react";
 import {
+  Checkbox,
   ColorInput,
   Group,
   Input,
   NumberInput,
   SegmentedControl,
   Stack,
-  Switch,
   Textarea,
 } from "@mantine/core";
 import LayoutFontSelector from "./LayoutFontSelector";
 import { isAspectRatioLocked } from "./widgetInfo";
 import type { HorizontalAlign, VerticalAlign, Widget } from "./widgetTypes";
 
-export type WidgetChangeHandler = (widget: Widget) => void;
+export type WidgetsChangeHandler = (edited: ReadonlyArray<Widget>) => void;
 
 type Props = {
-  widget: Widget;
+  widgets: ReadonlyArray<Widget>;
   canvasWidth: number;
   canvasHeight: number;
-  onChange: WidgetChangeHandler;
+  onChange: WidgetsChangeHandler;
 };
 
-function commitTextOnBlur(value: string, onChange: (value: string) => void) {
+const MIXED = "Mixed";
+
+type WithField<K extends string> = Extract<Widget, Record<K, unknown>>;
+
+// the widgets if all of them have the field, otherwise null
+function withField<K extends string>(
+  widgets: ReadonlyArray<Widget>,
+  key: K,
+): null | ReadonlyArray<WithField<K>> {
+  return widgets.every((widget) => key in widget)
+    ? (widgets as ReadonlyArray<WithField<K>>)
+    : null;
+}
+
+// the value if all of them are the same, otherwise null (mixed)
+function getShared<T>(values: ReadonlyArray<T>): null | T {
+  return values.every((value) => value === values[0]) ? values[0] : null;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+function getSizeLimits(
+  widget: Widget,
+  canvasWidth: number,
+  canvasHeight: number,
+) {
+  const ratio = isAspectRatioLocked(widget.type)
+    ? widget.width / widget.height
+    : null;
+  const spaceWidth = canvasWidth - widget.x;
+  const spaceHeight = canvasHeight - widget.y;
+  return {
+    ratio,
+    minWidth: ratio != null ? Math.max(1, ratio) : 1,
+    minHeight: ratio != null ? Math.max(1, 1 / ratio) : 1,
+    maxWidth:
+      ratio != null ? Math.min(spaceWidth, spaceHeight * ratio) : spaceWidth,
+    maxHeight:
+      ratio != null ? Math.min(spaceHeight, spaceWidth / ratio) : spaceHeight,
+  };
+}
+
+function commitTextOnBlur(
+  value: null | string,
+  onChange: (value: string) => void,
+) {
   return (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const newValue = event.currentTarget.value;
-    if (newValue !== value) {
+    if (newValue !== (value ?? "")) {
       onChange(newValue);
     }
   };
 }
 
 export default function WidgetEditor({
-  widget,
+  widgets,
   canvasWidth,
   canvasHeight,
   onChange,
 }: Props) {
-  const ratio = isAspectRatioLocked(widget.type)
-    ? widget.width / widget.height
-    : null;
+  const limits = widgets.map((widget) =>
+    getSizeLimits(widget, canvasWidth, canvasHeight),
+  );
 
-  const spaceWidth = canvasWidth - widget.x;
-  const spaceHeight = canvasHeight - widget.y;
-  const minWidth = ratio != null ? Math.max(1, ratio) : 1;
-  const minHeight = ratio != null ? Math.max(1, 1 / ratio) : 1;
-  const maxWidth =
-    ratio != null ? Math.min(spaceWidth, spaceHeight * ratio) : spaceWidth;
-  const maxHeight =
-    ratio != null ? Math.min(spaceHeight, spaceWidth / ratio) : spaceHeight;
+  const plainTexts = withField(widgets, "text");
+  const bordered = withField(widgets, "borderWidth");
+  const boards = withField(widgets, "squarePadding");
+  const withBackground = withField(widgets, "backgroundColor");
+  const withPlayer = withField(widgets, "playerNum");
+  const recentGames = withField(widgets, "recentGameNumber");
+  const generals = withField(widgets, "generalNumber");
+  const withSize = withField(widgets, "defaultSize");
+  const shrinkable = withField(widgets, "canShrink");
+  const aligned = withField(widgets, "horizontalAlign");
+  const colored = withField(widgets, "color");
+  const withDefaultTimer = withField(widgets, "hasDefaultTimer");
+  const withShowStart = withField(widgets, "showStart");
+  const withInsetCount = withField(widgets, "hasInsetCount");
+  const withDefaultBackground = withField(widgets, "hasDefaultBackground");
+  const withTiebreaker = withField(widgets, "showTiebreaker");
+  const withCustomName = withField(widgets, "allowCustomName");
+
+  const sharedText =
+    plainTexts != null ? getShared(plainTexts.map((w) => w.text)) : null;
 
   return (
     <Stack>
@@ -58,175 +117,207 @@ export default function WidgetEditor({
         <NumberField
           label="X"
           min={0}
-          max={canvasWidth - widget.width}
-          value={widget.x}
-          onChange={(x) => onChange({ ...widget, x })}
+          max={Math.max(...widgets.map((w) => canvasWidth - w.width))}
+          values={widgets.map((w) => w.x)}
+          onChange={(x) =>
+            onChange(
+              widgets.map((w) => ({
+                ...w,
+                x: clamp(x, 0, Math.max(0, canvasWidth - w.width)),
+              })),
+            )
+          }
         />
         <NumberField
           label="Y"
           min={0}
-          max={canvasHeight - widget.height}
-          value={widget.y}
-          onChange={(y) => onChange({ ...widget, y })}
+          max={Math.max(...widgets.map((w) => canvasHeight - w.height))}
+          values={widgets.map((w) => w.y)}
+          onChange={(y) =>
+            onChange(
+              widgets.map((w) => ({
+                ...w,
+                y: clamp(y, 0, Math.max(0, canvasHeight - w.height)),
+              })),
+            )
+          }
         />
         <NumberField
           label="Z"
-          value={widget.z}
-          onChange={(z) => onChange({ ...widget, z })}
+          values={widgets.map((w) => w.z)}
+          onChange={(z) => onChange(widgets.map((w) => ({ ...w, z })))}
         />
       </Group>
       <Group grow gap="xs">
         <NumberField
           label="Width"
-          min={minWidth}
-          max={maxWidth}
-          value={widget.width}
-          onChange={(width) =>
-            onChange({
-              ...widget,
-              width,
-              height: ratio != null ? width / ratio : widget.height,
-            })
+          min={Math.min(...limits.map((l) => l.minWidth))}
+          max={Math.max(...limits.map((l) => l.maxWidth))}
+          values={widgets.map((w) => w.width)}
+          onChange={(value) =>
+            onChange(
+              widgets.map((w, i) => {
+                const { ratio, minWidth, maxWidth } = limits[i];
+                const width = clamp(value, minWidth, maxWidth);
+                return {
+                  ...w,
+                  width,
+                  height: ratio != null ? width / ratio : w.height,
+                };
+              }),
+            )
           }
         />
         <NumberField
           label="Height"
-          min={minHeight}
-          max={maxHeight}
-          value={widget.height}
-          onChange={(height) =>
-            onChange({
-              ...widget,
-              height,
-              width: ratio != null ? height * ratio : widget.width,
-            })
+          min={Math.min(...limits.map((l) => l.minHeight))}
+          max={Math.max(...limits.map((l) => l.maxHeight))}
+          values={widgets.map((w) => w.height)}
+          onChange={(value) =>
+            onChange(
+              widgets.map((w, i) => {
+                const { ratio, minHeight, maxHeight } = limits[i];
+                const height = clamp(value, minHeight, maxHeight);
+                return {
+                  ...w,
+                  height,
+                  width: ratio != null ? height * ratio : w.width,
+                };
+              }),
+            )
           }
         />
       </Group>
 
-      {widget.type === "plain_text" && (
+      {plainTexts != null && (
         <Textarea
-          key={widget.text}
+          key={sharedText ?? MIXED}
           label="Text"
           autosize
           minRows={2}
-          defaultValue={widget.text}
-          onBlur={commitTextOnBlur(widget.text, (text) =>
-            onChange({ ...widget, text }),
+          defaultValue={sharedText ?? ""}
+          placeholder={sharedText == null ? MIXED : undefined}
+          onBlur={commitTextOnBlur(sharedText, (text) =>
+            onChange(plainTexts.map((w) => ({ ...w, text }))),
           )}
         />
       )}
 
-      {"borderWidth" in widget && (
+      {bordered != null && (
         <Group grow gap="xs">
           <NumberField
             label="Border width"
             min={0}
-            value={widget.borderWidth}
-            onChange={(borderWidth) => onChange({ ...widget, borderWidth })}
+            values={bordered.map((w) => w.borderWidth)}
+            onChange={(borderWidth) =>
+              onChange(bordered.map((w) => ({ ...w, borderWidth })))
+            }
           />
-          <ColorInput
-            key={widget.borderColor}
+          <ColorStringInput
             label="Border color"
-            defaultValue={widget.borderColor}
-            format="hexa"
-            onBlur={commitTextOnBlur(widget.borderColor, (borderColor) =>
-              onChange({ ...widget, borderColor }),
-            )}
+            values={bordered.map((w) => w.borderColor)}
+            onChange={(borderColor) =>
+              onChange(bordered.map((w) => ({ ...w, borderColor })))
+            }
           />
         </Group>
       )}
-      {widget.type === "board" && (
+      {boards != null && (
         <Group grow gap="xs">
           <NumberField
             label="Square padding"
             min={0}
-            value={widget.squarePadding}
-            onChange={(squarePadding) => onChange({ ...widget, squarePadding })}
+            values={boards.map((w) => w.squarePadding)}
+            onChange={(squarePadding) =>
+              onChange(boards.map((w) => ({ ...w, squarePadding })))
+            }
           />
-          <ColorInput
-            key={widget.blankSquareColor}
+          <ColorStringInput
             label="Blank square color"
-            defaultValue={widget.blankSquareColor}
-            format="hexa"
-            onBlur={commitTextOnBlur(
-              widget.blankSquareColor,
-              (blankSquareColor) => onChange({ ...widget, blankSquareColor }),
-            )}
+            values={boards.map((w) => w.blankSquareColor)}
+            onChange={(blankSquareColor) =>
+              onChange(boards.map((w) => ({ ...w, blankSquareColor })))
+            }
           />
         </Group>
       )}
-      {"backgroundColor" in widget && (
-        <ColorInput
-          key={widget.backgroundColor}
+      {withBackground != null && (
+        <ColorStringInput
           label="Background color"
-          defaultValue={widget.backgroundColor}
-          format="hexa"
-          onBlur={commitTextOnBlur(widget.backgroundColor, (backgroundColor) =>
-            onChange({ ...widget, backgroundColor }),
-          )}
-        />
-      )}
-
-      {"playerNum" in widget && (
-        <NumberField
-          label="Player number"
-          min={1}
-          value={widget.playerNum}
-          onChange={(playerNum) => onChange({ ...widget, playerNum })}
-        />
-      )}
-      {"recentGameNumber" in widget && (
-        <NumberField
-          label="Recent game number"
-          min={1}
-          value={widget.recentGameNumber}
-          onChange={(recentGameNumber) =>
-            onChange({ ...widget, recentGameNumber })
+          values={withBackground.map((w) => w.backgroundColor)}
+          onChange={(backgroundColor) =>
+            onChange(withBackground.map((w) => ({ ...w, backgroundColor })))
           }
         />
       )}
-      {"generalNumber" in widget && (
+
+      {withPlayer != null && (
+        <NumberField
+          label="Player number"
+          min={1}
+          values={withPlayer.map((w) => w.playerNum)}
+          onChange={(playerNum) =>
+            onChange(withPlayer.map((w) => ({ ...w, playerNum })))
+          }
+        />
+      )}
+      {recentGames != null && (
+        <NumberField
+          label="Recent game number"
+          min={1}
+          values={recentGames.map((w) => w.recentGameNumber)}
+          onChange={(recentGameNumber) =>
+            onChange(recentGames.map((w) => ({ ...w, recentGameNumber })))
+          }
+        />
+      )}
+      {generals != null && (
         <NumberField
           label="General number"
           min={1}
-          value={widget.generalNumber}
-          onChange={(generalNumber) => onChange({ ...widget, generalNumber })}
+          values={generals.map((w) => w.generalNumber)}
+          onChange={(generalNumber) =>
+            onChange(generals.map((w) => ({ ...w, generalNumber })))
+          }
         />
       )}
 
       <LayoutFontSelector
-        font={widget.font}
-        setFont={(font) => onChange({ ...widget, font })}
+        font={getShared(widgets.map((w) => w.font))}
+        setFont={(font) => onChange(widgets.map((w) => ({ ...w, font })))}
       />
-      {"defaultSize" in widget && (
+      {withSize != null && (
         <NumberField
           label="Font size"
           min={1}
-          value={widget.defaultSize}
-          onChange={(defaultSize) => onChange({ ...widget, defaultSize })}
+          values={withSize.map((w) => w.defaultSize)}
+          onChange={(defaultSize) =>
+            onChange(withSize.map((w) => ({ ...w, defaultSize })))
+          }
         />
       )}
-      {"canShrink" in widget && (
+      {shrinkable != null && (
         <>
-          <Switch
+          <BooleanField
             label="Shrink text to fit"
-            checked={widget.canShrink}
-            onChange={(event) =>
-              onChange({ ...widget, canShrink: event.currentTarget.checked })
+            values={shrinkable.map((w) => w.canShrink)}
+            onChange={(canShrink) =>
+              onChange(shrinkable.map((w) => ({ ...w, canShrink })))
             }
           />
           <NumberField
             label="Minimum font size"
             min={1}
-            disabled={!widget.canShrink}
-            value={widget.minSize}
-            onChange={(minSize) => onChange({ ...widget, minSize })}
+            disabled={!shrinkable.every((w) => w.canShrink)}
+            values={shrinkable.map((w) => w.minSize)}
+            onChange={(minSize) =>
+              onChange(shrinkable.map((w) => ({ ...w, minSize })))
+            }
           />
         </>
       )}
 
-      {"horizontalAlign" in widget && (
+      {aligned != null && (
         <>
           <Input.Wrapper label="Horizontal alignment">
             <SegmentedControl
@@ -236,12 +327,15 @@ export default function WidgetEditor({
                 { value: "center", label: "Center" },
                 { value: "right", label: "Right" },
               ]}
-              value={widget.horizontalAlign}
+              // nothing is highlighted when mixed
+              value={getShared(aligned.map((w) => w.horizontalAlign)) ?? ""}
               onChange={(value) =>
-                onChange({
-                  ...widget,
-                  horizontalAlign: value as HorizontalAlign,
-                })
+                onChange(
+                  aligned.map((w) => ({
+                    ...w,
+                    horizontalAlign: value as HorizontalAlign,
+                  })),
+                )
               }
             />
           </Input.Wrapper>
@@ -253,82 +347,83 @@ export default function WidgetEditor({
                 { value: "center", label: "Center" },
                 { value: "bottom", label: "Bottom" },
               ]}
-              value={widget.verticalAlign}
+              value={getShared(aligned.map((w) => w.verticalAlign)) ?? ""}
               onChange={(value) =>
-                onChange({ ...widget, verticalAlign: value as VerticalAlign })
+                onChange(
+                  aligned.map((w) => ({
+                    ...w,
+                    verticalAlign: value as VerticalAlign,
+                  })),
+                )
               }
             />
           </Input.Wrapper>
         </>
       )}
 
-      {"color" in widget && (
+      {colored != null && (
         <ColorField
-          color={widget.color}
-          onChange={(color) => onChange({ ...widget, color })}
+          colors={colored.map((w) => w.color)}
+          onChange={(color) => onChange(colored.map((w) => ({ ...w, color })))}
         />
       )}
 
-      {"hasDefaultTimer" in widget && (
-        <Switch
+      {withDefaultTimer != null && (
+        <BooleanField
           label="Show default timer"
-          checked={widget.hasDefaultTimer}
-          onChange={(event) =>
-            onChange({
-              ...widget,
-              hasDefaultTimer: event.currentTarget.checked,
-            })
+          values={withDefaultTimer.map((w) => w.hasDefaultTimer)}
+          onChange={(hasDefaultTimer) =>
+            onChange(withDefaultTimer.map((w) => ({ ...w, hasDefaultTimer })))
           }
         />
       )}
-      {"showStart" in widget && (
-        <Switch
+      {withShowStart != null && (
+        <BooleanField
           label="Show start"
-          checked={widget.showStart}
-          onChange={(event) =>
-            onChange({ ...widget, showStart: event.currentTarget.checked })
+          values={withShowStart.map((w) => w.showStart)}
+          onChange={(showStart) =>
+            onChange(withShowStart.map((w) => ({ ...w, showStart })))
           }
         />
       )}
-      {"hasInsetCount" in widget && (
-        <Switch
+      {withInsetCount != null && (
+        <BooleanField
           label="Show inset count"
-          checked={widget.hasInsetCount}
-          onChange={(event) =>
-            onChange({ ...widget, hasInsetCount: event.currentTarget.checked })
+          values={withInsetCount.map((w) => w.hasInsetCount)}
+          onChange={(hasInsetCount) =>
+            onChange(withInsetCount.map((w) => ({ ...w, hasInsetCount })))
           }
         />
       )}
-      {"hasDefaultBackground" in widget && (
-        <Switch
+      {withDefaultBackground != null && (
+        <BooleanField
           label="Show default background"
-          checked={widget.hasDefaultBackground}
-          onChange={(event) =>
-            onChange({
-              ...widget,
-              hasDefaultBackground: event.currentTarget.checked,
-            })
+          values={withDefaultBackground.map((w) => w.hasDefaultBackground)}
+          onChange={(hasDefaultBackground) =>
+            onChange(
+              withDefaultBackground.map((w) => ({
+                ...w,
+                hasDefaultBackground,
+              })),
+            )
           }
         />
       )}
-      {"showTiebreaker" in widget && (
-        <Switch
+      {withTiebreaker != null && (
+        <BooleanField
           label="Show tiebreaker"
-          checked={widget.showTiebreaker}
-          onChange={(event) =>
-            onChange({ ...widget, showTiebreaker: event.currentTarget.checked })
+          values={withTiebreaker.map((w) => w.showTiebreaker)}
+          onChange={(showTiebreaker) =>
+            onChange(withTiebreaker.map((w) => ({ ...w, showTiebreaker })))
           }
         />
       )}
-      {"allowCustomName" in widget && (
-        <Switch
+      {withCustomName != null && (
+        <BooleanField
           label="Allow custom name"
-          checked={widget.allowCustomName}
-          onChange={(event) =>
-            onChange({
-              ...widget,
-              allowCustomName: event.currentTarget.checked,
-            })
+          values={withCustomName.map((w) => w.allowCustomName)}
+          onChange={(allowCustomName) =>
+            onChange(withCustomName.map((w) => ({ ...w, allowCustomName })))
           }
         />
       )}
@@ -336,18 +431,19 @@ export default function WidgetEditor({
   );
 }
 
-type WidgetColor = Extract<Widget, { color: unknown }>["color"];
+type WidgetColor = WithField<"color">["color"];
 
 const DEFAULT_CUSTOM_COLOR = "#ffffff";
 const DEFAULT_PLAYER_NUM = 1;
 
 function ColorField({
-  color,
+  colors,
   onChange,
 }: {
-  color: WidgetColor;
+  colors: ReadonlyArray<WidgetColor>;
   onChange: (color: WidgetColor) => void;
 }) {
+  const sharedType = getShared(colors.map((color) => color.type));
   return (
     <Stack gap={4}>
       <SegmentedControl
@@ -355,7 +451,7 @@ function ColorField({
           { value: "player_color", label: "Player color" },
           { value: "custom_color", label: "Custom color" },
         ]}
-        value={color.type}
+        value={sharedType ?? ""}
         onChange={(type) =>
           onChange(
             type === "player_color"
@@ -364,27 +460,71 @@ function ColorField({
           )
         }
       />
-      {color.type === "player_color" ? (
+      {sharedType === "player_color" && (
         <NumberField
           label="Color of player number"
           min={1}
-          value={color.playerNum}
+          values={colors.flatMap((color) =>
+            color.type === "player_color" ? [color.playerNum] : [],
+          )}
           onChange={(playerNum) =>
             onChange({ type: "player_color", playerNum })
           }
         />
-      ) : (
-        <ColorInput
-          key={color.color}
+      )}
+      {sharedType === "custom_color" && (
+        <ColorStringInput
           label="Color"
-          defaultValue={color.color}
-          format="hexa"
-          onBlur={commitTextOnBlur(color.color, (value) =>
-            onChange({ type: "custom_color", color: value }),
+          values={colors.flatMap((color) =>
+            color.type === "custom_color" ? [color.color] : [],
           )}
+          onChange={(value) => onChange({ type: "custom_color", color: value })}
         />
       )}
     </Stack>
+  );
+}
+
+function ColorStringInput({
+  label,
+  values,
+  onChange,
+}: {
+  label: string;
+  values: ReadonlyArray<string>;
+  onChange: (value: string) => void;
+}) {
+  const shared = getShared(values);
+  return (
+    <ColorInput
+      key={shared ?? MIXED}
+      label={label}
+      defaultValue={shared ?? ""}
+      placeholder={shared == null ? MIXED : undefined}
+      format="hexa"
+      onBlur={commitTextOnBlur(shared, onChange)}
+    />
+  );
+}
+
+function BooleanField({
+  label,
+  values,
+  onChange,
+}: {
+  label: string;
+  values: ReadonlyArray<boolean>;
+  onChange: (value: boolean) => void;
+}) {
+  const shared = getShared(values);
+  return (
+    <Checkbox
+      label={label}
+      checked={shared === true}
+      // shows a dash when mixed. clicking it turns all of them on
+      indeterminate={shared == null}
+      onChange={(event) => onChange(event.currentTarget.checked)}
+    />
   );
 }
 
@@ -392,26 +532,28 @@ function NumberField({
   label,
   min,
   max,
-  value,
+  values,
   disabled,
   onChange,
 }: {
   label: string;
   min?: number;
   max?: number;
-  value: number;
+  values: ReadonlyArray<number>;
   disabled?: boolean;
   onChange: (value: number) => void;
 }) {
+  const shared = getShared(values);
   // dragging and resizing can leave long decimals, so show at most one
-  const shownValue = Math.round(value * 10) / 10;
+  const shownValue = shared != null ? Math.round(shared * 10) / 10 : null;
   return (
     <NumberInput
-      key={value}
+      key={values.join(",")}
       label={label}
       min={min}
       max={max}
-      defaultValue={shownValue}
+      defaultValue={shownValue ?? ""}
+      placeholder={shared == null ? MIXED : undefined}
       decimalScale={1}
       disabled={disabled}
       // this only updates the main widget when the input is blurred, so we
@@ -428,7 +570,7 @@ function NumberField({
           typed !== "" &&
           Number.isFinite(newValue) &&
           newValue !== shownValue &&
-          newValue !== value
+          newValue !== shared
         ) {
           onChange(newValue);
         }

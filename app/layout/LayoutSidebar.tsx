@@ -26,7 +26,7 @@ import { parseBackgroundImageUrl } from "./backgroundImage";
 import CloneLayoutButton from "./CloneLayoutButton";
 import DisplaySettingsSection from "./DisplaySettingsSection";
 import WidgetEditor from "./WidgetEditor";
-import type { WidgetChangeHandler } from "./WidgetEditor";
+import type { WidgetsChangeHandler } from "./WidgetEditor";
 import { WIDGET_TYPES, getWidgetLabel } from "./widgetInfo";
 import type { WidgetType } from "./widgetInfo";
 import type { PreviewMatch } from "./usePreviewMatch";
@@ -55,7 +55,7 @@ type Props = {
   selectedWidgets: ReadonlyArray<Widget>;
   onDeselect: () => void;
   onDeleteSelected: () => void;
-  onWidgetChange: WidgetChangeHandler;
+  onWidgetsChange: WidgetsChangeHandler;
   onSave: () => void;
   onClone: null | ((name: string) => Promise<void>);
   isSaving: boolean;
@@ -83,7 +83,7 @@ export default function LayoutSidebar({
   selectedWidgets,
   onDeselect,
   onDeleteSelected,
-  onWidgetChange,
+  onWidgetsChange,
   onSave,
   onClone,
   isSaving,
@@ -132,7 +132,7 @@ export default function LayoutSidebar({
           canvasHeight={canvasHeight}
           onDeselect={onDeselect}
           onDelete={onDeleteSelected}
-          onWidgetChange={onWidgetChange}
+          onWidgetsChange={onWidgetsChange}
         />
       )}
     </Box>
@@ -163,7 +163,7 @@ function LayoutProperties({
   saveError,
 }: Omit<
   Props,
-  "selectedWidgets" | "onDeselect" | "onDeleteSelected" | "onWidgetChange"
+  "selectedWidgets" | "onDeselect" | "onDeleteSelected" | "onWidgetsChange"
 >) {
   return (
     <Stack>
@@ -322,21 +322,21 @@ function SelectionProperties({
   canvasHeight,
   onDeselect,
   onDelete,
-  onWidgetChange,
+  onWidgetsChange,
 }: {
   widgets: ReadonlyArray<Widget>;
   canvasWidth: number;
   canvasHeight: number;
   onDeselect: () => void;
   onDelete: () => void;
-  onWidgetChange: WidgetChangeHandler;
+  onWidgetsChange: WidgetsChangeHandler;
 }) {
-  const widget = widgets.length === 1 ? widgets[0] : null;
-
   const header = (
     <Group justify="space-between" wrap="nowrap">
       <Title order={4}>
-        Edit {widget != null ? getWidgetLabel(widget.type) : "Widget"}
+        {widgets.length === 1
+          ? `Edit ${getWidgetLabel(widgets[0].type)}`
+          : `Edit ${widgets.length} widgets`}
       </Title>
       <CloseButton aria-label="Deselect" onClick={onDeselect} />
     </Group>
@@ -345,14 +345,12 @@ function SelectionProperties({
   return (
     <Stack>
       {header}
-      {widget != null ? (
-        <WidgetEditor
-          widget={widget}
-          canvasWidth={canvasWidth}
-          canvasHeight={canvasHeight}
-          onChange={onWidgetChange}
-        />
-      ) : null}
+      <WidgetEditor
+        widgets={widgets}
+        canvasWidth={canvasWidth}
+        canvasHeight={canvasHeight}
+        onChange={onWidgetsChange}
+      />
       <Button color="red" variant="light" onClick={onDelete}>
         {widgets.length === 1
           ? "Delete widget"

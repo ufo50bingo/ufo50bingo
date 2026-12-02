@@ -1,4 +1,5 @@
 import { DEFAULT_LAYOUT_SETTINGS } from "../stream/draftStreamLayout";
+import { CENTERED } from "./widgetInfo";
 import type { StreamLayout } from "../stream/draftStreamLayout";
 import type { Widget } from "./widgetTypes";
 
@@ -145,6 +146,7 @@ function createDefaultWidgets({
               width: countWidth,
               height: iconSize,
               ...TEXT,
+              ...CENTERED,
               defaultSize: 44 * iconScale,
               color: WHITE,
               playerNum,
@@ -193,6 +195,7 @@ function createDefaultWidgets({
         width: nameWidth,
         height: NAME_HEIGHT,
         ...TEXT,
+        ...CENTERED,
         defaultSize: 40,
         color,
         playerNum,
@@ -207,6 +210,7 @@ function createDefaultWidgets({
         width: nameWidth,
         height: PRONOUNS_HEIGHT,
         ...TEXT,
+        ...CENTERED,
         defaultSize: 28,
         color,
         playerNum,
@@ -220,6 +224,7 @@ function createDefaultWidgets({
         width: scoreWidth,
         height: iconSize,
         ...TEXT,
+        ...CENTERED,
         defaultSize: 44 * iconScale,
         color: WHITE,
         playerNum,
@@ -241,6 +246,7 @@ function createDefaultWidgets({
       width: TIMER_WIDTH,
       height: TIMER_HEIGHT,
       ...TEXT,
+      ...CENTERED,
       defaultSize: 64,
       color: CAST_TEXT,
       showStart: true,

@@ -51,6 +51,11 @@ const hasColor = {
   ]),
 };
 
+const hasTextAlign = {
+  horizontalAlign: zod.enum(["left", "center", "right"]),
+  verticalAlign: zod.enum(["top", "center", "bottom"]),
+};
+
 const playerNum = zod.int().positive();
 
 const widget: zod.ZodType<Widget> = zod.discriminatedUnion("type", [
@@ -66,6 +71,7 @@ const widget: zod.ZodType<Widget> = zod.discriminatedUnion("type", [
     ...base,
     ...canShrinkFont,
     ...hasColor,
+    ...hasTextAlign,
     type: zod.literal("recent_game_timer"),
     playerNum,
     recentGameNumber: zod.int().positive(),
@@ -74,6 +80,7 @@ const widget: zod.ZodType<Widget> = zod.discriminatedUnion("type", [
     ...base,
     ...canShrinkFont,
     ...hasColor,
+    ...hasTextAlign,
     type: zod.literal("match_timer"),
     showStart: zod.boolean(),
   }),
@@ -91,6 +98,7 @@ const widget: zod.ZodType<Widget> = zod.discriminatedUnion("type", [
     ...base,
     ...canShrinkFont,
     ...hasColor,
+    ...hasTextAlign,
     type: zod.literal("player_score"),
     playerNum,
     hasDefaultBackground: zod.boolean(),
@@ -108,6 +116,7 @@ const widget: zod.ZodType<Widget> = zod.discriminatedUnion("type", [
     ...base,
     ...canShrinkFont,
     ...hasColor,
+    ...hasTextAlign,
     type: zod.literal("general_count"),
     playerNum,
     generalNumber: zod.int().positive(),
@@ -116,6 +125,7 @@ const widget: zod.ZodType<Widget> = zod.discriminatedUnion("type", [
     ...base,
     ...canShrinkFont,
     ...hasColor,
+    ...hasTextAlign,
     type: zod.literal("player_pronouns"),
     playerNum,
   }),
@@ -123,6 +133,7 @@ const widget: zod.ZodType<Widget> = zod.discriminatedUnion("type", [
     ...base,
     ...canShrinkFont,
     ...hasColor,
+    ...hasTextAlign,
     type: zod.literal("player_name"),
     playerNum,
     allowCustomName: zod.boolean(),
@@ -130,6 +141,7 @@ const widget: zod.ZodType<Widget> = zod.discriminatedUnion("type", [
   zod.strictObject({
     ...base,
     ...canShrinkFont,
+    ...hasTextAlign,
     type: zod.literal("plain_text"),
     text: zod.string().max(MAX_TEXT_LENGTH),
   }),

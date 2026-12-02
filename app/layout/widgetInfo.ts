@@ -1,4 +1,4 @@
-import type { Widget } from "./widgetTypes";
+import type { HasTextAlign, Widget } from "./widgetTypes";
 
 export type WidgetType = Widget["type"];
 
@@ -61,6 +61,29 @@ export function isAspectRatioLocked(type: WidgetType): boolean {
   }
 }
 
+export function hasTextAlign(type: WidgetType): boolean {
+  switch (type) {
+    case "recent_game_timer":
+    case "match_timer":
+    case "player_score":
+    case "general_count":
+    case "player_pronouns":
+    case "player_name":
+    case "plain_text":
+      return true;
+    case "recent_game":
+    case "general_icon":
+    case "board":
+    case "feed":
+      return false;
+  }
+}
+
+export const CENTERED: HasTextAlign = {
+  horizontalAlign: "center",
+  verticalAlign: "center",
+};
+
 const FONT = { font: "default" } as const;
 const TEXT = { ...FONT, defaultSize: 24, canShrink: true, minSize: 8 };
 const PLAYER_COLOR = {
@@ -89,24 +112,33 @@ export function createWidget(type: WidgetType, id: string, z: number): Widget {
         blankSquareColor: "#181818",
       };
     case "plain_text":
-      return { type, ...base, ...TEXT, text: "Content" };
+      return { type, ...base, ...TEXT, ...CENTERED, text: "Content" };
     case "player_name":
       return {
         type,
         ...base,
         ...TEXT,
+        ...CENTERED,
         ...PLAYER_COLOR,
         playerNum: 1,
         allowCustomName: true,
       };
     case "player_pronouns":
-      return { type, ...base, ...TEXT, ...PLAYER_COLOR, playerNum: 1 };
+      return {
+        type,
+        ...base,
+        ...TEXT,
+        ...CENTERED,
+        ...PLAYER_COLOR,
+        playerNum: 1,
+      };
     case "player_score":
       // same as the cast view's score square
       return {
         type,
         ...base,
         ...TEXT,
+        ...CENTERED,
         width: 62,
         height: 62,
         defaultSize: 44,
@@ -116,7 +148,14 @@ export function createWidget(type: WidgetType, id: string, z: number): Widget {
         showTiebreaker: false,
       };
     case "match_timer":
-      return { type, ...base, ...TEXT, color: CAST_TEXT, showStart: true };
+      return {
+        type,
+        ...base,
+        ...TEXT,
+        ...CENTERED,
+        color: CAST_TEXT,
+        showStart: true,
+      };
     case "general_icon":
       return {
         type,
@@ -133,6 +172,7 @@ export function createWidget(type: WidgetType, id: string, z: number): Widget {
         type,
         ...base,
         ...TEXT,
+        ...CENTERED,
         ...PLAYER_COLOR,
         playerNum: 1,
         generalNumber: 1,
@@ -153,6 +193,7 @@ export function createWidget(type: WidgetType, id: string, z: number): Widget {
         type,
         ...base,
         ...TEXT,
+        ...CENTERED,
         ...PLAYER_COLOR,
         playerNum: 1,
         recentGameNumber: 1,

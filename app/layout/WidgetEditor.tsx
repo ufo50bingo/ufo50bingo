@@ -4,6 +4,7 @@ import type { FocusEvent } from "react";
 import {
   ColorInput,
   Group,
+  Input,
   NumberInput,
   SegmentedControl,
   Stack,
@@ -12,7 +13,7 @@ import {
 } from "@mantine/core";
 import LayoutFontSelector from "./LayoutFontSelector";
 import { isAspectRatioLocked } from "./widgetInfo";
-import type { Widget } from "./widgetTypes";
+import type { HorizontalAlign, VerticalAlign, Widget } from "./widgetTypes";
 
 export type WidgetChangeHandler = (widget: Widget) => void;
 
@@ -222,6 +223,42 @@ export default function WidgetEditor({
             value={widget.minSize}
             onChange={(minSize) => onChange({ ...widget, minSize })}
           />
+        </>
+      )}
+
+      {"horizontalAlign" in widget && (
+        <>
+          <Input.Wrapper label="Horizontal alignment">
+            <SegmentedControl
+              fullWidth
+              data={[
+                { value: "left", label: "Left" },
+                { value: "center", label: "Center" },
+                { value: "right", label: "Right" },
+              ]}
+              value={widget.horizontalAlign}
+              onChange={(value) =>
+                onChange({
+                  ...widget,
+                  horizontalAlign: value as HorizontalAlign,
+                })
+              }
+            />
+          </Input.Wrapper>
+          <Input.Wrapper label="Vertical alignment">
+            <SegmentedControl
+              fullWidth
+              data={[
+                { value: "top", label: "Top" },
+                { value: "center", label: "Center" },
+                { value: "bottom", label: "Bottom" },
+              ]}
+              value={widget.verticalAlign}
+              onChange={(value) =>
+                onChange({ ...widget, verticalAlign: value as VerticalAlign })
+              }
+            />
+          </Input.Wrapper>
         </>
       )}
 

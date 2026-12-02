@@ -1,4 +1,5 @@
 import type { Difficulty } from "../goals";
+import { CENTERED } from "../layout/widgetInfo";
 import type { Widget } from "../layout/widgetTypes";
 import { BUILT_IN_ICON_SETS } from "../room/[id]/cast/iconSets";
 import type { SoundChoices } from "../room/[id]/common/NotificationsSection";
@@ -93,6 +94,7 @@ function getPlayerWidgets(
       width: SIDE_WIDTH,
       height: 60,
       ...text,
+      ...CENTERED,
       defaultSize: 40,
       color,
       playerNum,
@@ -107,6 +109,7 @@ function getPlayerWidgets(
       width: SIDE_WIDTH,
       height: 40,
       ...text,
+      ...CENTERED,
       defaultSize: 24,
       color: WHITE,
       playerNum,
@@ -120,6 +123,7 @@ function getPlayerWidgets(
       width: 120,
       height: 120,
       ...text,
+      ...CENTERED,
       defaultSize: 72,
       color: WHITE,
       playerNum,
@@ -153,6 +157,7 @@ export const DRAFT_STREAM_LAYOUT: StreamLayout = {
       defaultSize: 56,
       canShrink: true,
       minSize: 8,
+      ...CENTERED,
       color: WHITE,
       showStart: true,
     },

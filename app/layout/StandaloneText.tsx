@@ -1,10 +1,15 @@
 import type { CSSProperties, ReactNode } from "react";
 import { getFontFamily } from "../font/getFontClassname";
 import SquareText from "../SquareText";
-import type { CanShrinkFont } from "./widgetTypes";
+import type {
+  CanShrinkFont,
+  HasTextAlign,
+  HorizontalAlign,
+  VerticalAlign,
+} from "./widgetTypes";
 
 type Props = {
-  widget: CanShrinkFont;
+  widget: CanShrinkFont & HasTextAlign;
   color: string;
   text: ReactNode;
   className?: string;
@@ -26,9 +31,9 @@ export default function StandaloneText({
         width: "100%",
         height: "100%",
         display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        textAlign: "center",
+        alignItems: getFlexAlign(widget.verticalAlign),
+        justifyContent: getFlexAlign(widget.horizontalAlign),
+        textAlign: widget.horizontalAlign,
         lineHeight: 1,
         fontFamily: getFontFamily(widget.font) ?? undefined,
         fontWeight: "bold",
@@ -44,4 +49,19 @@ export default function StandaloneText({
       />
     </div>
   );
+}
+
+export function getFlexAlign(
+  align: HorizontalAlign | VerticalAlign,
+): "flex-start" | "center" | "flex-end" {
+  switch (align) {
+    case "left":
+    case "top":
+      return "flex-start";
+    case "center":
+      return "center";
+    case "right":
+    case "bottom":
+      return "flex-end";
+  }
 }

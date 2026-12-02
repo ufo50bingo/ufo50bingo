@@ -31,9 +31,17 @@ export interface CanShrinkFont extends HasFontWithSize {
   minSize: number;
 }
 
+export type HorizontalAlign = "left" | "center" | "right";
+export type VerticalAlign = "top" | "center" | "bottom";
+
+export interface HasTextAlign {
+  horizontalAlign: HorizontalAlign;
+  verticalAlign: VerticalAlign;
+}
+
 // -------------------- FINAL WIDGETS ------------------
 
-export interface PlainText extends BaseWidget, CanShrinkFont {
+export interface PlainText extends BaseWidget, CanShrinkFont, HasTextAlign {
   type: "plain_text";
   text: string;
 }
@@ -45,7 +53,8 @@ export interface RecentGame extends BaseWidget, HasFont {
   hasDefaultTimer: boolean;
 }
 
-export interface RecentGameTimer extends BaseWidget, CanShrinkFont, HasColor {
+export interface RecentGameTimer
+  extends BaseWidget, CanShrinkFont, HasColor, HasTextAlign {
   type: "recent_game_timer";
   playerNum: number;
   recentGameNumber: number;
@@ -59,7 +68,8 @@ export interface LayoutBoard extends BaseWidget, CanShrinkFont, HasColor {
   blankSquareColor: string;
 }
 
-export interface MatchTimer extends BaseWidget, CanShrinkFont, HasColor {
+export interface MatchTimer
+  extends BaseWidget, CanShrinkFont, HasColor, HasTextAlign {
   type: "match_timer";
   showStart: boolean;
 }
@@ -71,25 +81,29 @@ export interface GeneralIcon extends BaseWidget, HasFont {
   hasInsetCount: boolean;
 }
 
-export interface GeneralCount extends BaseWidget, CanShrinkFont, HasColor {
+export interface GeneralCount
+  extends BaseWidget, CanShrinkFont, HasColor, HasTextAlign {
   type: "general_count";
   playerNum: number;
   generalNumber: number;
 }
 
-export interface PlayerScore extends BaseWidget, CanShrinkFont, HasColor {
+export interface PlayerScore
+  extends BaseWidget, CanShrinkFont, HasColor, HasTextAlign {
   type: "player_score";
   playerNum: number;
   hasDefaultBackground: boolean;
   showTiebreaker: boolean;
 }
 
-export interface PlayerPronouns extends BaseWidget, CanShrinkFont, HasColor {
+export interface PlayerPronouns
+  extends BaseWidget, CanShrinkFont, HasColor, HasTextAlign {
   type: "player_pronouns";
   playerNum: number;
 }
 
-export interface PlayerName extends BaseWidget, CanShrinkFont, HasColor {
+export interface PlayerName
+  extends BaseWidget, CanShrinkFont, HasColor, HasTextAlign {
   type: "player_name";
   playerNum: number;
   allowCustomName: boolean;

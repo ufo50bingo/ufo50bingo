@@ -16,7 +16,7 @@ import type { PlayerMember } from "../room/[id]/common/useMembers";
 import type { DisplaySettings } from "../stream/draftStreamLayout";
 import StandaloneFeed from "./StandaloneFeed";
 import StandaloneGeneralCount from "./StandaloneGeneralCount";
-import StandaloneText from "./StandaloneText";
+import StandaloneText, { getFlexAlign } from "./StandaloneText";
 import type { MatchState } from "./useMatchState";
 import type { HasColor, Widget } from "./widgetTypes";
 
@@ -294,6 +294,12 @@ export default function WidgetContent({ widget, match, display }: Props) {
       return (
         <div
           style={{
+            width: "100%",
+            height: "100%",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: getFlexAlign(widget.verticalAlign),
+            textAlign: widget.horizontalAlign,
             fontFamily: getFontFamily(widget.font) ?? undefined,
             fontSize: widget.defaultSize,
             whiteSpace: "pre-wrap",

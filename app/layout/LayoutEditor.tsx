@@ -282,6 +282,7 @@ export default function LayoutEditor({
     redo: handleRedo,
     copy: handleCopy,
     paste: handlePaste,
+    save: isReadOnly || isSaving ? null : handleSave,
   });
 
   return (

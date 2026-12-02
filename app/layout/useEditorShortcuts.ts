@@ -5,14 +5,29 @@ type Props = {
   redo: () => void;
   copy: () => void;
   paste: () => void;
+  save: null | (() => void);
 };
 
-export default function useEditorShortcuts({ undo, redo, copy, paste }: Props) {
+export default function useEditorShortcuts({
+  undo,
+  redo,
+  copy,
+  paste,
+  save,
+}: Props) {
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       const modifier = e.ctrlKey || e.metaKey;
 
       if (!modifier || e.altKey) {
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+
+      if (key === "s" && !e.shiftKey) {
+        e.preventDefault();
+        save?.();
         return;
       }
 
@@ -25,8 +40,6 @@ export default function useEditorShortcuts({ undo, redo, copy, paste }: Props) {
       ) {
         return;
       }
-
-      const key = e.key.toLowerCase();
 
       if (key === "z") {
         e.preventDefault();
@@ -51,5 +64,5 @@ export default function useEditorShortcuts({ undo, redo, copy, paste }: Props) {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [undo, redo, copy, paste]);
+  }, [undo, redo, copy, paste, save]);
 }

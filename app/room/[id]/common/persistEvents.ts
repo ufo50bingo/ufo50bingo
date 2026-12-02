@@ -19,6 +19,7 @@ import { SQL } from "@/app/matches/page";
 import { revalidatePath } from "next/cache";
 import { env } from "process";
 import broadcastToSupabase from "../../broadcastToSupabase";
+import { after } from "next/server";
 
 export default async function persistEvents(
   gameId: number,
@@ -62,8 +63,10 @@ export default async function persistEvents(
     sql.transaction(allSqls),
     senderId != null ? broadcastToSupabase(gameId, events, senderId) : null,
   ]);
-  revalidatePath("/matches");
-  revalidatePath(`/match/${gameId}`);
+  after(() => {
+    revalidatePath("/matches");
+    revalidatePath(`/match/${gameId}`);
+  });
 }
 
 function getISO(timeInSeconds: number): string {

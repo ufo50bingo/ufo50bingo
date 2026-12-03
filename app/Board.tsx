@@ -14,6 +14,7 @@ import { STANDARD_UFO } from "./pastas/standardUfo";
 import { SPICY_UFO } from "./pastas/spicyUfo";
 import { useRightClickBehaviorContext } from "./settings/RightClickBehaviorContext";
 import { useShouldShortenContext } from "./settings/ShouldShortenContext";
+import { useShouldSplitGameNameContext } from "./settings/ShouldSplitGameNameContext";
 import { NES_50_UFO } from "./pastas/nes50Ufo";
 import { EVERY_GAME_UFO } from "./pastas/everyGameUfo";
 import HeldHandIcon from "./HeldHandIcon";
@@ -43,6 +44,7 @@ type Props = {
   minFontSize?: number;
   canShowRecent?: boolean;
   shouldShorten?: boolean;
+  shouldSplitGameName?: boolean;
   squarePadding?: number;
   borderWidth?: number;
   borderColor?: string;
@@ -166,6 +168,7 @@ export default function Board({
   minFontSize = 9.1,
   canShowRecent = true,
   shouldShorten: shouldShortenOverride,
+  shouldSplitGameName: shouldSplitGameNameOverride,
   squarePadding = 5,
   borderWidth = 1,
   borderColor = DEFAULT_BORDER_COLOR,
@@ -175,6 +178,8 @@ export default function Board({
 }: Props) {
   const { rightClickBehavior } = useRightClickBehaviorContext();
   const { shouldShortenPlay, shouldShortenCast } = useShouldShortenContext();
+  const { shouldSplitGameNamePlay, shouldSplitGameNameCast } =
+    useShouldSplitGameNameContext();
   const [rightClickCounts, setRightClickCounts] = useState<
     ReadonlyArray<number | null>
   >(squareNames.map((_) => null));
@@ -207,6 +212,9 @@ export default function Board({
   const shouldShorten =
     shouldShortenOverride ??
     (castInfo != null ? shouldShortenCast : shouldShortenPlay);
+  const shouldSplitGameName =
+    shouldSplitGameNameOverride ??
+    (castInfo != null ? shouldSplitGameNameCast : shouldSplitGameNamePlay);
 
   const rightClickHighlights = useMemo(() => {
     if (
@@ -259,9 +267,37 @@ export default function Board({
               findGoal(name, SPICY_UFO) ??
               findGoal(name, NES_50_UFO) ??
               findGoal(name, EVERY_GAME_UFO));
-        const displayGoal = shouldShorten
+        const maybeShortGoal = shouldShorten
           ? (foundGoal?.short?.resolved ?? name)
           : name;
+        const colonIndex = maybeShortGoal.indexOf(":");
+        const split =
+          colonIndex === -1
+            ? [maybeShortGoal]
+            : [
+                maybeShortGoal.slice(0, colonIndex),
+                maybeShortGoal.slice(colonIndex + 1),
+              ];
+        const displayGoal =
+          shouldSplitGameName &&
+          split.length > 1 &&
+          split[0].length > 0 &&
+          split[0].toUpperCase() === split[0] ? (
+            <>
+              <div
+                style={{
+                  opacity: "70%",
+                  fontSize: "85%",
+                  marginBottom: "0.5em",
+                }}
+              >
+                {split[0]}
+              </div>
+              <div>{split[1]}</div>
+            </>
+          ) : (
+            maybeShortGoal
+          );
         const colors = squareColors[squareIndex] ?? [];
         const rightClickCount = rightClickCounts[squareIndex];
         const isStarred =
@@ -350,7 +386,7 @@ export default function Board({
               foundGoal != null &&
               getDifficulty(foundGoal, shownDifficulties)}
             <SquareText
-              key={displayGoal}
+              key={`${shouldSplitGameName}-${maybeShortGoal}`}
               text={displayGoal}
               horizontalPadding={2 * squarePadding}
               verticalPadding={

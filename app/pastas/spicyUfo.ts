@@ -383,7 +383,7 @@ export const SPICY_UFO = {
         "LORDS OF DISKONIA: Win a full war on Knight difficulty {{disk_rest}}"
       ],
       "nightmanor": [
-        "NIGHT MANOR: Cherry disk with 100% of items and 17 journal entries"
+        "NIGHT MANOR: Place all 4 gems into the statues; You may not carry more than 1 gem at a time"
       ],
       "elfazarshat": [
         "ELFAZAR’S HAT: Clear stages 1, 2, and 3 without dying, and without any upgrades or healing",
@@ -586,7 +586,7 @@ export const SPICY_UFO = {
         "GRIMSTONE: Reach Level 5 with any character with a party of at least 3"
       ],
       "nightmanor": [
-        "NIGHT MANOR: Cherry disk",
+        "NIGHT MANOR: Cherry disk with 100% of items and 17 journal entries",
         "NIGHT MANOR: Successfully complete the hiding minigame in 5 different rooms in a row without failing"
       ],
       "elfazarshat": [

@@ -35,14 +35,23 @@ export default function SidebarLogin() {
         >
           <IconBrandDiscordFilled size={12} />
         </ThemeIcon>{" "}
-        Signed in as {session.user.name}
+        Signed in as{" "}
+        <Link href={`/user/${session.user.id}`} prefetch={false}>
+          {session.user.name}
+        </Link>
       </Text>
     );
   }
   if (session != null && session.user.isAnonymous) {
     return (
       <Stack gap={8}>
-        <Text size="sm">Signed in as {session.user.name} without Discord.</Text>
+        <Text size="sm">
+          Signed in as{" "}
+          <Link href={`/user/${session.user.id}`} prefetch={false}>
+            {session.user.name}
+          </Link>{" "}
+          without Discord.
+        </Text>
         <LoginButton />
       </Stack>
     );

@@ -104,7 +104,9 @@ export function fillMissingFields(widget: Widget): Widget {
   return {
     ...(hasTextAlign(widget.type) ? CENTERED : {}),
     ...(widget.type === "plain_text" ? PLAIN_TEXT_DEFAULTS : {}),
-    ...(widget.type === "feed" ? { hiddenEventTypes: [] } : {}),
+    ...(widget.type === "feed"
+      ? { hiddenEventTypes: [], timeFormat: "absolute" }
+      : {}),
     ...widget,
   };
 }
@@ -235,6 +237,7 @@ export function createWidget(type: WidgetType, id: string, z: number): Widget {
         borderColor: "#424242",
         backgroundColor: "#2e2e2e",
         hiddenEventTypes: [],
+        timeFormat: "absolute",
       };
   }
 }

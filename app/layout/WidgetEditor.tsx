@@ -441,6 +441,26 @@ export default function WidgetEditor({
         />
       )}
       {feeds != null && (
+        <Input.Wrapper label="Time format">
+          <SegmentedControl
+            fullWidth
+            data={[
+              { value: "absolute", label: "Absolute" },
+              { value: "relative", label: "Relative" },
+            ]}
+            value={getShared(feeds.map((w) => w.timeFormat)) ?? ""}
+            onChange={(value) =>
+              onChange(
+                feeds.map((w) => ({
+                  ...w,
+                  timeFormat: value as "absolute" | "relative",
+                })),
+              )
+            }
+          />
+        </Input.Wrapper>
+      )}
+      {feeds != null && (
         <MultiSelect
           label="Shown events"
           data={FEED_EVENT_GROUP_OPTIONS}

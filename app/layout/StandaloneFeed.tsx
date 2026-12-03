@@ -1,10 +1,11 @@
 import { ScrollArea } from "@mantine/core";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { NewFeed } from "../fetchFeed";
 import { getFontFamily } from "../font/getFontClassname";
 import type { BoardStateParams } from "../match/[id]/BoardState";
 import FeedBuilder from "../room/[id]/common/FeedBuilder";
 import FeedEntry from "../room/[id]/common/FeedEntry";
+import { useServerOffsetContext } from "../room/[id]/ServerOffsetContext";
 import type { GenericMember } from "../room/[id]/common/useMembers";
 import type { LayoutFeed } from "./widgetTypes";
 
@@ -24,6 +25,17 @@ export default function StandaloneFeed({
   members,
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const isRelative = widget.timeFormat === "relative";
+  const { getServerMsFromClientMs } = useServerOffsetContext();
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!isRelative) {
+      return;
+    }
+    const interval = setInterval(() => setNowMs(Date.now()), 100);
+    return () => clearInterval(interval);
+  }, [isRelative]);
   const { hiddenEventTypes } = widget;
   const entries = useMemo(
     () =>
@@ -56,7 +68,11 @@ export default function StandaloneFeed({
       <div style={{ padding: 12 }}>
         {entries.map((entry, index) => (
           <div key={index}>
-            <FeedEntry entry={entry} members={members} />
+            <FeedEntry
+              entry={entry}
+              members={members}
+              now={isRelative ? getServerMsFromClientMs(nowMs) / 1000 : null}
+            />
           </div>
         ))}
       </div>

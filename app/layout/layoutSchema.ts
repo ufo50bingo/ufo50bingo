@@ -158,6 +158,7 @@ const widget: zod.ZodType<Widget> = zod.discriminatedUnion("type", [
     borderColor: shortString,
     backgroundColor: shortString,
     hiddenEventTypes: zod.array(zod.enum(FEED_EVENT_TYPES)),
+    timeFormat: zod.enum(["absolute", "relative"]),
   }),
 ]);
 

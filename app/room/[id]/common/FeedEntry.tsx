@@ -11,10 +11,13 @@ type Props = {
   entry: DisplayedFeedItem;
   members: ReadonlyMap<number, GenericMember>;
   link?: null | string;
+  now?: null | number;
 };
 
-export default function FeedEntry({ entry, members, link }: Props) {
-  const content = <FeedEntryContent entry={entry} members={members} />;
+export default function FeedEntry({ entry, members, link, now }: Props) {
+  const content = (
+    <FeedEntryContent entry={entry} members={members} now={now ?? null} />
+  );
   if (link == null) {
     return content;
   }
@@ -30,13 +33,16 @@ export default function FeedEntry({ entry, members, link }: Props) {
 type ContentProps = {
   entry: DisplayedFeedItem;
   members: ReadonlyMap<number, GenericMember>;
+  now: null | number;
 };
 
 // reference: https://github.com/kbuzsaki/bingosync/blob/b23d3b4e3192e7034573f3e8efc906aa4a83b0b8/bingosync-app/static/bingosync/room/chat_panel.js#L16
-function FeedEntryContent({ entry, members }: ContentProps) {
+function FeedEntryContent({ entry, members, now }: ContentProps) {
   const timestamp = (
     <span className={`${classes.timestamp} ${classes.defaultColor}`}>
-      {getTimestamp(entry.time)}
+      {now != null
+        ? getRelativeTimestamp(entry.time, now)
+        : getTimestamp(entry.time)}
     </span>
   );
   const member = members.get(entry.userId);
@@ -193,4 +199,17 @@ function getTimestamp(time: number): string {
     minute: "numeric",
     second: "numeric",
   });
+}
+
+function getRelativeTimestamp(time: number, now: number): string {
+  const seconds = Math.round(Math.max(0, now - time));
+  if (seconds < 60) {
+    return `${seconds}s`;
+  }
+  const minutes = seconds / 60;
+  const flooredMinutes = Math.floor(minutes);
+  if (flooredMinutes < 10) {
+    return `${minutes.toFixed(1)}m`;
+  }
+  return `${flooredMinutes}m`;
 }

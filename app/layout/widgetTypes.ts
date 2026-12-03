@@ -119,6 +119,7 @@ export interface LayoutFeed extends BaseWidget, HasFontWithSize {
   borderColor: string;
   backgroundColor: string;
   hiddenEventTypes: ReadonlyArray<FeedEventType>;
+  timeFormat: "absolute" | "relative";
 }
 
 export type Widget =

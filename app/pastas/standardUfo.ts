@@ -3029,4 +3029,9 @@ export const STANDARD_UFO = {
     ],
   },
   "current_game_options": "$ufo50"
+    "player_tracker_restrictions": {
+    "allowed_difficulty_tags": null,
+    "allow_fast_sort": false,
+    "show_on_card_tooltips": false,
+    "show_multi_goal_games": true
 } as const;

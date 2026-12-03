@@ -129,6 +129,7 @@ export default function WidgetContent({ widget, match, display }: Props) {
           }
           shownDifficulties={display.shownDifficulties}
           shouldShorten={display.shortenGoals}
+          shouldSplitGameName={display.shouldSplitGameName}
           viewerColor={null}
           castInfo={{
             leftColor: getPlayerColor(match, 1),

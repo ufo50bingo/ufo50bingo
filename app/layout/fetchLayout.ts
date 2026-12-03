@@ -29,6 +29,13 @@ export default async function fetchLayout(
     // fills in fields added after the layout was saved
     widgets: row.widgets.map(fillMissingFields),
     // fills in settings added after the layout was saved
-    settings: { ...DEFAULT_LAYOUT_SETTINGS, ...row.settings },
+    settings: {
+      ...DEFAULT_LAYOUT_SETTINGS,
+      ...row.settings,
+      display: {
+        ...DEFAULT_LAYOUT_SETTINGS.display,
+        ...row.settings?.display,
+      },
+    },
   };
 }

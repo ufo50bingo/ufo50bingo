@@ -15,7 +15,8 @@ export default function DisplaySettingsSection({
   onChange,
   iconSets,
 }: Props) {
-  const { shortenGoals, shownDifficulties } = displaySettings;
+  const { shortenGoals, shouldSplitGameName, shownDifficulties } =
+    displaySettings;
   return (
     <Accordion.Item value="display">
       <Accordion.Control>Display Settings</Accordion.Control>
@@ -40,6 +41,16 @@ export default function DisplaySettingsSection({
               with the entire goal set.
             </Alert>
           )}
+          <Checkbox
+            checked={shouldSplitGameName}
+            onChange={(event) =>
+              onChange({
+                ...displaySettings,
+                shouldSplitGameName: event.currentTarget.checked,
+              })
+            }
+            label="Show game name separately from goal text"
+          />
           <Text size="sm">Display difficulty tags for:</Text>
           {ORDERED_DIFFICULTY.map((difficulty) => (
             <Checkbox

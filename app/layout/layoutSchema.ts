@@ -189,6 +189,7 @@ export const LAYOUT_SCHEMA: zod.ZodType<StreamLayout> = zod.strictObject({
     }),
     display: zod.strictObject({
       shortenGoals: zod.boolean(),
+      shouldSplitGameName: zod.boolean(),
       shownDifficulties: zod.array(zod.enum(ORDERED_DIFFICULTY)),
       iconSet: shortString,
     }),

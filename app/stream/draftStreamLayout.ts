@@ -29,6 +29,7 @@ export type StreamLayoutSettings = {
 
 export type DisplaySettings = {
   shortenGoals: boolean;
+  shouldSplitGameName: boolean;
   shownDifficulties: ReadonlyArray<Difficulty>;
   // falls back to the match's first icon set if it doesn't have this one
   iconSet: string;
@@ -38,6 +39,7 @@ export const DEFAULT_LAYOUT_SETTINGS: StreamLayoutSettings = {
   sounds: { pause: "Alarm 1", square: "Chime 1", chat: "Chime 2" },
   display: {
     shortenGoals: false,
+    shouldSplitGameName: true,
     shownDifficulties: ["easy", "veryhard", "general"],
     iconSet: BUILT_IN_ICON_SETS[0],
   },

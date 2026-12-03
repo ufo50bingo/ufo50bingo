@@ -143,7 +143,7 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
       restrictions ?? {
         allowed_difficulty_tags: null,
         allow_fast_sort: false,
-        show_on_card_tooltips: false,
+        show_on_card_tooltips: true,
         show_multi_goal_games: true,
       }
     );

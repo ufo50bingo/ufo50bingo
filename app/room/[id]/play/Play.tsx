@@ -144,7 +144,7 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
         allowed_difficulty_tags: null,
         allow_fast_sort: false,
         show_on_card_tooltips: false,
-        show_multi_goal_games: false,
+        show_multi_goal_games: true,
       }
     );
   }, [override, pasta]);

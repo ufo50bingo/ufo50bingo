@@ -24,9 +24,13 @@ export default function StandaloneFeed({
   members,
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { hiddenEventTypes } = widget;
   const entries = useMemo(
-    () => FeedBuilder.getDisplayedFeed(boardStateParams, squareNames, feed),
-    [boardStateParams, squareNames, feed],
+    () =>
+      FeedBuilder.getDisplayedFeed(boardStateParams, squareNames, feed).filter(
+        (entry) => !hiddenEventTypes.includes(entry.type),
+      ),
+    [boardStateParams, squareNames, feed, hiddenEventTypes],
   );
 
   useLayoutEffect(() => {

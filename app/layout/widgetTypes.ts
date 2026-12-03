@@ -1,4 +1,5 @@
 import type { LayoutFont } from "../font/useFont";
+import type { FeedEventType } from "./feedEventTypes";
 
 export interface Rect {
   x: number;
@@ -117,6 +118,7 @@ export interface LayoutFeed extends BaseWidget, HasFontWithSize {
   borderWidth: number;
   borderColor: string;
   backgroundColor: string;
+  hiddenEventTypes: ReadonlyArray<FeedEventType>;
 }
 
 export type Widget =

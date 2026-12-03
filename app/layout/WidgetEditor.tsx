@@ -6,11 +6,17 @@ import {
   ColorInput,
   Group,
   Input,
+  MultiSelect,
   NumberInput,
   SegmentedControl,
   Stack,
   Textarea,
 } from "@mantine/core";
+import {
+  FEED_EVENT_GROUP_OPTIONS,
+  getHiddenTypes,
+  getShownGroups,
+} from "./feedEventTypes";
 import LayoutFontSelector from "./LayoutFontSelector";
 import { isAspectRatioLocked } from "./widgetInfo";
 import type { HorizontalAlign, VerticalAlign, Widget } from "./widgetTypes";
@@ -107,6 +113,13 @@ export default function WidgetEditor({
   const withDefaultBackground = withField(widgets, "hasDefaultBackground");
   const withTiebreaker = withField(widgets, "showTiebreaker");
   const withCustomName = withField(widgets, "allowCustomName");
+  const feeds = withField(widgets, "hiddenEventTypes");
+  const shownGroupLists =
+    feeds?.map((w) => getShownGroups(w.hiddenEventTypes)) ?? [];
+  const sharedShownGroups =
+    getShared(shownGroupLists.map((groups) => groups.join(","))) != null
+      ? shownGroupLists[0]
+      : null;
 
   const sharedText =
     plainTexts != null ? getShared(plainTexts.map((w) => w.text)) : null;
@@ -424,6 +437,22 @@ export default function WidgetEditor({
           values={withCustomName.map((w) => w.allowCustomName)}
           onChange={(allowCustomName) =>
             onChange(withCustomName.map((w) => ({ ...w, allowCustomName })))
+          }
+        />
+      )}
+      {feeds != null && (
+        <MultiSelect
+          label="Shown events"
+          data={FEED_EVENT_GROUP_OPTIONS}
+          value={sharedShownGroups ?? []}
+          placeholder={sharedShownGroups == null ? MIXED : ""}
+          onChange={(groups) =>
+            onChange(
+              feeds.map((w) => ({
+                ...w,
+                hiddenEventTypes: getHiddenTypes(groups),
+              })),
+            )
           }
         />
       )}

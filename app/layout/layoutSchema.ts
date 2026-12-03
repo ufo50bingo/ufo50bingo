@@ -7,6 +7,7 @@ import type { LayoutFont } from "../font/fontOptions";
 import { MAX_CANVAS_SIZE, MIN_CANVAS_SIZE } from "../stream/draftStreamLayout";
 import type { StreamLayout } from "../stream/draftStreamLayout";
 import type { Widget } from "./widgetTypes";
+import { FEED_EVENT_TYPES } from "./feedEventTypes";
 
 export const MAX_LAYOUT_NAME_LENGTH = 100;
 const MAX_WIDGETS = 500;
@@ -156,6 +157,7 @@ const widget: zod.ZodType<Widget> = zod.discriminatedUnion("type", [
     borderWidth: zod.number().nonnegative(),
     borderColor: shortString,
     backgroundColor: shortString,
+    hiddenEventTypes: zod.array(zod.enum(FEED_EVENT_TYPES)),
   }),
 ]);
 

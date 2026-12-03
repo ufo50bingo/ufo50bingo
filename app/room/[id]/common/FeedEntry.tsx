@@ -39,7 +39,11 @@ type ContentProps = {
 // reference: https://github.com/kbuzsaki/bingosync/blob/b23d3b4e3192e7034573f3e8efc906aa4a83b0b8/bingosync-app/static/bingosync/room/chat_panel.js#L16
 function FeedEntryContent({ entry, members, now }: ContentProps) {
   const timestamp = (
-    <span className={`${classes.timestamp} ${classes.defaultColor}`}>
+    <span
+      className={`${classes.timestamp} ${classes.defaultColor} ${
+        now != null ? classes.relativeTimestamp : ""
+      }`}
+    >
       {now != null
         ? getRelativeTimestamp(entry.time, now)
         : getTimestamp(entry.time)}

@@ -4,6 +4,12 @@
 
 .timestamp {
   font-size: 80%;
+  font-variant-numeric: tabular-nums;
+}
+
+.relativeTimestamp {
+  display: inline-block;
+  min-width: 4.5ch;
 }
 
 .link {

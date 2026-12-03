@@ -6,6 +6,7 @@ import { NewFeed, NewFeedItem } from "@/app/fetchFeed";
 import { GenericMember, PlayerMember } from "./useMembers";
 import FeedBuilder from "./FeedBuilder";
 import { BoardStateParams } from "@/app/match/[id]/BoardState";
+import useRelativeTimeNow from "./useRelativeTimeNow";
 
 type Props = {
   userId: null | number;
@@ -19,6 +20,8 @@ type Props = {
   sendEvents:
     null | ((newEvent: ReadonlyArray<NewFeedItem>) => Promise<boolean>);
   getEntryLink?: null | ((time: number) => string);
+  // shows times like "5m" instead of "7:05pm"
+  isRelativeTime?: boolean;
 };
 
 export default function Feed({
@@ -32,7 +35,9 @@ export default function Feed({
   sendEvents,
   style = {},
   getEntryLink,
+  isRelativeTime = false,
 }: Props) {
+  const now = useRelativeTimeNow(isRelativeTime);
   const feedRef = useRef<HTMLDivElement>(null);
   const displayedFeed = useMemo(
     () => FeedBuilder.getDisplayedFeed(boardStateParams, squareNames, feed),
@@ -86,6 +91,7 @@ export default function Feed({
               entry={entry}
               members={members}
               link={getEntryLink != null ? getEntryLink(entry.time) : null}
+              now={now}
             />
           ))}
         </Stack>

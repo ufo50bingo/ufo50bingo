@@ -5,6 +5,8 @@ import {
   Button,
   Checkbox,
   Drawer,
+  Input,
+  SegmentedControl,
   Stack,
   Text,
 } from "@mantine/core";
@@ -23,6 +25,7 @@ import TimerSection from "../common/TimerSection";
 import RevealSection from "./RevealSection";
 import { useShouldShortenContext } from "@/app/settings/ShouldShortenContext";
 import { useShouldSplitGameNameContext } from "@/app/settings/ShouldSplitGameNameContext";
+import { useRelativeTimeContext } from "@/app/settings/RelativeTimeContext";
 import GeneralSection, {
   GeneralSettings,
   GeneralSetters,
@@ -90,6 +93,8 @@ export default function PlaySettings({
   const { shouldShortenPlay, setShouldShortenPlay } = useShouldShortenContext();
   const { shouldSplitGameNamePlay, setShouldSplitGameNamePlay } =
     useShouldSplitGameNameContext();
+  const { isRelativeTimePlay, setIsRelativeTimePlay } =
+    useRelativeTimeContext();
   return (
     <>
       <Button
@@ -173,6 +178,19 @@ export default function PlaySettings({
                       }
                       label="Show game name separately from goal text"
                     />
+                    <Input.Wrapper label="Feed time format">
+                      <SegmentedControl
+                        fullWidth
+                        data={[
+                          { value: "absolute", label: "Absolute" },
+                          { value: "relative", label: "Relative" },
+                        ]}
+                        value={isRelativeTimePlay ? "relative" : "absolute"}
+                        onChange={(value) =>
+                          setIsRelativeTimePlay(value === "relative")
+                        }
+                      />
+                    </Input.Wrapper>
                     <Text size="sm">Display difficulty tags for:</Text>
                     {ORDERED_DIFFICULTY.filter(
                       (difficulty) =>

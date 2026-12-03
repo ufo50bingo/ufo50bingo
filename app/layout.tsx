@@ -19,6 +19,7 @@ import {
 import { RightClickBehaviorContextProvider } from "./settings/RightClickBehaviorContext";
 import { ShouldShortenContextProvider } from "./settings/ShouldShortenContext";
 import { ShouldSplitGameNameContextProvider } from "./settings/ShouldSplitGameNameContext";
+import { RelativeTimeContextProvider } from "./settings/RelativeTimeContext";
 
 export const metadata: Metadata = {
   title: "UFO 50 Bingo",
@@ -43,9 +44,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <RightClickBehaviorContextProvider>
               <ShouldShortenContextProvider>
                 <ShouldSplitGameNameContextProvider>
-                  <AppContextProvider>
-                    <Shell>{children}</Shell>
-                  </AppContextProvider>
+                  <RelativeTimeContextProvider>
+                    <AppContextProvider>
+                      <Shell>{children}</Shell>
+                    </AppContextProvider>
+                  </RelativeTimeContextProvider>
                 </ShouldSplitGameNameContextProvider>
               </ShouldShortenContextProvider>
             </RightClickBehaviorContextProvider>

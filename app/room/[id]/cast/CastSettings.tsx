@@ -6,6 +6,8 @@ import {
   Button,
   Checkbox,
   Drawer,
+  Input,
+  SegmentedControl,
   Select,
   Stack,
   Text,
@@ -26,6 +28,7 @@ import { SyncedTimerState } from "../common/useSyncedTimer";
 import TimerSection from "../common/TimerSection";
 import { useShouldShortenContext } from "@/app/settings/ShouldShortenContext";
 import { useShouldSplitGameNameContext } from "@/app/settings/ShouldSplitGameNameContext";
+import { useRelativeTimeContext } from "@/app/settings/RelativeTimeContext";
 import AutoGameSection from "./AutoGameSection";
 import BrowserSourceSection from "./BrowserSourceSection";
 import type { LayoutSummary } from "@/app/layout/fetchUserLayouts";
@@ -128,6 +131,8 @@ export default function CastSettings({
   const { shouldShortenCast, setShouldShortenCast } = useShouldShortenContext();
   const { shouldSplitGameNameCast, setShouldSplitGameNameCast } =
     useShouldSplitGameNameContext();
+  const { isRelativeTimeCast, setIsRelativeTimeCast } =
+    useRelativeTimeContext();
   return (
     <>
       <Affix position={{ top: 6, right: 6 }}>
@@ -198,6 +203,19 @@ export default function CastSettings({
                         }
                         label="Show game name separately from goal text"
                       />
+                      <Input.Wrapper label="Feed time format">
+                        <SegmentedControl
+                          fullWidth
+                          data={[
+                            { value: "absolute", label: "Absolute" },
+                            { value: "relative", label: "Relative" },
+                          ]}
+                          value={isRelativeTimeCast ? "relative" : "absolute"}
+                          onChange={(value) =>
+                            setIsRelativeTimeCast(value === "relative")
+                          }
+                        />
+                      </Input.Wrapper>
                       <Text size="sm">Display difficulty tags for:</Text>
                       {ORDERED_DIFFICULTY.map((difficulty) => (
                         <Checkbox

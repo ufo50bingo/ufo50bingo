@@ -52,6 +52,7 @@ import EndMatchPopover from "../common/EndMatchPopover";
 import { IconFlagCheck } from "@tabler/icons-react";
 import useIsEnded from "../common/useIsEnded";
 import { getPastaIconSets, pickIconSet } from "./iconSets";
+import { useRelativeTimeContext } from "@/app/settings/RelativeTimeContext";
 
 export const CASTER_RESTRICTIONS: PlayerTrackerRestrictions = {
   allowed_difficulty_tags: null,
@@ -88,6 +89,7 @@ export default function Cast({
   const { getServerMsFromClientMs } = useServerOffsetContext();
   const squareNames = useMemo(() => squares.map((s) => s.name), [squares]);
   const [soundChoices, setSoundChoices, playAudio] = useSounds("cast");
+  const { isRelativeTimeCast } = useRelativeTimeContext();
   const boardStateParams = useMemo(
     () => ({ rows: game.rows, cols: game.cols, isLockout: game.isLockout }),
     [game.rows, game.cols, game.isLockout],
@@ -392,6 +394,7 @@ export default function Cast({
             players={players}
             squareNames={squareNames}
             isPlay={false}
+            isRelativeTime={isRelativeTimeCast}
             style={{ height: `${boardHeight - 44}px` }}
             sendEvents={sendEvents}
           />

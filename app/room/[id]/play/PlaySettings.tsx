@@ -22,6 +22,7 @@ import { SyncedTimerState } from "../common/useSyncedTimer";
 import TimerSection from "../common/TimerSection";
 import RevealSection from "./RevealSection";
 import { useShouldShortenContext } from "@/app/settings/ShouldShortenContext";
+import { useShouldSplitGameNameContext } from "@/app/settings/ShouldSplitGameNameContext";
 import GeneralSection, {
   GeneralSettings,
   GeneralSetters,
@@ -87,6 +88,8 @@ export default function PlaySettings({
   const [isShown, setIsShown] = useState(color == null);
   const { getServerMsFromClientMs } = useServerOffsetContext();
   const { shouldShortenPlay, setShouldShortenPlay } = useShouldShortenContext();
+  const { shouldSplitGameNamePlay, setShouldSplitGameNamePlay } =
+    useShouldSplitGameNameContext();
   return (
     <>
       <Button
@@ -163,6 +166,13 @@ export default function PlaySettings({
                         comfortable with the entire goal set.
                       </Alert>
                     )}
+                    <Checkbox
+                      checked={shouldSplitGameNamePlay}
+                      onChange={(event) =>
+                        setShouldSplitGameNamePlay(event.target.checked)
+                      }
+                      label="Show game name separately from goal text"
+                    />
                     <Text size="sm">Display difficulty tags for:</Text>
                     {ORDERED_DIFFICULTY.filter(
                       (difficulty) =>

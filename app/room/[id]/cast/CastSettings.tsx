@@ -25,6 +25,7 @@ import FontSelector from "@/app/font/FontSelector";
 import { SyncedTimerState } from "../common/useSyncedTimer";
 import TimerSection from "../common/TimerSection";
 import { useShouldShortenContext } from "@/app/settings/ShouldShortenContext";
+import { useShouldSplitGameNameContext } from "@/app/settings/ShouldSplitGameNameContext";
 import AutoGameSection from "./AutoGameSection";
 import BrowserSourceSection from "./BrowserSourceSection";
 import type { LayoutSummary } from "@/app/layout/fetchUserLayouts";
@@ -125,6 +126,8 @@ export default function CastSettings({
 }: Props) {
   const [isShown, setIsShown] = useState(false);
   const { shouldShortenCast, setShouldShortenCast } = useShouldShortenContext();
+  const { shouldSplitGameNameCast, setShouldSplitGameNameCast } =
+    useShouldSplitGameNameContext();
   return (
     <>
       <Affix position={{ top: 6, right: 6 }}>
@@ -188,6 +191,13 @@ export default function CastSettings({
                           <br />
                         </Alert>
                       )}
+                      <Checkbox
+                        checked={shouldSplitGameNameCast}
+                        onChange={(event) =>
+                          setShouldSplitGameNameCast(event.target.checked)
+                        }
+                        label="Show game name separately from goal text"
+                      />
                       <Text size="sm">Display difficulty tags for:</Text>
                       {ORDERED_DIFFICULTY.map((difficulty) => (
                         <Checkbox

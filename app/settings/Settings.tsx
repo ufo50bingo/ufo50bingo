@@ -19,6 +19,7 @@ import ImportCSV from "./ImportCSV";
 import MigrateHistory from "./MigrateHistory";
 import SelectRightClickBehavior from "./SelectRightClickBehavior";
 import { useShouldShortenContext } from "./ShouldShortenContext";
+import { useShouldSplitGameNameContext } from "./ShouldSplitGameNameContext";
 import { authClient } from "../authClient";
 import SignOutButton from "./SignOutButton";
 
@@ -26,6 +27,8 @@ export default function Settings() {
   const { colorScheme, setColorScheme } = useMantineColorScheme();
   const { nextGoalChoice, setNextGoalChoice } = useAppContext();
   const { shouldShortenPlay, setShouldShortenPlay } = useShouldShortenContext();
+  const { shouldSplitGameNamePlay, setShouldSplitGameNamePlay } =
+    useShouldSplitGameNameContext();
   const { data: session } = authClient.useSession();
   return (
     <Container my="md">
@@ -120,6 +123,18 @@ export default function Settings() {
                   You should only use shortened goal text if you are comfortable with the entire goal set.
                 </Alert>}
               </Stack>
+            </Table.Td>
+          </Table.Tr>
+          <Table.Tr>
+            <Table.Th>Separate game name</Table.Th>
+            <Table.Td>
+              <Checkbox
+                checked={shouldSplitGameNamePlay}
+                onChange={(event) =>
+                  setShouldSplitGameNamePlay(event.target.checked)
+                }
+                label="Show game name separately from goal text"
+              />
             </Table.Td>
           </Table.Tr>
           <Table.Tr>

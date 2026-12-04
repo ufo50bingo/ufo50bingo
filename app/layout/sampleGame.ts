@@ -114,17 +114,14 @@ function getSubcategoryId(playerIndex: number, gameIndex: number): number {
 
 function getBoard(rows: number, cols: number) {
   try {
-    return ufoGenerator(
-      {
-        ...STANDARD_UFO,
-        category_counts: getDefaultDifficultyCounts(STANDARD_UFO, rows, cols),
-      },
-      rows,
-      cols,
-    );
+    return ufoGenerator(STANDARD_UFO, rows, cols, [
+      getDefaultDifficultyCounts(STANDARD_UFO, rows, cols),
+    ]);
   } catch {
     // there aren't enough goals for huge boards, so repeat a normal board
-    const board = ufoGenerator(STANDARD_UFO, 5, 5);
+    const board = ufoGenerator(STANDARD_UFO, 5, 5, [
+      STANDARD_UFO.category_counts,
+    ]);
     return Array.from(
       { length: rows * cols },
       (_, index) => board[index % board.length],

@@ -29,6 +29,7 @@ export default function ufoDoubleGenerator(
       },
       5,
       5,
+      [pasta.category_counts],
     );
     const board2 = ufoGenerator(
       {
@@ -40,6 +41,7 @@ export default function ufoDoubleGenerator(
       },
       5,
       5,
+      [pasta.category_counts],
     );
     const dupeCount = getAllGames(board1, pasta).intersection(
       getAllGames(board2, pasta),

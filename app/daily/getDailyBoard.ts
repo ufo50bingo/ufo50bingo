@@ -60,13 +60,13 @@ async function constructBoard(
   const pasta = isSpicySunday
     ? SPICY_WITHOUT_GENERAL
     : getPracticePasta(variant);
-  let bestBoard = ufoGenerator(pasta, 5, 5);
+  let bestBoard = ufoGenerator(pasta, 5, 5, [pasta.category_counts]);
   let bestScore = getSimilarityScore(bestBoard, recentBoards);
   for (let i = 0; i < 100; i++) {
     if (bestScore === 0) {
       return bestBoard;
     }
-    const candidate = ufoGenerator(pasta, 5, 5);
+    const candidate = ufoGenerator(pasta, 5, 5, [pasta.category_counts]);
     const score = getSimilarityScore(candidate, recentBoards);
     if (score < bestScore) {
       bestBoard = candidate;

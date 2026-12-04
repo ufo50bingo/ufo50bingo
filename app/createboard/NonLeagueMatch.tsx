@@ -152,13 +152,9 @@ export default function NonLeagueMatch({ visible }: Props) {
         actualCols,
       );
       if (format !== "Custom" && !metadata.hasFilters) {
-        return ufoGenerator(
-          format === "6x6"
-            ? { ...pasta, category_counts: countsFor6x6 }
-            : pasta,
-          actualRows,
-          actualCols,
-        );
+        return ufoGenerator(pasta, actualRows, actualCols, [
+          format === "6x6" ? countsFor6x6 : pasta.category_counts,
+        ]);
       }
       const finalUncheckedGames =
         metadata.hasFilters && format === "Custom"
@@ -170,16 +166,17 @@ export default function NonLeagueMatch({ visible }: Props) {
         {
           ...pasta,
           goals: getFilteredDifficulties(pasta.goals, finalUncheckedGames),
-          category_counts:
-            format === "Custom"
-              ? (difficultyCounts[metadata.name] ??
-                getDefaultDifficultyCounts(pasta, actualRows, actualCols))
-              : format === "6x6"
-                ? countsFor6x6
-                : pasta.category_counts,
         },
         actualRows,
         actualCols,
+        [
+          format === "Custom"
+            ? (difficultyCounts[metadata.name] ??
+              getDefaultDifficultyCounts(pasta, actualRows, actualCols))
+            : format === "6x6"
+              ? countsFor6x6
+              : pasta.category_counts,
+        ],
       );
       if (metadata.name === "10 Cherry Race") {
         goals = goals.toSorted();
@@ -196,7 +193,9 @@ export default function NonLeagueMatch({ visible }: Props) {
         }
         if (format === "Draft") {
           if (draftPasta != null) {
-            return ufoGenerator(draftPasta, boardSize.rows, boardSize.cols);
+            return ufoGenerator(draftPasta, boardSize.rows, boardSize.cols, [
+              draftPasta.category_counts,
+            ]);
           } else {
             throw new Error("draftPasta expected to be nonnull");
           }
@@ -206,7 +205,9 @@ export default function NonLeagueMatch({ visible }: Props) {
       case "UFO":
         if (format === "Draft") {
           if (draftPasta != null) {
-            return ufoGenerator(draftPasta, boardSize.rows, boardSize.cols);
+            return ufoGenerator(draftPasta, boardSize.rows, boardSize.cols, [
+              draftPasta.category_counts,
+            ]);
           } else {
             throw new Error("draftPasta expected to be nonnull");
           }

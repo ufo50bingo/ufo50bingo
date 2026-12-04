@@ -36,11 +36,19 @@ import findGoal from "../findGoal";
 import BoardSizeSelectors from "./BoardSizeSelectors";
 import getDefaultDifficultyCounts, {
   getDefaultLayerCounts,
+  getLayeredFormatCounts,
 } from "./getDefaultDifficultyCounts";
 
 type CustomType = "ufo" | "fixed_board";
 
-const FORMAT_OPTIONS = ["Normal", "Draft", "6x6", "Custom", "Double"] as const;
+const FORMAT_OPTIONS = [
+  "Normal",
+  "Draft",
+  "6x6",
+  "Layered",
+  "Custom",
+  "Double",
+] as const;
 type Format = (typeof FORMAT_OPTIONS)[number];
 
 type Props = {
@@ -149,6 +157,9 @@ export default function NonLeagueMatch({ visible }: Props) {
         ? 6
         : 5;
 
+  // layers need lockout
+  const actualIsLockout = isLockout || format === "Layered";
+
   // only formats that show the board size section
   const canHaveLayers =
     isLockout &&
@@ -170,10 +181,12 @@ export default function NonLeagueMatch({ visible }: Props) {
         actualRows,
         actualCols,
       );
+      const formatCounts =
+        format === "Layered"
+          ? getLayeredFormatCounts(pasta)
+          : [format === "6x6" ? countsFor6x6 : pasta.category_counts];
       if (format !== "Custom" && !metadata.hasFilters) {
-        return ufoGenerator(pasta, actualRows, actualCols, [
-          format === "6x6" ? countsFor6x6 : pasta.category_counts,
-        ]);
+        return ufoGenerator(pasta, actualRows, actualCols, formatCounts);
       }
       const finalUncheckedGames =
         metadata.hasFilters && format === "Custom"
@@ -188,9 +201,7 @@ export default function NonLeagueMatch({ visible }: Props) {
         },
         actualRows,
         actualCols,
-        format === "Custom"
-          ? getCustomCounts(pasta)
-          : [format === "6x6" ? countsFor6x6 : pasta.category_counts],
+        format === "Custom" ? getCustomCounts(pasta) : formatCounts,
       );
       if (metadata.name === "10 Cherry Race") {
         goals = goals.toSorted();
@@ -531,7 +542,8 @@ export default function NonLeagueMatch({ visible }: Props) {
           />
           <Group>
             <Checkbox
-              checked={isLockout}
+              checked={actualIsLockout}
+              disabled={format === "Layered"}
               label="Lockout"
               onChange={(event) => setIsLockout(event.currentTarget.checked)}
             />
@@ -637,8 +649,11 @@ export default function NonLeagueMatch({ visible }: Props) {
                           (metadata.type === "Custom" &&
                             customUfo != null &&
                             customType === "ufo")),
-                      isLockout,
-                      layers,
+                      isLockout: actualIsLockout,
+                      layers:
+                        format === "Layered"
+                          ? getLayeredFormatCounts(pasta).length
+                          : layers,
                       layerRevealSeconds: boardSize.layerRevealSeconds,
                       goals: getSerializedPasta(),
                       rows: actualRows,

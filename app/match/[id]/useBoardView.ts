@@ -16,9 +16,13 @@ export type BoardView = {
 export default function useBoardView(
   boardState: BoardState,
   allSquareNames: ReadonlyArray<string>,
+  time?: number,
 ): BoardView {
   const isLayered = boardState.layers > 1;
-  const now = useNow(isLayered ? boardState.getLastRevealTime() : null);
+  const currentTime = useNow(
+    isLayered && time == null ? boardState.getLastRevealTime() : null,
+  );
+  const now = time ?? currentTime;
   const cellViews: null | ReadonlyArray<CellView> = useMemo(
     () =>
       isLayered

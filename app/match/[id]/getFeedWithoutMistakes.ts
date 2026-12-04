@@ -22,11 +22,11 @@ export default function getFeedWithoutMistakes(
   >();
 
   for (const item of feed) {
+    const wasMeaningful = boardState.apply(item);
     if (item.type !== "color_mark") {
       finalFeed.push(item);
       continue;
     }
-    const wasMeaningful = boardState.apply(item);
     if (!wasMeaningful) {
       continue;
     }

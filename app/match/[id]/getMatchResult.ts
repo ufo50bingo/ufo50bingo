@@ -22,11 +22,8 @@ export default function getMatchResult(
   // first time this color reached a bingo
   const firstBingoTime = new Map<BingosyncColor, null | number>();
   for (const [feedIndex, item] of feedWithoutMistakes.entries()) {
-    if (item.type !== "color_mark") {
-      continue;
-    }
     const wasMeaningful = boardState.apply(item);
-    if (!wasMeaningful) {
+    if (item.type !== "color_mark" || !wasMeaningful) {
       continue;
     }
     let firstScoreTimes = firstTimeReachingScore.get(item.color);

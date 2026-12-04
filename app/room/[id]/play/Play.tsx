@@ -60,8 +60,20 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
   const [soundChoices, setSoundChoices, playAudio] = useSounds("play");
   const { isRelativeTimePlay } = useRelativeTimeContext();
   const boardStateParams = useMemo(
-    () => ({ rows: game.rows, cols: game.cols, isLockout: game.isLockout }),
-    [game.rows, game.cols, game.isLockout],
+    () => ({
+      rows: game.rows,
+      cols: game.cols,
+      isLockout: game.isLockout,
+      layers: game.layers,
+      layerRevealSeconds: game.layerRevealSeconds,
+    }),
+    [
+      game.rows,
+      game.cols,
+      game.isLockout,
+      game.layers,
+      game.layerRevealSeconds,
+    ],
   );
   const {
     feed,

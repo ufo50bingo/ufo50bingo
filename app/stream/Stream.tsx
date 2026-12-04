@@ -19,10 +19,10 @@ export type StreamProps = {
 
 export default function Stream({ game, layout }: StreamProps) {
   const playAudio = useSoundPlayer(layout.settings.sounds);
-  const { rows, cols, isLockout } = game.game;
+  const { rows, cols, isLockout, layers, layerRevealSeconds } = game.game;
   const boardStateParams = useMemo(
-    () => ({ rows, cols, isLockout }),
-    [rows, cols, isLockout],
+    () => ({ rows, cols, isLockout, layers, layerRevealSeconds }),
+    [rows, cols, isLockout, layers, layerRevealSeconds],
   );
   const { feed } = useFeedSocket({
     gameId: game.game.id,

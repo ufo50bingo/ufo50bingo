@@ -112,8 +112,16 @@ export default function SingleMatchView({ game }: Props) {
       rows: game.game.rows,
       cols: game.game.cols,
       isLockout: game.game.isLockout,
+      layers: game.game.layers,
+      layerRevealSeconds: game.game.layerRevealSeconds,
     }),
-    [game.game.cols, game.game.isLockout, game.game.rows],
+    [
+      game.game.rows,
+      game.game.cols,
+      game.game.isLockout,
+      game.game.layers,
+      game.game.layerRevealSeconds,
+    ],
   );
 
   const { hasStarted, matchStartTime, maxSeekSec } = useMemo(() => {

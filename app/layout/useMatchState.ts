@@ -56,8 +56,20 @@ export default function useMatchState(
   const { game, squares, subcategories } = fullParsedGame;
   const { allMembers, players } = useMembers(feed);
   const boardStateParams = useMemo(
-    () => ({ rows: game.rows, cols: game.cols, isLockout: game.isLockout }),
-    [game.rows, game.cols, game.isLockout],
+    () => ({
+      rows: game.rows,
+      cols: game.cols,
+      isLockout: game.isLockout,
+      layers: game.layers,
+      layerRevealSeconds: game.layerRevealSeconds,
+    }),
+    [
+      game.rows,
+      game.cols,
+      game.isLockout,
+      game.layers,
+      game.layerRevealSeconds,
+    ],
   );
   const boardState = useBoardState(feed, boardStateParams);
   const pasta = usePasta(fullParsedGame);

@@ -270,19 +270,11 @@ export default function Board({
         const maybeShortGoal = shouldShorten
           ? (foundGoal?.short?.resolved ?? name)
           : name;
-        const colonIndex = maybeShortGoal.indexOf(":");
-        const split =
-          colonIndex === -1
-            ? [maybeShortGoal]
-            : [
-                maybeShortGoal.slice(0, colonIndex),
-                maybeShortGoal.slice(colonIndex + 1),
-              ];
+        const split = shouldSplitGameName
+          ? splitGameName(maybeShortGoal)
+          : null;
         const displayGoal =
-          shouldSplitGameName &&
-          split.length > 1 &&
-          split[0].length > 0 &&
-          split[0].toUpperCase() === split[0] ? (
+          split != null ? (
             <>
               <div
                 style={{
@@ -404,4 +396,18 @@ export default function Board({
       {boardCover}
     </div>
   );
+}
+
+function splitGameName(goal: string): null | [string, string] {
+  for (
+    let colonIndex = goal.lastIndexOf(":");
+    colonIndex > 0;
+    colonIndex = goal.lastIndexOf(":", colonIndex - 1)
+  ) {
+    const gameName = goal.slice(0, colonIndex);
+    if (gameName.toUpperCase() === gameName) {
+      return [gameName, goal.slice(colonIndex + 1)];
+    }
+  }
+  return null;
 }

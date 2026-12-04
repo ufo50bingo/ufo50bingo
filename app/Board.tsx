@@ -33,6 +33,7 @@ type Props = {
   overlays?: ReadonlyArray<null | ReactNode>;
   highlights?: ReadonlyArray<null | ReadonlyArray<BingosyncColor>>;
   onClickSquare: null | undefined | ((squareIndex: number) => void);
+  onRightClickSquare?: (squareIndex: number) => void;
   shownDifficulties: ReadonlyArray<Difficulty>;
   viewerColor: BingosyncColor | null;
   boardCover: ReactNode;
@@ -157,6 +158,7 @@ export default function Board({
   overlays,
   highlights,
   onClickSquare,
+  onRightClickSquare,
   shownDifficulties,
   viewerColor,
   boardCover,
@@ -339,6 +341,10 @@ export default function Board({
             }}
             onContextMenu={(event) => {
               event.preventDefault();
+              if (onRightClickSquare != null) {
+                onRightClickSquare(squareIndex);
+                return;
+              }
               const oldCount = rightClickCounts[squareIndex];
               const newRightClickCounts = [...rightClickCounts];
               const maxCount = rightClickBehavior.length - 1;

@@ -9,25 +9,32 @@ import { BoardSize } from "./NonLeagueMatch";
 import BoardSizeSelectors from "./BoardSizeSelectors";
 import scaleCounts from "./scaleCounts";
 
+export type DraftBoard = {
+  pasta: UFOPasta;
+  layerCounts: ReadonlyArray<Counts>;
+};
+
 type Props = {
   draftCheckState: Map<string, number>;
   setDraftCheckState: (newState: Map<string, number>) => void;
   numPlayers: number;
   setNumPlayers: (newNumPlayers: number) => void;
   pasta: UFOPasta;
-  onChangePasta: (newPasta: null | UFOPasta) => void;
+  onChangeDraft: (newDraft: null | DraftBoard) => void;
   sort: CheckerSort;
   setSort: (newSort: CheckerSort) => unknown;
   excludedGames?: ReadonlySet<string>;
   boardSize: BoardSize;
   setBoardSize: (newBoardSize: BoardSize) => unknown;
+  canHaveLayers: boolean;
+  layers: number;
 };
 
 export default function UFODraftCreator({
   pasta,
   draftCheckState,
   setDraftCheckState,
-  onChangePasta,
+  onChangeDraft,
   numPlayers,
   setNumPlayers,
   sort,
@@ -35,6 +42,8 @@ export default function UFODraftCreator({
   excludedGames,
   boardSize,
   setBoardSize,
+  canHaveLayers,
+  layers,
 }: Props) {
   // TODO: Maybe order these based on category_counts
   const draftCategories = useMemo(() => {
@@ -49,44 +58,78 @@ export default function UFODraftCreator({
         pasta.draft != null && pasta.draft.excluded_categories.includes(cat),
     );
   }, [pasta]);
-  const [excludedCounts, setExcludedCounts] = useState<Map<string, number>>(
-    new Map(excludedCategories.map((category) => [category, 0])),
+  // layers without specified counts use default
+  const defaultExcludedCounts = useMemo(
+    () => new Map(excludedCategories.map((category) => [category, 0])),
+    [excludedCategories],
   );
-  const [rawDifficultyCountsByPlayer, setDifficultyCountsByPlayer] = useState<
+  const [rawExcludedCountsByLayer, setExcludedCountsByLayer] = useState<
     ReadonlyArray<Map<string, number>>
-  >(
-    getDefaultDifficultyCounts(pasta, boardSize.rows, boardSize.cols).map(
-      (counts) => new Map(Object.entries(counts)),
-    ),
-  );
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setDifficultyCountsByPlayer(
+  >([]);
+  const defaultCountsByPlayer = useMemo(
+    () =>
       getDefaultDifficultyCounts(pasta, boardSize.rows, boardSize.cols).map(
         (counts) => new Map(Object.entries(counts)),
       ),
-    );
+    [boardSize.rows, boardSize.cols, pasta],
+  );
+  const [rawCountsByLayer, setCountsByLayer] = useState<
+    ReadonlyArray<ReadonlyArray<Map<string, number>>>
+  >([]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCountsByLayer([]);
   }, [boardSize.rows, boardSize.cols, pasta]);
-  const difficultyCountsByPlayer = useMemo(
-    () => rawDifficultyCountsByPlayer.slice(0, numPlayers),
-    [rawDifficultyCountsByPlayer, numPlayers],
+  const excludedCountsByLayer = useMemo(
+    () =>
+      Array.from(
+        { length: layers },
+        (_, layer) => rawExcludedCountsByLayer[layer] ?? defaultExcludedCounts,
+      ),
+    [defaultExcludedCounts, layers, rawExcludedCountsByLayer],
+  );
+  const countsByLayer = useMemo(
+    () =>
+      Array.from({ length: layers }, (_, layer) =>
+        (rawCountsByLayer[layer] ?? defaultCountsByPlayer).slice(0, numPlayers),
+      ),
+    [defaultCountsByPlayer, layers, numPlayers, rawCountsByLayer],
   );
 
-  const playerDifficultySum = difficultyCountsByPlayer.reduce(
-    (acc, difficultyCount) =>
-      acc +
-      difficultyCount.values().reduce((playerAcc, next) => playerAcc + next, 0),
-    0,
+  const hasWrongSum = countsByLayer.some(
+    (countsByPlayer, layer) =>
+      countsByPlayer.reduce((acc, counts) => acc + getSum(counts), 0) +
+        getSum(excludedCountsByLayer[layer]) !==
+      boardSize.rows * boardSize.cols,
   );
-  const excludedDifficultySum = excludedCounts
-    .values()
-    .reduce((acc, next) => acc + next, 0);
-  const difficultySum = playerDifficultySum + excludedDifficultySum;
+  const hasExcludedCounts = excludedCountsByLayer.some(
+    (counts) => getSum(counts) > 0,
+  );
 
-  const allPlayersHaveDifficulty = [...Array(numPlayers)].every(
-    (_, playerIndex) =>
-      difficultyCountsByPlayer[playerIndex] != null &&
-      difficultyCountsByPlayer[playerIndex].values().some((count) => count > 0),
+  const allPlayersHaveDifficulty = countsByLayer.every((countsByPlayer) =>
+    [...Array(numPlayers)].every(
+      (_, playerIndex) =>
+        countsByPlayer[playerIndex] != null &&
+        countsByPlayer[playerIndex].values().some((count) => count > 0),
+    ),
+  );
+
+  const layerCounts = useMemo(
+    () =>
+      countsByLayer.map((countsByPlayer, layer) => {
+        const categoryCounts: Counts = {};
+        countsByPlayer.entries().forEach(([playerNum, counts]) => {
+          counts.entries().forEach(([category, count]) => {
+            categoryCounts[getCategoryKey(playerNum, category)] = count;
+          });
+        });
+        excludedCategories.forEach((category) => {
+          categoryCounts[category] =
+            excludedCountsByLayer[layer].get(category) ?? 0;
+        });
+        return categoryCounts;
+      }),
+    [countsByLayer, excludedCategories, excludedCountsByLayer],
   );
 
   const customizedPasta: UFOPasta = useMemo(() => {
@@ -109,15 +152,6 @@ export default function UFODraftCreator({
     excludedCategories.forEach((category) => {
       finalGoals[category] = pasta.goals[category];
     });
-    const categoryCounts: { [category: string]: number } = {};
-    difficultyCountsByPlayer.entries().forEach(([playerNum, counts]) => {
-      counts.entries().forEach(([category, count]) => {
-        categoryCounts[getCategoryKey(playerNum, category)] = count;
-      });
-    });
-    excludedCategories.forEach((category) => {
-      categoryCounts[category] = excludedCounts.get(category) ?? 0;
-    });
     const tiers = draftCategories.map((difficulty) =>
       [...Array(numPlayers)].map((_, playerNum) =>
         getCategoryKey(playerNum, difficulty),
@@ -129,16 +163,15 @@ export default function UFODraftCreator({
     return {
       ...pasta,
       goals: finalGoals,
-      category_counts: categoryCounts,
+      category_counts: layerCounts[0],
       category_difficulty_tiers: tiers,
     };
   }, [
-    difficultyCountsByPlayer,
     draftCategories,
     draftCheckState,
     excludedCategories,
-    excludedCounts,
     excludedGames,
+    layerCounts,
     numPlayers,
     pasta,
   ]);
@@ -161,7 +194,6 @@ export default function UFODraftCreator({
     [customizedPasta.goals, draftCategories, numPlayers],
   );
 
-  const hasWrongSum = difficultySum != boardSize.rows * boardSize.cols;
   const hasTooFewGoals = playerToAvailableGoalDifficultyCounts.some(
     (difficultyCounts, playerIndex) =>
       difficultyCounts
@@ -169,22 +201,27 @@ export default function UFODraftCreator({
         .some(
           ([difficulty, availableCount]) =>
             availableCount <
-            (difficultyCountsByPlayer[playerIndex]?.get(difficulty) ?? 0),
+            countsByLayer.reduce(
+              (acc, countsByPlayer) =>
+                acc + (countsByPlayer[playerIndex]?.get(difficulty) ?? 0),
+              0,
+            ),
         ),
   );
 
   useEffect(() => {
-    onChangePasta(
+    onChangeDraft(
       hasWrongSum || hasTooFewGoals || !allPlayersHaveDifficulty
         ? null
-        : customizedPasta,
+        : { pasta: customizedPasta, layerCounts },
     );
   }, [
     allPlayersHaveDifficulty,
     customizedPasta,
     hasTooFewGoals,
     hasWrongSum,
-    onChangePasta,
+    layerCounts,
+    onChangeDraft,
   ]);
   return (
     <Stack>
@@ -212,74 +249,85 @@ export default function UFODraftCreator({
         setSort={setSort}
         excludedGames={excludedGames}
       />
-      <BoardSizeSelectors boardSize={boardSize} setBoardSize={setBoardSize} />
+      <BoardSizeSelectors
+        boardSize={boardSize}
+        setBoardSize={setBoardSize}
+        canHaveLayers={canHaveLayers}
+      />
       <Text>
         <strong>Choose difficulty distribution</strong>
       </Text>
-      <Group>
-        {excludedCategories.map((category) => (
-          <NumberInput
-            w={100}
-            key={category}
-            label={getCategoryName(category)}
-            clampBehavior="strict"
-            min={0}
-            value={excludedCounts.get(category) ?? 0}
-            allowDecimal={false}
-            allowNegative={false}
-            onChange={(newNumExcluded: string | number) => {
-              if (typeof newNumExcluded === "number") {
-                const newMap = new Map(excludedCounts);
-                newMap.set(category, newNumExcluded);
-                setExcludedCounts(newMap);
-              }
-            }}
-          />
-        ))}
-      </Group>
-      {excludedDifficultySum > 0 && (
+      {countsByLayer.map((countsByPlayer, layer) => (
+        <Stack key={layer}>
+          <Group>
+            {excludedCategories.map((category) => (
+              <NumberInput
+                w={100}
+                key={category}
+                label={getCategoryName(category)}
+                clampBehavior="strict"
+                min={0}
+                value={excludedCountsByLayer[layer].get(category) ?? 0}
+                allowDecimal={false}
+                allowNegative={false}
+                onChange={(newNumExcluded: string | number) => {
+                  if (typeof newNumExcluded === "number") {
+                    const newMap = new Map(excludedCountsByLayer[layer]);
+                    newMap.set(category, newNumExcluded);
+                    setExcludedCountsByLayer(
+                      withLayer(rawExcludedCountsByLayer, layer, newMap),
+                    );
+                  }
+                }}
+              />
+            ))}
+          </Group>
+          {[...Array(numPlayers)].map((_, playerIndex) => (
+            <Group key={playerIndex}>
+              {draftCategories.map((difficulty) => {
+                const availableCount =
+                  playerToAvailableGoalDifficultyCounts[playerIndex].get(
+                    difficulty,
+                  ) ?? 0;
+                return (
+                  <NumberInput
+                    key={difficulty}
+                    w={100}
+                    label={`P${playerIndex + 1} ${getCategoryName(difficulty)}`}
+                    description={
+                      layer === 0 ? `${availableCount} available` : undefined
+                    }
+                    clampBehavior="strict"
+                    min={0}
+                    value={countsByPlayer[playerIndex]?.get(difficulty) ?? 0}
+                    onChange={(newCount) => {
+                      if (typeof newCount === "number") {
+                        const newDifficultyCount = new Map(
+                          countsByPlayer[playerIndex],
+                        );
+                        newDifficultyCount.set(difficulty, newCount);
+                        const newCountsByPlayer = [
+                          ...(rawCountsByLayer[layer] ?? defaultCountsByPlayer),
+                        ];
+                        newCountsByPlayer[playerIndex] = newDifficultyCount;
+                        setCountsByLayer(
+                          withLayer(rawCountsByLayer, layer, newCountsByPlayer),
+                        );
+                      }
+                    }}
+                  />
+                );
+              })}
+            </Group>
+          ))}
+        </Stack>
+      ))}
+      {hasExcludedCounts && (
         <Alert color="yellow" icon={<IconAlertSquareRounded />}>
           General goals are not guaranteed to be completable. You may want to
           have a caster or admin verify the board before playing.
         </Alert>
       )}
-      {[...Array(numPlayers)].map((_, playerIndex) => (
-        <Group key={playerIndex}>
-          {draftCategories.map((difficulty) => {
-            const availableCount =
-              playerToAvailableGoalDifficultyCounts[playerIndex].get(
-                difficulty,
-              ) ?? 0;
-            return (
-              <NumberInput
-                key={difficulty}
-                w={100}
-                label={`P${playerIndex + 1} ${getCategoryName(difficulty)}`}
-                description={`${availableCount} available`}
-                clampBehavior="strict"
-                min={0}
-                value={
-                  difficultyCountsByPlayer[playerIndex]?.get(difficulty) ?? 0
-                }
-                onChange={(newCount) => {
-                  if (typeof newCount === "number") {
-                    const newDifficultyCount = new Map(
-                      difficultyCountsByPlayer[playerIndex],
-                    );
-                    newDifficultyCount.set(difficulty, newCount);
-                    const newDifficultyCountsByPlayer = [
-                      ...rawDifficultyCountsByPlayer,
-                    ];
-                    newDifficultyCountsByPlayer[playerIndex] =
-                      newDifficultyCount;
-                    setDifficultyCountsByPlayer(newDifficultyCountsByPlayer);
-                  }
-                }}
-              />
-            );
-          })}
-        </Group>
-      ))}
       {hasWrongSum && (
         <Alert
           variant="light"
@@ -303,6 +351,20 @@ export default function UFODraftCreator({
       )}
     </Stack>
   );
+}
+
+function getSum(counts: Map<string, number>): number {
+  return counts.values().reduce((acc, count) => acc + count, 0);
+}
+
+function withLayer<T>(
+  byLayer: ReadonlyArray<T>,
+  layer: number,
+  value: T,
+): ReadonlyArray<T> {
+  const newByLayer = [...byLayer];
+  newByLayer[layer] = value;
+  return newByLayer;
 }
 
 function getCategoryKey(playerNum: number, category: string): string {

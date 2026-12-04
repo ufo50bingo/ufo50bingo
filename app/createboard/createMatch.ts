@@ -34,6 +34,8 @@ interface CommonMatchProps {
   isLockout: boolean;
   rows: number;
   cols: number;
+  layers: number;
+  layerRevealSeconds: number;
 }
 
 interface Props extends CommonMatchProps {
@@ -54,7 +56,15 @@ export default async function createMatch({
   fullPasta,
   rows,
   cols,
+  layers,
+  layerRevealSeconds,
 }: Props): Promise<string> {
+  if (layers < 1 || (layers > 1 && !isLockout)) {
+    throw new Error("Only lockout matches can have more than 1 layer");
+  }
+  if (goals.length !== rows * cols * layers) {
+    throw new Error(`Expected ${rows * cols * layers} goals`);
+  }
   const userId = await getUserIdNullable();
   const sql = getSql(false);
   const pastaToStore = getFullPasta(fullPasta, variant);
@@ -103,7 +113,9 @@ export default async function createMatch({
     creator_id,
     pasta_id,
     rows,
-    cols
+    cols,
+    layers,
+    layer_reveal_seconds
   ) VALUES (
     ${roomName},
     ${password},
@@ -115,7 +127,9 @@ export default async function createMatch({
     ${userId},
     ${hash},
     ${rows},
-    ${cols}
+    ${cols},
+    ${layers},
+    ${layerRevealSeconds}
   ) RETURNING id`;
 
   const mainCreateSql = sql`

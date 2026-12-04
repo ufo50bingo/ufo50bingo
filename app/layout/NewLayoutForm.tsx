@@ -24,6 +24,8 @@ export default function NewLayoutForm({ onCreate }: Props) {
     rows: 5,
     cols: 5,
     lockSquare: true,
+    layers: 1,
+    layerRevealSeconds: 0,
   });
   const [hasGenerals, setHasGenerals] = useState(true);
   const [hasRecentGames, setHasRecentGames] = useState(true);

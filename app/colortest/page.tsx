@@ -100,7 +100,6 @@ function ColorTest() {
       />
       <TextInput
         label="Custom gradient (optional)"
-        placeholder="linear-gradient(#ff00ff, #aa00aa)"
         value={customGradient}
         onChange={(e) => setCustomGradient(e.target.value)}
       />

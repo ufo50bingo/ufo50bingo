@@ -17,7 +17,7 @@ import useFeedSocket from "../common/useFeedSocket";
 import useSounds from "../play/useSounds";
 import GameSelector from "./GameSelector";
 import { FoundGoalWithCast } from "@/app/findGoal";
-import useCountPosition, { TCountPosition } from "./useCountPosition";
+import useCountPosition from "./useCountPosition";
 import useFont from "@/app/font/useFont";
 import { getColorHex } from "@/app/color";
 import useSyncedTimer from "../common/useSyncedTimer";

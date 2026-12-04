@@ -93,7 +93,10 @@ const UfoPasta = zod.strictObject({
       zod.strictObject({
         rows: zod.number(),
         cols: zod.number(),
-        category_counts: zod.record(zod.string(), zod.int()),
+        category_counts: zod.union([
+          zod.record(zod.string(), zod.int()),
+          zod.array(zod.record(zod.string(), zod.int())).min(1),
+        ]),
       }),
     )
     .optional(),

@@ -58,7 +58,7 @@ export type Counts = { [difficulty: string]: number };
 type OtherCounts = {
   rows: number;
   cols: number;
-  category_counts: Counts;
+  category_counts: Counts | ReadonlyArray<Counts>;
 };
 type OtherDraftCounts = {
   rows: number;

@@ -13,7 +13,15 @@ export default function getDefaultDifficultyCounts(
     (config) => config.rows === rows && config.cols === cols,
   );
   if (foundConfig != null) {
-    return foundConfig.category_counts;
+    return getLayers(foundConfig.category_counts)[0];
   }
   return scaleCounts(pasta.category_counts, rows * cols);
+}
+
+export function getLayers(
+  counts: Counts | ReadonlyArray<Counts>,
+): ReadonlyArray<Counts> {
+  return Array.isArray(counts)
+    ? (counts as ReadonlyArray<Counts>)
+    : [counts as Counts];
 }

@@ -34,6 +34,7 @@ import { FeedColorMark, FullParsedGame } from "@/app/fetchFeed";
 import useMembers, { PlayerMember } from "../common/useMembers";
 import useBoardState from "@/app/match/[id]/useBoardState";
 import useBoardView from "@/app/match/[id]/useBoardView";
+import type { UndoableClaim } from "./UndoClaimSection";
 import { useServerOffsetContext } from "../ServerOffsetContext";
 import StandardBoardWrapper from "@/app/StandardBoardWrapper";
 import usePasta from "../common/usePasta";
@@ -259,6 +260,24 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
     }
     return { ...common, squareIndex: view.goalIndex, isClear: false };
   };
+
+  const undoableClaims: null | ReadonlyArray<UndoableClaim> =
+    boardState.layers === 1 || isEnded
+      ? null
+      : boardState.cells.flatMap((claims, cell) => {
+          const lastClaim = claims.at(-1);
+          if (lastClaim == null || lastClaim.color !== selectedColor) {
+            return [];
+          }
+          return [
+            {
+              goalIndex: lastClaim.goalIndex,
+              name: allSquareNames[lastClaim.goalIndex],
+              layer: claims.length - 1,
+              isLocked: boardState.isLocked(cell),
+            },
+          ];
+        });
   return (
     <>
       <Group align="stretch">
@@ -393,6 +412,7 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
               restrictions={restrictions}
               sendEvents={sendEvents}
               members={allMembers}
+              undoableClaims={undoableClaims}
             />
           </Group>
         </Stack>

@@ -39,13 +39,14 @@ import {
 } from "../common/useMembers";
 import { useServerOffsetContext } from "../ServerOffsetContext";
 import BottomSection from "../common/BottomSection";
+import UndoClaimSection, { UndoableClaim } from "./UndoClaimSection";
 import { PlayerTrackerRestrictions } from "@/app/generator/ufoGenerator";
 import { authClient } from "@/app/authClient";
 import { BingosyncColor } from "@/app/color";
 
 type Props = {
   userId: number;
-  color: null | BingosyncColor;
+  color: BingosyncColor;
   shownDifficulties: ReadonlyArray<Difficulty>;
   setShownDifficulties: (newShown: ReadonlyArray<Difficulty>) => unknown;
   soundChoices: SoundChoices;
@@ -64,6 +65,8 @@ type Props = {
   players: ReadonlyArray<PlayerMember>;
   casters: ReadonlyArray<CasterMember>;
   members: ReadonlyMap<number, GenericMember>;
+  // null unless the game has layers
+  undoableClaims: null | ReadonlyArray<UndoableClaim>;
 };
 
 export default function PlaySettings({
@@ -87,6 +90,7 @@ export default function PlaySettings({
   players,
   casters,
   members,
+  undoableClaims,
 }: Props) {
   const [isShown, setIsShown] = useState(color == null);
   const { getServerMsFromClientMs } = useServerOffsetContext();
@@ -119,7 +123,6 @@ export default function PlaySettings({
           </Drawer.Header>
           <Drawer.Body p={0}>
             <Accordion multiple={true}>
-              <PlayerMembersSection players={players} casters={casters} />
               <Accordion.Item value="color">
                 <Accordion.Control>Select Color</Accordion.Control>
                 <Accordion.Panel>
@@ -141,6 +144,15 @@ export default function PlaySettings({
                   />
                 </Accordion.Panel>
               </Accordion.Item>
+              {undoableClaims != null && sendEvents != null && (
+                <UndoClaimSection
+                  claims={undoableClaims}
+                  sendEvents={sendEvents}
+                  userId={userId}
+                  selectedColor={color}
+                />
+              )}
+              <PlayerMembersSection players={players} casters={casters} />
               <TimerSection
                 userId={userId}
                 timerState={timerState}

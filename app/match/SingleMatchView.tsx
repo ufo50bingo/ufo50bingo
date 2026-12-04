@@ -63,6 +63,7 @@ import {
   screenshotHiddenProps,
 } from "./screenshotHidden";
 import { displaySeason } from "../matches/season";
+import { useShouldSplitGameNameContext } from "../settings/ShouldSplitGameNameContext";
 
 type Props = {
   game: FullParsedGame;
@@ -83,6 +84,8 @@ export default function SingleMatchView({ game }: Props) {
   const [countPosition, setCountPosition] = useCountPosition();
   const [font, setFont] = useFont();
   const { shouldShortenCast, setShouldShortenCast } = useShouldShortenContext();
+  const { shouldSplitGameNameCast, setShouldSplitGameNameCast } =
+    useShouldSplitGameNameContext();
   // based on the full feed so the layout doesn't change while seeking
   const { hasCurrentSubcategories, hasGoalProgress } = useMemo(
     () => ({
@@ -402,6 +405,8 @@ export default function SingleMatchView({ game }: Props) {
                       setIconType={setIconType}
                       shouldShorten={shouldShortenCast}
                       setShouldShorten={setShouldShortenCast}
+                      shouldSplitGameNameCast={shouldSplitGameNameCast}
+                      setShouldSplitGameNameCast={setShouldSplitGameNameCast}
                       font={font}
                       setFont={setFont}
                     />

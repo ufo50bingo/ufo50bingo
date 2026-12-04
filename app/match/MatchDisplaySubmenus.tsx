@@ -2,6 +2,7 @@ import { Menu } from "@mantine/core";
 import {
   IconCheck,
   IconLayoutColumns,
+  IconLayoutNavbar,
   IconLetterCase,
   IconPhoto,
   IconTags,
@@ -23,6 +24,8 @@ type Props = {
   setIconType: (newIconType: IconType) => unknown;
   shouldShorten: boolean;
   setShouldShorten: (newShouldShorten: boolean) => unknown;
+  shouldSplitGameNameCast: boolean;
+  setShouldSplitGameNameCast: (newShouldSplitGameName: boolean) => void;
   font: Font;
   setFont: (newFont: Font) => unknown;
 };
@@ -37,6 +40,8 @@ export default function MatchDisplaySubmenus({
   setIconType,
   shouldShorten,
   setShouldShorten,
+  shouldSplitGameNameCast,
+  setShouldSplitGameNameCast,
   font,
   setFont,
 }: Props) {
@@ -101,6 +106,20 @@ export default function MatchDisplaySubmenus({
           onClick={() => setShouldShorten(true)}
         >
           Shortened when available
+        </OptionItem>
+      </Submenu>
+      <Submenu icon={<IconLayoutNavbar size={16} />} label="Separate game">
+        <OptionItem
+          isSelected={shouldSplitGameNameCast}
+          onClick={() => setShouldSplitGameNameCast(true)}
+        >
+          Separated
+        </OptionItem>
+        <OptionItem
+          isSelected={!shouldSplitGameNameCast}
+          onClick={() => setShouldSplitGameNameCast(false)}
+        >
+          Classic
         </OptionItem>
       </Submenu>
       <Submenu icon={<IconTypography size={16} />} label="Font">

@@ -115,7 +115,7 @@ export default class FeedBuilder {
           if (
             this.boardState.isLockout &&
             !item.isClear &&
-            !this.boardState.hasColor(item.squareIndex, item.color)
+            this.boardState.getClaim(item.squareIndex)?.color !== item.color
           ) {
             const newItem: DisplayedFailedMark = {
               type: "failed_mark",

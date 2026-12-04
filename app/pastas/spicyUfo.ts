@@ -909,7 +909,7 @@ export const SPICY_UFO = {
           }
         },
     		"Beat {{gen_board}}",
-    		"{{gen_boss}}"
+    		"Defeat {{gen_boss}}"
       ],
       "goldcherrydarkcherry": [
         "Gold disk {{gold_card}} games on this card",
@@ -1257,8 +1257,8 @@ export const SPICY_UFO = {
     ],
     "gen_boss": [
       "3 final bosses",
-      "a boss in 8 different games",
-      "2 bosses in 5 different games",
+      "a boss in 10 different games",
+      "2 bosses in 6 different games",
       "15 bosses"
     ],
     "gen_board": [

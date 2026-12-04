@@ -47,6 +47,14 @@ export class MatchClock {
     );
   }
 
+  // the real time when the clock duration will reach value
+  timeAtValue(value: number): null | number {
+    if (this.runningSince == null) {
+      return null;
+    }
+    return this.runningSince + value - this.accumulated;
+  }
+
   getZeroTime(): null | number {
     if (this.runningSince == null) {
       return null;

@@ -20,6 +20,7 @@ import { BingosyncColor } from "@/app/color";
 import BoardState from "@/app/match/[id]/BoardState";
 import PlayedGameState from "./PlayedGameState";
 import { TCountPosition } from "./useCountPosition";
+import type { BoardView } from "@/app/match/[id]/useBoardView";
 
 type Props = {
   game: FullParsedGame;
@@ -46,6 +47,7 @@ type Props = {
   overlays?: ReadonlyArray<null | ReactNode>;
   canShrink?: boolean;
   showSideColumns?: boolean;
+  boardView: BoardView;
 };
 
 export default function CastBoardWithTrackers({
@@ -73,6 +75,7 @@ export default function CastBoardWithTrackers({
   overlays,
   canShrink = false,
   showSideColumns = true,
+  boardView,
 }: Props) {
   const leftPlayer: null | undefined | PlayerMember = players[0];
   const rightPlayer: null | undefined | PlayerMember = players[1];
@@ -80,10 +83,6 @@ export default function CastBoardWithTrackers({
   const leftColor = leftPlayer?.color ?? "red";
   const rightColor = rightPlayer?.color ?? "red";
 
-  const squareColors = useMemo(
-    () => boardState.squares.map((colors) => [...colors]),
-    [boardState],
-  );
   const scores = boardState.getScores();
   const leftScore = scores.get(leftColor) ?? 0;
   const rightScore = scores.get(rightColor) ?? 0;
@@ -97,10 +96,6 @@ export default function CastBoardWithTrackers({
   const isDouble = generalGoals.length > 0 && countPosition === "side_by_side";
 
   const boardSize = game.game.rows * game.game.cols;
-  const squareNames = useMemo(
-    () => game.squares.map((square) => square.name),
-    [game.squares],
-  );
 
   const highlights = useMemo(() => {
     const highlights: Array<Array<BingosyncColor>> = Array(boardSize)
@@ -183,8 +178,9 @@ export default function CastBoardWithTrackers({
       >
         <Board
           pasta={pasta}
-          squareNames={squareNames}
-          squareColors={squareColors}
+          squareNames={boardView.squareNames}
+          squareColors={boardView.squareColors}
+          squareStates={boardView.squareStates}
           highlights={highlights}
           onClickSquare={onClickSquare}
           boardCover={boardCover}

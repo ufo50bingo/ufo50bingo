@@ -8,6 +8,7 @@ import getBoardAtIndex from "./getBoardAtIndex";
 import getDailyOverlays from "./getDailyOverlays";
 import StandardBoardWrapper from "../StandardBoardWrapper";
 import { BingosyncColor } from "../color";
+import useSoloBoard from "../useSoloBoard";
 
 type Props = {
   board: ReadonlyArray<string>;
@@ -34,6 +35,7 @@ export default function DailyBoardModal({
     );
     return rawBoard.map((_, index) => (boardMarked[index] ? [color] : []));
   }, [feedWithDuration, feedIndex, color, rawBoard]);
+  const board = useSoloBoard(rawBoard, squareColors);
   const overlays = useMemo(
     () => getDailyOverlays(feedIndex, feedWithDuration),
     [feedIndex, feedWithDuration],
@@ -52,8 +54,9 @@ export default function DailyBoardModal({
           <StandardBoardWrapper>
             {" "}
             <Board
-              squareNames={rawBoard}
-              squareColors={squareColors}
+              squareNames={board.squareNames}
+              squareColors={board.squareColors}
+              squareStates={board.squareStates}
               overlays={overlays}
               onClickSquare={() => {}}
               boardCover={null}

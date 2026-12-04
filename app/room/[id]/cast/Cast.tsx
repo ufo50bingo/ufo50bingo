@@ -42,6 +42,7 @@ import useBoardState from "@/app/match/[id]/useBoardState";
 import useMembers from "../common/useMembers";
 import { useServerOffsetContext } from "../ServerOffsetContext";
 import CastBoardWithTrackers from "./CastBoardWithTrackers";
+import useBoardView from "@/app/match/[id]/useBoardView";
 import usePasta from "../common/usePasta";
 import useGeneralGoals from "../common/useGeneralGoals";
 import useGeneralCounts from "./useGeneralCounts";
@@ -87,7 +88,8 @@ export default function Cast({
   const gameId = game.id;
   const isLockout = game.isLockout;
   const { getServerMsFromClientMs } = useServerOffsetContext();
-  const squareNames = useMemo(() => squares.map((s) => s.name), [squares]);
+  // includes names for all layers in a layer game
+  const allSquareNames = useMemo(() => squares.map((s) => s.name), [squares]);
   const [soundChoices, setSoundChoices, playAudio] = useSounds("cast");
   const { isRelativeTimeCast } = useRelativeTimeContext();
   const boardStateParams = useMemo(
@@ -117,6 +119,8 @@ export default function Cast({
   });
   const { allMembers, players, casters } = useMembers(feed);
   const boardState = useBoardState(feed, boardStateParams);
+  const boardView = useBoardView(boardState, allSquareNames);
+  const squareNames = boardView.squareNames;
   const [rightClickBehavior, setRightClickBehavior] =
     useCastRightClickBehavior();
   const rightClickBehaviorContextValue = useMemo(
@@ -327,6 +331,7 @@ export default function Cast({
           players={players}
           areGeneralGoalsHidden={isHiddenForWatch}
           boardState={boardState}
+          boardView={boardView}
           subcategoryIdToName={subcategoryIdToName}
           playedGameState={playedGameState}
           allMembers={allMembers}
@@ -404,7 +409,7 @@ export default function Cast({
             userId={userId}
             members={allMembers}
             players={players}
-            squareNames={squareNames}
+            squareNames={allSquareNames}
             isPlay={false}
             isRelativeTime={isRelativeTimeCast}
             style={{ height: `${boardHeight - 44}px` }}

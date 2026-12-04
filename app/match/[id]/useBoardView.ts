@@ -1,0 +1,60 @@
+import { useMemo } from "react";
+import type { SquareState } from "@/app/Board";
+import type { BingosyncColor } from "@/app/color";
+import useNow from "@/app/room/[id]/common/useNow";
+import type BoardState from "./BoardState";
+import type { CellView } from "./BoardState";
+
+// what is CURRENTLY shown on a board. Changes when new layers are revealed
+export type BoardView = {
+  squareNames: ReadonlyArray<string>;
+  squareColors: ReadonlyArray<ReadonlyArray<BingosyncColor>>;
+  // undefined if not a layered game
+  squareStates: undefined | ReadonlyArray<SquareState>;
+};
+
+export default function useBoardView(
+  boardState: BoardState,
+  allSquareNames: ReadonlyArray<string>,
+): BoardView {
+  const isLayered = boardState.layers > 1;
+  const now = useNow(isLayered ? boardState.getLastRevealTime() : null);
+  const cellViews: null | ReadonlyArray<CellView> = useMemo(
+    () =>
+      isLayered
+        ? boardState.cells.map((_, cell) => boardState.getCellView(cell, now))
+        : null,
+    [isLayered, boardState, now],
+  );
+  // trick to make memoization better
+  const shownGoalIndices = cellViews?.map((view) => view.goalIndex).join(",");
+  const squareNames = useMemo(
+    () =>
+      shownGoalIndices != null
+        ? shownGoalIndices
+            .split(",")
+            .map((goalIndex) => allSquareNames[Number(goalIndex)])
+        : allSquareNames,
+    [allSquareNames, shownGoalIndices],
+  );
+  return useMemo(
+    () => ({
+      squareNames,
+      squareColors:
+        cellViews != null
+          ? cellViews.map((view) => (view.color != null ? [view.color] : []))
+          : boardState.squares.map((colors) => [...colors]),
+      squareStates: cellViews?.map((view) => ({
+        layer: boardState.getLayer(view.goalIndex),
+        layerCount: boardState.layers,
+        isDimmed: view.isDimmed,
+        isLocked: view.isLocked,
+        countdown:
+          view.secondsUntilReveal != null
+            ? Math.ceil(view.secondsUntilReveal)
+            : null,
+      })),
+    }),
+    [boardState, cellViews, squareNames],
+  );
+}

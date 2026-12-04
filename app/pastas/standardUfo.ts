@@ -2161,7 +2161,9 @@ export const STANDARD_UFO = {
             }
           }
         }
-      ],
+      ]
+    },
+    "Theme": {
       "theme": [
         {
           "name": "SHOOTER: Beat 5 levels across Elfazar's Hat, Seaside Drive, and Caramel Caramel",
@@ -2946,6 +2948,7 @@ export const STANDARD_UFO = {
   },
   "general_categories": [
     "general",
+    "Theme",
     "Library General"
   ],
   "category_difficulty_tiers": [
@@ -2963,6 +2966,7 @@ export const STANDARD_UFO = {
     ],
     [
       "general",
+      "Theme",
       "Library General"
     ]
   ],
@@ -2971,7 +2975,8 @@ export const STANDARD_UFO = {
     "medium": 7,
     "hard": 6,
     "veryhard": 2,
-    "general": 5,
+    "general": 4,
+    "Theme": 1,
     "Library General": 0
   },
   "other_category_counts": [
@@ -2983,14 +2988,67 @@ export const STANDARD_UFO = {
         "medium": 11,
         "hard": 10,
         "veryhard": 3,
-        "general": 5,
+        "general": 4,
+        "Theme": 1,
         "Library General": 1
       }
+    },
+    {
+      "rows": 5,
+      "cols": 5,
+      "category_counts": [
+        {
+          "easy": 5,
+          "medium": 10,
+          "hard": 10,
+          "veryhard": 0,
+          "general": 0,
+          "Theme": 0,
+          "Library General": 0
+        },
+        {
+          "easy": 5,
+          "medium": 8,
+          "hard": 8,
+          "veryhard": 2,
+          "general": 0,
+          "Theme": 1,
+          "Library General": 1
+        },
+        {
+          "easy": 5,
+          "medium": 8,
+          "hard": 8,
+          "veryhard": 2,
+          "general": 0,
+          "Theme": 1,
+          "Library General": 1
+        },
+        {
+          "easy": 5,
+          "medium": 8,
+          "hard": 8,
+          "veryhard": 2,
+          "general": 0,
+          "Theme": 1,
+          "Library General": 1
+        },
+        {
+          "easy": 5,
+          "medium": 8,
+          "hard": 8,
+          "veryhard": 2,
+          "general": 0,
+          "Theme": 1,
+          "Library General": 1
+        }
+      ],
     }
   ],
   "draft": {
     "excluded_categories": [
       "general",
+      "Theme",
       "Library General"
     ],
     "category_counts": [

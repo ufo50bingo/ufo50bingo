@@ -1,7 +1,7 @@
 import classes from "./ScoreSquare.module.css";
 import { Font } from "@/app/font/useFont";
 import getFontClassname from "@/app/font/getFontClassname";
-import { BingosyncColor, getColorSquareClass } from "@/app/color";
+import { BingosyncColor, getColorGradient } from "@/app/color";
 
 type Props = {
   color: BingosyncColor;
@@ -20,7 +20,8 @@ export default function ScoreSquare({
 }: Props) {
   return (
     <div
-      className={`${classes.score} ${isDouble ? classes.double : classes.normal} ${getColorSquareClass(color)}`}
+      className={`${classes.score} ${isDouble ? classes.double : classes.normal}`}
+      style={{ backgroundImage: getColorGradient(color) }}
     >
       <span className={getFontClassname(font, !isDouble)}>
         {hasTiebreaker ? (

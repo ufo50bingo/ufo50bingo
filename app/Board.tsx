@@ -23,7 +23,7 @@ import {
   BingosyncColor,
   BLANK_SQUARE_CLASS,
   COLOR_INFO,
-  getColorSquareClass,
+  getColorGradient,
   getColorHex,
 } from "./color";
 
@@ -316,18 +316,15 @@ export default function Board({
         }
         const recentClass =
           isRecent[squareIndex] && canShowRecent ? classes.recent : "";
-        const colorClass =
-          colors.length === 0
-            ? BLANK_SQUARE_CLASS
-            : colors.length === 1
-              ? getColorSquareClass(colors[0])
-              : "";
+        const colorClass = colors.length === 0 ? BLANK_SQUARE_CLASS : "";
         const style =
           colors.length > 1
             ? getStripeStyles(colors)
-            : colors.length === 0 && resolvedHighlights != null
-              ? getBorderStyles(resolvedHighlights[squareIndex])
-              : undefined;
+            : colors.length === 1
+              ? { backgroundImage: getColorGradient(colors[0]) }
+              : resolvedHighlights != null
+                ? getBorderStyles(resolvedHighlights[squareIndex])
+                : undefined;
         return (
           <div
             key={squareIndex}
@@ -369,7 +366,8 @@ export default function Board({
             {heldColor != null && (
               <>
                 <div
-                  className={`${classes.held} ${getColorSquareClass(heldColor)}`}
+                  className={classes.held}
+                  style={{ backgroundImage: getColorGradient(heldColor) }}
                 />
                 <HeldHandIcon color={heldColor} className={classes.hand} />
               </>

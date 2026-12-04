@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import Board from "../Board";
-import { getColorHex, getColorSquareClass } from "../color";
+import { getColorGradient, getColorHex } from "../color";
 import type { BingosyncColor } from "../color";
 import { getFontFamily } from "../font/getFontClassname";
 import playedGameClasses from "../room/[id]/cast/PlayedGame.module.css";
@@ -268,10 +268,11 @@ export default function WidgetContent({ widget, match, display }: Props) {
               score
             )
           }
-          className={
-            widget.hasDefaultBackground ? getColorSquareClass(color) : undefined
+          style={
+            widget.hasDefaultBackground
+              ? { borderRadius: 8, backgroundImage: getColorGradient(color) }
+              : undefined
           }
-          style={widget.hasDefaultBackground ? { borderRadius: 8 } : undefined}
         />
       );
     }

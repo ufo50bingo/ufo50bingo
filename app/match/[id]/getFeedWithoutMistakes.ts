@@ -32,7 +32,9 @@ export default function getFeedWithoutMistakes(
     }
     let lastChanges = lastColorChangeTimeAndIndex.get(item.color);
     if (lastChanges == null) {
-      lastChanges = Array(boardState.rows * boardState.cols).fill(null);
+      lastChanges = Array(
+        boardState.rows * boardState.cols * boardState.layers,
+      ).fill(null);
       lastColorChangeTimeAndIndex.set(item.color, lastChanges);
     }
     const lastChange = lastChanges[item.squareIndex];

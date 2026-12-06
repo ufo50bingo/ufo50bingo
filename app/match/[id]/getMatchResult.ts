@@ -9,79 +9,108 @@ type TeamResult = {
   winType: null | WinType;
 };
 
+type ScoreInfo = {
+  color: BingosyncColor;
+  bingoTime: null | number;
+  lockCount: number;
+  dimCount: number;
+  lastClaimTime: number;
+};
+
 export default function getMatchResult(
   feedWithoutMistakes: NewFeed,
   boardStateParams: BoardStateParams,
-) {
+): Array<TeamResult> {
   const boardState = new BoardState(boardStateParams);
-  // the 0th index is the first time reaching score 1. The 1st index
-  // is the first time reaching score 2. We keep this as an array so mismarks
-  // (where a player reaches score N and then later goes back to N-1) still have
-  // all times accurate
-  const firstTimeReachingScore = new Map<BingosyncColor, Array<number>>();
-  // first time this color reached a bingo
-  const firstBingoTime = new Map<BingosyncColor, null | number>();
+  // key is color/cell pair
+  const markTimes = new Map<string, number>();
+  const firstBingoTime = new Map<BingosyncColor, number>();
   for (const [feedIndex, item] of feedWithoutMistakes.entries()) {
-    const wasMeaningful = boardState.apply(item);
-    if (item.type !== "color_mark" || !wasMeaningful) {
+    const didChange = boardState.apply(item);
+    // color_mark check is not strictly necessary but it refines the type
+    if (!didChange || item.type !== "color_mark") {
       continue;
     }
-    let firstScoreTimes = firstTimeReachingScore.get(item.color);
-    if (firstScoreTimes == null) {
-      firstScoreTimes = [];
-      firstTimeReachingScore.set(item.color, firstScoreTimes);
+    if (!item.isClear) {
+      const cell = boardState.getCell(item.squareIndex);
+      markTimes.set(`${item.color}-${cell}`, feedIndex);
     }
-    if (item.isClear) {
-      firstScoreTimes.pop();
-    } else {
-      firstScoreTimes.push(feedIndex);
-    }
-    const hasBingo = boardState.hasBingo(item.color);
-    const prevFirstBingoTime = firstBingoTime.get(item.color);
-    if (hasBingo && prevFirstBingoTime == null) {
+    if (!boardState.hasBingo(item.color)) {
+      firstBingoTime.delete(item.color);
+    } else if (!firstBingoTime.has(item.color)) {
       firstBingoTime.set(item.color, feedIndex);
-    } else if (!hasBingo && prevFirstBingoTime != null) {
-      firstBingoTime.set(item.color, null);
     }
   }
 
-  const scores = boardState.getScores();
-
-  const teams: Array<TeamResult> = [...scores.entries()].map(
-    ([color, score]) => ({ color, score, winType: null }),
-  );
-  teams.sort((a, b) => {
-    const aBingoTime = firstBingoTime.get(a.color);
-    const bBingoTime = firstBingoTime.get(b.color);
-    if (aBingoTime != null && bBingoTime != null) {
-      return aBingoTime - bBingoTime;
-    } else if (aBingoTime != null) {
-      return -1;
-    } else if (bBingoTime != null) {
-      return 1;
+  const scoresByColor = new Map<BingosyncColor, ScoreInfo>();
+  boardState.squares.forEach((colors, cell) => {
+    const lastClaim = boardState.cells[cell].at(-1);
+    const isLocked = colors.size > 0;
+    const owners = isLocked
+      ? colors
+      : lastClaim != null
+        ? [lastClaim.color]
+        : [];
+    for (const color of owners) {
+      let score = scoresByColor.get(color);
+      if (score == null) {
+        score = {
+          color,
+          bingoTime: firstBingoTime.get(color) ?? null,
+          lockCount: 0,
+          dimCount: 0,
+          lastClaimTime: 0,
+        };
+        scoresByColor.set(color, score);
+      }
+      if (isLocked) {
+        score.lockCount += 1;
+      } else {
+        score.dimCount += 1;
+      }
+      score.lastClaimTime = Math.max(
+        score.lastClaimTime,
+        markTimes.get(`${color}-${cell}`)!,
+      );
     }
-
-    if (a.score !== b.score) {
-      return b.score - a.score;
-    }
-
-    return (
-      firstTimeReachingScore.get(a.color)![a.score - 1] -
-      firstTimeReachingScore.get(b.color)![b.score - 1]
-    );
   });
 
-  if (teams.length > 0) {
-    const winningTeam = teams[0];
-    const hasBingo = firstBingoTime.get(winningTeam.color) != null;
-    let winType: WinType = "Majority";
-    if (hasBingo) {
-      winType = "Bingo";
-    } else if (teams.length > 1 && teams[1].score === winningTeam.score) {
-      winType = "Tiebreak";
-    }
-    winningTeam.winType = winType;
-  }
+  const allScores = [...scoresByColor.values()];
+  allScores.sort(
+    (a, b) =>
+      compareBingoTimes(a.bingoTime, b.bingoTime) ||
+      b.lockCount - a.lockCount ||
+      b.dimCount - a.dimCount ||
+      a.lastClaimTime - b.lastClaimTime,
+  );
 
-  return teams;
+  return allScores.map((score, index) => {
+    let winType: null | WinType = null;
+    if (index === 0) {
+      const nextTeam = allScores.at(1);
+      if (score.bingoTime != null) {
+        winType = "Bingo";
+      } else if (
+        nextTeam != null &&
+        nextTeam.lockCount === score.lockCount &&
+        nextTeam.dimCount === score.dimCount
+      ) {
+        winType = "Tiebreak";
+      } else {
+        winType = "Majority";
+      }
+    }
+    return { color: score.color, score: score.lockCount, winType };
+  });
+}
+
+function compareBingoTimes(a: null | number, b: null | number): number {
+  if (a != null && b != null) {
+    return a - b;
+  } else if (a != null) {
+    return -1;
+  } else if (b != null) {
+    return 1;
+  }
+  return 0;
 }

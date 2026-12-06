@@ -84,8 +84,7 @@ export default function useSupabaseBingosyncSocket({
     (newItem: NewFeedItem, boardState: BoardState) => {
       // failed marks, like marking a square another team already has in
       // lockout, don't change the board
-      const isChangedMark =
-        newItem.type === "color_mark" && boardState.apply(newItem);
+      const isChangedMark = boardState.apply(newItem);
       if (newItem.type === "player_order") {
         return;
       }

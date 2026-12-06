@@ -1,6 +1,7 @@
 import { BingosyncColor } from "@/app/color";
-import { FeedColorMark, NewFeed } from "@/app/fetchFeed";
+import { NewFeed, NewFeedItem } from "@/app/fetchFeed";
 import getBingoLines from "@/app/generator/getBingoLines";
+import { MatchClock } from "./MatchClock";
 
 export interface BoardStateParams {
   rows: number;
@@ -18,6 +19,7 @@ export default class BoardState {
   layerRevealSeconds: number;
   squares: Array<Set<BingosyncColor>>;
   lines: ReadonlyArray<ReadonlyArray<number>>;
+  clock: MatchClock;
 
   constructor({
     rows,
@@ -36,20 +38,23 @@ export default class BoardState {
     this.squares = Array(rows * cols)
       .fill(null)
       .map((_) => new Set());
+    this.clock = new MatchClock();
   }
 
   static fromFeed(feed: NewFeed, params: BoardStateParams): BoardState {
     const boardState = new BoardState(params);
     for (const item of feed) {
-      if (item.type === "color_mark") {
-        boardState.apply(item);
-      }
+      boardState.apply(item);
     }
     return boardState;
   }
 
-  // if change is illegal or redundant, return false
-  apply(item: FeedColorMark): boolean {
+  // return true if board changed (color was marked/cleared) and false otherwise
+  apply(item: NewFeedItem): boolean {
+    if (item.type !== "color_mark") {
+      this.clock.apply(item);
+      return false;
+    }
     const colors = this.squares[item.squareIndex];
     if (item.isClear) {
       return colors.delete(item.color);

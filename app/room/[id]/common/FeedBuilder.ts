@@ -96,9 +96,9 @@ export default class FeedBuilder {
   }
 
   apply(item: NewFeedItem): void {
+    const wasSuccessful = this.boardState.apply(item);
     switch (item.type) {
       case "color_mark": {
-        const wasSuccessful = this.boardState.apply(item);
         if (wasSuccessful) {
           const newItem: DisplayedMark = {
             type: "mark",

@@ -104,26 +104,49 @@ export default function ufoGenerator(
   cols: number,
   layerCounts: ReadonlyArray<Counts>,
 ): ReadonlyArray<string> {
-  if (layerCounts.length !== 1) {
-    throw new Error("Only 1 layer is supported");
-  }
-  let bestBoard: null | ReadonlyArray<string> = null;
-  let bestFallbacks = Infinity;
-  let tryNum = 0;
-  while (bestFallbacks > 0 && tryNum < MAX_TRIES) {
-    tryNum += 1;
-    const result = generateCandidate(
-      pasta,
-      layerCounts[0],
-      bestFallbacks,
-      rows,
-      cols,
-    );
-    if (result != null) {
-      [bestBoard, bestFallbacks] = result;
+  const allLayers: Array<string> = [];
+  const usedGoals = new Set<string>();
+  for (const [layer, counts] of layerCounts.entries()) {
+    const layerPasta = layer === 0 ? pasta : removeGoals(pasta, usedGoals);
+    let bestBoard: null | ReadonlyArray<string> = null;
+    let bestUnresolvedBoard: ReadonlyArray<string> = [];
+    let bestFallbacks = Infinity;
+    let tryNum = 0;
+    while (bestFallbacks > 0 && tryNum < MAX_TRIES) {
+      tryNum += 1;
+      const result = generateCandidate(
+        layerPasta,
+        counts,
+        bestFallbacks,
+        rows,
+        cols,
+      );
+      if (result != null) {
+        [bestBoard, bestFallbacks, bestUnresolvedBoard] = result;
+      }
+    }
+    allLayers.push(...bestBoard!);
+    for (const goal of bestUnresolvedBoard) {
+      usedGoals.add(goal);
     }
   }
-  return bestBoard!;
+  return allLayers;
+}
+
+function removeGoals(
+  pasta: UFOPasta,
+  usedGoals: ReadonlySet<string>,
+): UFOPasta {
+  const goals: UFODifficulties = {};
+  for (const [difficulty, gameToGoals] of Object.entries(pasta.goals)) {
+    goals[difficulty] = {};
+    for (const [game, gameGoals] of Object.entries(gameToGoals)) {
+      goals[difficulty][game] = gameGoals.filter((goal) =>
+        getGoalAndFallback(goal).every((g) => !usedGoals.has(g)),
+      );
+    }
+  }
+  return { ...pasta, goals };
 }
 
 function generateCandidate(
@@ -132,7 +155,7 @@ function generateCandidate(
   bestFallbacks: number,
   rows: number,
   cols: number,
-): null | [ReadonlyArray<string>, number] {
+): null | [ReadonlyArray<string>, number, ReadonlyArray<string>] {
   const nonGeneralCategories = getNonGeneralCategories(pasta);
   const allGames = [...getAllSubcategories(pasta.goals, nonGeneralCategories)];
   // sort needed for inferGames
@@ -402,5 +425,9 @@ function generateCandidate(
     }
   }
 
-  return [finalBoardWithTokens as Array<string>, numFallbacks];
+  return [
+    finalBoardWithTokens as Array<string>,
+    numFallbacks,
+    finalBoard as Array<string>,
+  ];
 }

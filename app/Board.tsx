@@ -337,16 +337,17 @@ export default function Board({
         }
         const recentClass =
           isRecent[squareIndex] && canShowRecent ? classes.recent : "";
-        const colorClass = colors.length === 0 ? BLANK_SQUARE_CLASS : "";
         const isDimmed = squareState?.isDimmed === true;
+        const isBlank = colors.length === 0 || isDimmed;
+        const colorClass = isBlank ? BLANK_SQUARE_CLASS : "";
         const { boxShadow: highlightGlow, ...highlightBorders } =
-          (colors.length === 0 || isDimmed) && squareState?.countdown == null
+          isBlank && squareState?.countdown == null
             ? (getBorderStyles(resolvedHighlights?.[squareIndex]) ?? {})
             : {};
         const style =
           colors.length > 1
             ? getStripeStyles(colors)
-            : colors.length === 1
+            : !isBlank
               ? {
                   ...highlightBorders,
                   backgroundImage: getColorGradient(colors[0]),
@@ -385,15 +386,28 @@ export default function Board({
               // before style, so highlight border colors still win
               borderColor,
               ...style,
-              backgroundColor:
-                colors.length === 0 ? blankSquareColor : undefined,
-              padding: squarePadding,
+              backgroundColor: isBlank ? blankSquareColor : undefined,
+              padding:
+                squareState != null
+                  ? `${squarePadding}px ${squarePadding}px ${squarePadding + LAYER_DOTS_HEIGHT}px`
+                  : squarePadding,
               borderWidth,
               fontFamily,
               color: textColor,
             }}
           >
-            {isDimmed && <div className={classes.dimmed} />}
+            {isDimmed && (
+              <>
+                <div
+                  className={classes.dimmed}
+                  style={{ backgroundImage: getColorGradient(colors[0]) }}
+                />
+                <div
+                  className={classes.dimmedBorder}
+                  style={{ borderColor: getColorHex(colors[0]) }}
+                />
+              </>
+            )}
             {highlightGlow != null && (
               <div
                 className={classes.highlightGlow}
@@ -431,17 +445,20 @@ export default function Board({
             {squareState != null && (
               <div className={classes.layerDots}>
                 {squareState.isLocked ? (
-                  <IconLock size={11} stroke={2.5} className={classes.lock} />
+                  <div className={classes.locked}>
+                    <IconLock size={7} stroke={3} />
+                    LOCKED
+                  </div>
+                ) : squareState.layer === squareState.layerCount - 1 ? (
+                  <div className={classes.finalLayer}>FINAL</div>
                 ) : (
                   Array.from({ length: squareState.layerCount }, (_, layer) => (
                     <div
                       key={layer}
                       className={`${classes.layerDot} ${
-                        layer !== squareState.layer
-                          ? ""
-                          : layer === squareState.layerCount - 1
-                            ? classes.finalLayerDot
-                            : classes.currentLayerDot
+                        layer === squareState.layer
+                          ? classes.currentLayerDot
+                          : ""
                       }`}
                     />
                   ))

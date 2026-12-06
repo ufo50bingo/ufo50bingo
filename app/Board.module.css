@@ -188,14 +188,13 @@
 
   background-image: repeating-linear-gradient(
     45deg,
-    rgba(0, 0, 0, 0.6) 0px,
-    rgba(0, 0, 0, 0.6) 10px,
+    rgba(0, 0, 0, 0.85) 0px,
+    rgba(0, 0, 0, 0.85) 10px,
     transparent 10px,
     transparent 20px
   );
 
   mix-blend-mode: soft-light;
-  animation: recentFade 30s linear 1 forwards;
 }
 
 .square.recent::after {
@@ -204,8 +203,8 @@
   inset: 0;
   box-sizing: border-box;
   pointer-events: none;
-  border: 2px solid rgba(255, 255, 255, 0.95);
-  box-shadow: inset 0 0 10px white;
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  box-shadow: inset 0 0 16px white;
 }
 
 .square.recent::before,
@@ -214,12 +213,9 @@
 }
 
 @keyframes recentFade {
-  0% {
+  0%,
+  20% {
     opacity: 1;
-  }
-
-  30% {
-    opacity: 0.7;
   }
 
   100% {
@@ -299,8 +295,19 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgba(0, 0, 0, 0.55);
   pointer-events: none;
+  mask-image:
+    linear-gradient(to right, transparent, #000 30%, #000 70%, transparent),
+    linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+  mask-composite: intersect;
+}
+
+.dimmedBorder {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border: 2px solid;
 }
 
 .countdown {
@@ -325,6 +332,7 @@
   justify-content: center;
   align-items: center;
   gap: 3px;
+  height: 10px;
   z-index: 1;
   pointer-events: none;
 }
@@ -341,22 +349,48 @@
   box-shadow: 0 0 3px #fff;
 }
 
-.finalLayerDot {
-  width: 7px;
-  height: 7px;
-  background: #ffd43b;
-  box-shadow: 0 0 2px #ffd43b;
-  animation: finalLayerPulse 1.5s ease-in-out infinite;
+.finalLayer,
+.locked {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 5px;
+  border-radius: 5px;
+  text-shadow: none;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 10px;
 }
 
-/* small enough that the glow stays inside the square */
-@keyframes finalLayerPulse {
-  50% {
-    transform: scale(1.15);
-    box-shadow: 0 0 3px 0.5px #ffd43b;
+.finalLayer {
+  background: linear-gradient(110deg, #ffd43b 40%, #fff3bf 50%, #ffd43b 60%);
+  background-size: 300% 100%;
+  color: #1a1a1a;
+  animation:
+    finalShimmer 3s ease-in-out infinite,
+    finalGlow 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes finalGlow {
+  from {
+    box-shadow: 0 0 3px rgba(255, 212, 59, 0.5);
+  }
+  to {
+    box-shadow: 0 0 8px 1px rgba(255, 212, 59, 0.95);
   }
 }
 
-.layerDots .lock {
-  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
+@keyframes finalShimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+.locked {
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
 }

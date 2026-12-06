@@ -25,7 +25,7 @@ import { db } from "../db";
 import Link from "next/link";
 import ufoGenerator, { Counts, UFOPasta } from "../generator/ufoGenerator";
 import UFODifficultySelectors from "./UFODifficultySelectors";
-import UFODraftCreator from "./UFODraftCreator";
+import UFODraftCreator, { DraftBoard } from "./UFODraftCreator";
 import useLocalEnum from "../localStorage/useLocalEnum";
 import validateStr from "../generator/validateStr";
 import getFilteredDifficulties from "./getFilteredDifficulties";
@@ -34,7 +34,9 @@ import { getRoomLink } from "../roomApi";
 import ufoDoubleGenerator from "../generator/ufoDoubleGenerator";
 import findGoal from "../findGoal";
 import BoardSizeSelectors from "./BoardSizeSelectors";
-import getDefaultDifficultyCounts from "./getDefaultDifficultyCounts";
+import getDefaultDifficultyCounts, {
+  getDefaultLayerCounts,
+} from "./getDefaultDifficultyCounts";
 
 type CustomType = "ufo" | "fixed_board";
 
@@ -54,6 +56,8 @@ export type BoardSize = {
   rows: number;
   cols: number;
   lockSquare: boolean;
+  layers: number;
+  layerRevealSeconds: number;
 };
 
 export default function NonLeagueMatch({ visible }: Props) {
@@ -72,7 +76,7 @@ export default function NonLeagueMatch({ visible }: Props) {
     new Map(),
   );
 
-  const [draftPasta, setDraftPasta] = useState<null | UFOPasta>(null);
+  const [draft, setDraft] = useState<null | DraftBoard>(null);
   const [rawFormat, setFormat] = useState<Format>("Normal");
   const [allFilterInfo, setAllFilterInfo] = useState<
     ReadonlyMap<string, FilterInfo>
@@ -104,15 +108,18 @@ export default function NonLeagueMatch({ visible }: Props) {
     rows: 5,
     cols: 5,
     lockSquare: true,
+    layers: 1,
+    layerRevealSeconds: 10,
   });
   const [difficultyCounts, setDifficultyCounts] = useState<{
-    [name: string]: Counts;
+    [name: string]: ReadonlyArray<Counts>;
   }>({});
   const setBoardSize = useCallback((newBoardSize: BoardSize) => {
     setBoardSizeRaw((prevBoardSize: BoardSize) => {
       if (
         prevBoardSize.rows !== newBoardSize.rows ||
-        prevBoardSize.cols !== newBoardSize.cols
+        prevBoardSize.cols !== newBoardSize.cols ||
+        prevBoardSize.layers !== newBoardSize.layers
       ) {
         setDifficultyCounts({});
       }
@@ -142,6 +149,18 @@ export default function NonLeagueMatch({ visible }: Props) {
         ? 6
         : 5;
 
+  // only formats that show the board size section
+  const canHaveLayers =
+    isLockout &&
+    (format === "Custom" ||
+      format === "Draft" ||
+      (metadata.type === "Custom" && customType === "fixed_board"));
+  const layers = canHaveLayers ? boardSize.layers : 1;
+  const getCustomCounts = (pasta: UFOPasta): ReadonlyArray<Counts> =>
+    getDefaultLayerCounts(pasta, actualRows, actualCols, layers).map(
+      (counts, layer) => difficultyCounts[metadata.name]?.[layer] ?? counts,
+    );
+
   const getSerializedPasta = (): ReadonlyArray<string> => {
     const getUFOPastaWithCustomSelectors = (
       pasta: UFOPasta,
@@ -169,14 +188,9 @@ export default function NonLeagueMatch({ visible }: Props) {
         },
         actualRows,
         actualCols,
-        [
-          format === "Custom"
-            ? (difficultyCounts[metadata.name] ??
-              getDefaultDifficultyCounts(pasta, actualRows, actualCols))
-            : format === "6x6"
-              ? countsFor6x6
-              : pasta.category_counts,
-        ],
+        format === "Custom"
+          ? getCustomCounts(pasta)
+          : [format === "6x6" ? countsFor6x6 : pasta.category_counts],
       );
       if (metadata.name === "10 Cherry Race") {
         goals = goals.toSorted();
@@ -192,24 +206,30 @@ export default function NonLeagueMatch({ visible }: Props) {
           throw new Error("Pasta has errors!");
         }
         if (format === "Draft") {
-          if (draftPasta != null) {
-            return ufoGenerator(draftPasta, boardSize.rows, boardSize.cols, [
-              draftPasta.category_counts,
-            ]);
+          if (draft != null) {
+            return ufoGenerator(
+              draft.pasta,
+              boardSize.rows,
+              boardSize.cols,
+              draft.layerCounts,
+            );
           } else {
-            throw new Error("draftPasta expected to be nonnull");
+            throw new Error("draft expected to be nonnull");
           }
         }
         return getUFOPastaWithCustomSelectors(customUfo);
 
       case "UFO":
         if (format === "Draft") {
-          if (draftPasta != null) {
-            return ufoGenerator(draftPasta, boardSize.rows, boardSize.cols, [
-              draftPasta.category_counts,
-            ]);
+          if (draft != null) {
+            return ufoGenerator(
+              draft.pasta,
+              boardSize.rows,
+              boardSize.cols,
+              draft.layerCounts,
+            );
           } else {
-            throw new Error("draftPasta expected to be nonnull");
+            throw new Error("draft expected to be nonnull");
           }
         }
         return getUFOPastaWithCustomSelectors(metadata.pasta);
@@ -304,11 +324,11 @@ export default function NonLeagueMatch({ visible }: Props) {
               {customType === "fixed_board" &&
                 fixedBoard.trim() !== "" &&
                 fixedBoard.trim().split("\n").length !==
-                  actualRows * actualCols && (
+                  actualRows * actualCols * layers && (
                   <Alert
                     color="red"
                     style={{ whiteSpace: "pre-line" }}
-                    title={`Error: You must provide exactly ${actualRows * actualCols} goals for a fixed board`}
+                    title={`Error: You must provide exactly ${actualRows * actualCols * layers} goals for a fixed board`}
                   >
                     You have provided {fixedBoard.trim().split("\n").length}.
                   </Alert>
@@ -362,6 +382,7 @@ export default function NonLeagueMatch({ visible }: Props) {
             <BoardSizeSelectors
               boardSize={boardSize}
               setBoardSize={setBoardSize}
+              canHaveLayers={canHaveLayers}
             />
           )}
           <Group justify="space-between">
@@ -444,6 +465,7 @@ export default function NonLeagueMatch({ visible }: Props) {
                   <BoardSizeSelectors
                     boardSize={boardSize}
                     setBoardSize={setBoardSize}
+                    canHaveLayers={canHaveLayers}
                   />
                   <UFODifficultySelectors
                     goals={
@@ -455,20 +477,13 @@ export default function NonLeagueMatch({ visible }: Props) {
                     excludedGames={
                       metadata.hasFilters ? filterInfo.excludedGames : undefined
                     }
-                    counts={
-                      difficultyCounts[metadata.name] ??
-                      getDefaultDifficultyCounts(
-                        metadata.type === "Custom"
-                          ? customUfo!
-                          : metadata.pasta,
-                        actualRows,
-                        actualCols,
-                      )
-                    }
-                    setCounts={(newCounts) => {
+                    layerCounts={getCustomCounts(
+                      metadata.type === "Custom" ? customUfo! : metadata.pasta,
+                    )}
+                    setLayerCounts={(newLayerCounts) => {
                       setDifficultyCounts({
                         ...difficultyCounts,
-                        [metadata.name]: newCounts,
+                        [metadata.name]: newLayerCounts,
                       });
                     }}
                     targetSum={actualRows * actualCols}
@@ -484,7 +499,7 @@ export default function NonLeagueMatch({ visible }: Props) {
                   pasta={
                     metadata.type === "Custom" ? customUfo! : metadata.pasta
                   }
-                  onChangePasta={setDraftPasta}
+                  onChangeDraft={setDraft}
                   sort={checkerSort}
                   setSort={setCheckerSort}
                   excludedGames={
@@ -492,6 +507,8 @@ export default function NonLeagueMatch({ visible }: Props) {
                   }
                   boardSize={boardSize}
                   setBoardSize={setBoardSize}
+                  canHaveLayers={canHaveLayers}
+                  layers={layers}
                 />
               )}
             </Stack>
@@ -549,13 +566,11 @@ export default function NonLeagueMatch({ visible }: Props) {
               (metadata.type === "Custom" &&
                 customType === "fixed_board" &&
                 fixedBoard.trim().split("\n").length !==
-                  actualRows * actualCols) ||
+                  actualRows * actualCols * layers) ||
               (metadata.type === "Custom" &&
                 customType === "ufo" &&
                 customUfo == null) ||
-              (metadata.type === "UFO" &&
-                format === "Draft" &&
-                draftPasta == null)
+              (metadata.type === "UFO" && format === "Draft" && draft == null)
             }
             onClick={async () => {
               try {
@@ -579,6 +594,8 @@ export default function NonLeagueMatch({ visible }: Props) {
                     isCustom: true,
                     isDraft: false,
                     isLockout,
+                    layers: 1,
+                    layerRevealSeconds: 0,
                     leagueInfo: null,
                     fullPasta: metadata.type === "Custom" ? customUfo : null,
                   };
@@ -621,6 +638,8 @@ export default function NonLeagueMatch({ visible }: Props) {
                             customUfo != null &&
                             customType === "ufo")),
                       isLockout,
+                      layers,
+                      layerRevealSeconds: boardSize.layerRevealSeconds,
                       goals: getSerializedPasta(),
                       rows: actualRows,
                       cols: actualCols,
@@ -669,7 +688,7 @@ export default function NonLeagueMatch({ visible }: Props) {
                 customUfo == null) ||
               (metadata.type === "UFO" &&
                 format === "Draft" &&
-                draftPasta == null) ||
+                draft == null) ||
               format === "Double"
             }
             onClick={() => {

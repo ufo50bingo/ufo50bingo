@@ -5,8 +5,8 @@ import DifficultySelectors from "./DifficultySelectors";
 type Props = {
   goals: UFODifficulties;
   uncheckedGames: Set<string>;
-  counts: Counts;
-  setCounts: (newCounts: Counts) => unknown;
+  layerCounts: ReadonlyArray<Counts>;
+  setLayerCounts: (newLayerCounts: ReadonlyArray<Counts>) => unknown;
   excludedGames?: ReadonlySet<string>;
   targetSum: number;
 };
@@ -14,8 +14,8 @@ type Props = {
 export default function UFODifficultySelectors({
   goals,
   uncheckedGames,
-  counts,
-  setCounts,
+  layerCounts,
+  setLayerCounts,
   excludedGames,
   targetSum,
 }: Props) {
@@ -36,8 +36,8 @@ export default function UFODifficultySelectors({
   return (
     <DifficultySelectors
       availableCounts={availableCounts}
-      counts={counts}
-      setCounts={setCounts}
+      layerCounts={layerCounts}
+      setLayerCounts={setLayerCounts}
       targetSum={targetSum}
     />
   );

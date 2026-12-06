@@ -4,9 +4,14 @@ import { BoardSize } from "./NonLeagueMatch";
 type Props = {
   boardSize: BoardSize;
   setBoardSize: (newBoardSize: BoardSize) => unknown;
+  canHaveLayers?: boolean;
 };
 
-export default function BoardSizeSelectors({ boardSize, setBoardSize }: Props) {
+export default function BoardSizeSelectors({
+  boardSize,
+  setBoardSize,
+  canHaveLayers = false,
+}: Props) {
   const setRows = (newVal: number) => {
     const newBoardSize = { ...boardSize };
     newBoardSize.rows = newVal;
@@ -45,6 +50,38 @@ export default function BoardSizeSelectors({ boardSize, setBoardSize }: Props) {
           mt={24}
         />
       </Group>
+      {canHaveLayers && (
+        <Group align="center">
+          <NumberInput
+            label="Layers"
+            value={boardSize.layers}
+            onChange={(value) => {
+              if (typeof value === "number") {
+                setBoardSize({ ...boardSize, layers: value });
+              }
+            }}
+            min={1}
+            max={15}
+            allowDecimal={false}
+          />
+          {boardSize.layers > 1 && (
+            <NumberInput
+              label="Seconds before flip"
+              value={boardSize.layerRevealSeconds}
+              onChange={(value) => {
+                if (typeof value === "number") {
+                  setBoardSize({
+                    ...boardSize,
+                    layerRevealSeconds: value,
+                  });
+                }
+              }}
+              min={0}
+              allowNegative={false}
+            />
+          )}
+        </Group>
+      )}
     </Stack>
   );
 }

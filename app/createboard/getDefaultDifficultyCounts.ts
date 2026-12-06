@@ -43,19 +43,34 @@ export function getDefaultLayerCounts(
   );
 }
 
-// look for any option in the pasta with 5 rows and 5 cols and layers.
-// prefer 5 layers if available, otherwise just pick whatever
-// if nothing is available, just repeat the standard counts 5 times
-export function getLayeredFormatCounts(pasta: UFOPasta): ReadonlyArray<Counts> {
+// The Layered format only cares about 5x5 difficulty counts
+// 1. If there is a 5-layer count, use it
+// 2. If there is any other layer count, use it
+// 3. If the normal difficulty counts can be repeated 3+ times, repeat
+//    (but stop at 5 layers)
+// 4. Otherwise, return null
+export function getLayeredFormatCounts(
+  pasta: UFOPasta,
+): null | ReadonlyArray<Counts> {
   const options = (pasta.other_category_counts ?? [])
     .filter((config) => config.rows === 5 && config.cols === 5)
     .map((config) => getLayers(config.category_counts))
     .filter((counts) => counts.length > 1);
-  return (
-    options.find((counts) => counts.length === 5) ??
-    options[0] ??
-    Array(5).fill(pasta.category_counts)
+  const option = options.find((counts) => counts.length === 5) ?? options[0];
+  if (option != null) {
+    return option;
+  }
+  const layers = Math.min(
+    5,
+    ...Object.entries(pasta.category_counts)
+      .filter(([, count]) => count > 0)
+      .map(([difficulty, count]) =>
+        Math.floor(
+          Object.values(pasta.goals[difficulty] ?? {}).flat().length / count,
+        ),
+      ),
   );
+  return layers >= 3 ? Array(layers).fill(pasta.category_counts) : null;
 }
 
 export function getLayers(

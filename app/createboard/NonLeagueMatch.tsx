@@ -137,7 +137,29 @@ export default function NonLeagueMatch({ visible }: Props) {
 
   const metadata = METADATA.find((d) => d.name === variant)!;
 
-  const format = metadata.name === "10 Cherry Race" ? "Custom" : rawFormat;
+  const { customUfo, customUfoErrors, customUfoWarnings } = useMemo(() => {
+    if (custom === "") {
+      return { customUfo: null, customUfoErrors: [], customUfoWarnings: [] };
+    }
+    const result = validateStr(custom);
+    return {
+      customUfo: result.pasta,
+      customUfoErrors: result.errors,
+      customUfoWarnings: result.warnings,
+    };
+  }, [custom]);
+
+  const formatPasta = metadata.type === "Custom" ? customUfo : metadata.pasta;
+  // only some pastas have counts for the Layered format
+  const layeredCounts =
+    formatPasta != null ? getLayeredFormatCounts(formatPasta) : null;
+
+  const format =
+    metadata.name === "10 Cherry Race"
+      ? "Custom"
+      : rawFormat === "Layered" && layeredCounts == null
+        ? "Normal"
+        : rawFormat;
 
   const actualRows =
     rawFormat === "Custom" ||
@@ -183,7 +205,7 @@ export default function NonLeagueMatch({ visible }: Props) {
       );
       const formatCounts =
         format === "Layered"
-          ? getLayeredFormatCounts(pasta)
+          ? layeredCounts!
           : [format === "6x6" ? countsFor6x6 : pasta.category_counts];
       if (format !== "Custom" && !metadata.hasFilters) {
         return ufoGenerator(pasta, actualRows, actualCols, formatCounts);
@@ -246,18 +268,6 @@ export default function NonLeagueMatch({ visible }: Props) {
         return getUFOPastaWithCustomSelectors(metadata.pasta);
     }
   };
-
-  const { customUfo, customUfoErrors, customUfoWarnings } = useMemo(() => {
-    if (custom === "") {
-      return { customUfo: null, customUfoErrors: [], customUfoWarnings: [] };
-    }
-    const result = validateStr(custom);
-    return {
-      customUfo: result.pasta,
-      customUfoErrors: result.errors,
-      customUfoWarnings: result.warnings,
-    };
-  }, [custom]);
 
   const fixedBoardMissing = useMemo(() => {
     if (customType !== "fixed_board" || customUfo == null) {
@@ -410,7 +420,9 @@ export default function NonLeagueMatch({ visible }: Props) {
                   }
                 >
                   <Group gap={8}>
-                    {FORMAT_OPTIONS.map((f) => (
+                    {FORMAT_OPTIONS.filter(
+                      (f) => f !== "Layered" || layeredCounts != null,
+                    ).map((f) => (
                       <Chip key={f} value={f}>
                         {f}
                       </Chip>
@@ -651,9 +663,7 @@ export default function NonLeagueMatch({ visible }: Props) {
                             customType === "ufo")),
                       isLockout: actualIsLockout,
                       layers:
-                        format === "Layered"
-                          ? getLayeredFormatCounts(pasta).length
-                          : layers,
+                        format === "Layered" ? layeredCounts!.length : layers,
                       layerRevealSeconds: boardSize.layerRevealSeconds,
                       goals: getSerializedPasta(),
                       rows: actualRows,

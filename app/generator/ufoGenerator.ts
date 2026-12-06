@@ -102,13 +102,23 @@ export default function ufoGenerator(
   pasta: UFOPasta,
   rows: number,
   cols: number,
+  layerCounts: ReadonlyArray<Counts>,
 ): ReadonlyArray<string> {
+  if (layerCounts.length !== 1) {
+    throw new Error("Only 1 layer is supported");
+  }
   let bestBoard: null | ReadonlyArray<string> = null;
   let bestFallbacks = Infinity;
   let tryNum = 0;
   while (bestFallbacks > 0 && tryNum < MAX_TRIES) {
     tryNum += 1;
-    const result = generateCandidate(pasta, bestFallbacks, rows, cols);
+    const result = generateCandidate(
+      pasta,
+      layerCounts[0],
+      bestFallbacks,
+      rows,
+      cols,
+    );
     if (result != null) {
       [bestBoard, bestFallbacks] = result;
     }
@@ -118,6 +128,7 @@ export default function ufoGenerator(
 
 function generateCandidate(
   pasta: UFOPasta,
+  counts: Counts,
   bestFallbacks: number,
   rows: number,
   cols: number,
@@ -165,17 +176,14 @@ function generateCandidate(
 
   const difficultyTiers =
     pasta.category_difficulty_tiers ??
-    Object.keys(pasta.category_counts).map((category) => [category]);
+    Object.keys(counts).map((category) => [category]);
   const tierCounts = difficultyTiers.map((tier) =>
-    tier.reduce(
-      (acc, difficulty) => acc + (pasta.category_counts[difficulty] ?? 0),
-      0,
-    ),
+    tier.reduce((acc, difficulty) => acc + (counts[difficulty] ?? 0), 0),
   );
   const tierLayout = getDifficultyLayout(tierCounts, rows, cols).board;
   const categoriesByTier = difficultyTiers.map((tier) => {
     const categories: Array<string> = tier.flatMap((category) =>
-      Array(pasta.category_counts[category] ?? 0).fill(category),
+      Array(counts[category] ?? 0).fill(category),
     );
     if (tier.length > 1) {
       shuffle(categories);

@@ -21,14 +21,9 @@ export default dynamic(() => Promise.resolve(ColorTest), { ssr: false });
 
 function ColorTest() {
   const [squareNames] = useState(() =>
-    ufoGenerator(
-      {
-        ...STANDARD_UFO,
-        category_counts: getDefaultDifficultyCounts(STANDARD_UFO, 8, 8),
-      },
-      8,
-      8,
-    ),
+    ufoGenerator(STANDARD_UFO, 8, 8, [
+      getDefaultDifficultyCounts(STANDARD_UFO, 8, 8),
+    ]),
   );
   const [colors, setColors] = useState(COLORS);
   const [color, setColor] = useState<BingosyncColor>("red");

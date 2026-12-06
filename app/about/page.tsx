@@ -8,7 +8,9 @@ export const metadata: Metadata = {
   description: "Learn how to play UFO 50 Bingo!",
 };
 
-const SQUARE_NAMES = ufoGenerator(STANDARD_UFO, 5, 5);
+const SQUARE_NAMES = ufoGenerator(STANDARD_UFO, 5, 5, [
+  STANDARD_UFO.category_counts,
+]);
 
 export default function AboutPage() {
   return <About squareNames={SQUARE_NAMES} />;

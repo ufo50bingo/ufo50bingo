@@ -43,6 +43,21 @@ export function getDefaultLayerCounts(
   );
 }
 
+// look for any option in the pasta with 5 rows and 5 cols and layers.
+// prefer 5 layers if available, otherwise just pick whatever
+// if nothing is available, just repeat the standard counts 5 times
+export function getLayeredFormatCounts(pasta: UFOPasta): ReadonlyArray<Counts> {
+  const options = (pasta.other_category_counts ?? [])
+    .filter((config) => config.rows === 5 && config.cols === 5)
+    .map((config) => getLayers(config.category_counts))
+    .filter((counts) => counts.length > 1);
+  return (
+    options.find((counts) => counts.length === 5) ??
+    options[0] ??
+    Array(5).fill(pasta.category_counts)
+  );
+}
+
 export function getLayers(
   counts: Counts | ReadonlyArray<Counts>,
 ): ReadonlyArray<Counts> {

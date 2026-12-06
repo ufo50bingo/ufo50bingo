@@ -17,6 +17,17 @@ export type Claim = {
   clockValue: number;
 };
 
+export type CellView = {
+  // the goal shown in the cell
+  goalIndex: number;
+  color: null | BingosyncColor;
+  isDimmed: boolean;
+  isLocked: boolean;
+  // seconds the clock must run before the next layer appears, or null if it
+  // isn't waiting to appear
+  secondsUntilReveal: null | number;
+};
+
 export default class BoardState {
   rows: number;
   cols: number;
@@ -149,6 +160,49 @@ export default class BoardState {
     return (
       this.cells[this.getCell(goalIndex)][this.getLayer(goalIndex)] ?? null
     );
+  }
+
+  // lockout only
+  getCellView(cell: number, time: number): CellView {
+    const claims = this.cells[cell];
+    const lastClaim = claims.at(-1);
+    const isLocked = this.isLocked(cell);
+    const revealAt = this.getRevealClockValue(cell);
+    const secondsUntilReveal =
+      revealAt != null
+        ? Math.min(revealAt - this.clock.valueAt(time), this.layerRevealSeconds)
+        : null;
+    const isWaiting = secondsUntilReveal != null && secondsUntilReveal > 0;
+    // until the next layer appears, keep showing the claimed goal
+    const goalIndex =
+      lastClaim != null && (isLocked || isWaiting)
+        ? lastClaim.goalIndex
+        : claims.length * this.squares.length + cell;
+    return {
+      goalIndex,
+      color: lastClaim?.color ?? null,
+      isDimmed: lastClaim != null && !isLocked,
+      isLocked,
+      secondsUntilReveal: isWaiting ? secondsUntilReveal : null,
+    };
+  }
+
+  // time when the last pending reveal will finish
+  // used to determine when we can stop re-rendering the board on a short interval
+  getLastRevealTime(): null | number {
+    let lastRevealTime: null | number = null;
+    for (let cell = 0; cell < this.cells.length; cell++) {
+      const revealAt = this.getRevealClockValue(cell);
+      const revealTime =
+        revealAt != null ? this.clock.timeAtValue(revealAt) : null;
+      if (
+        revealTime != null &&
+        (lastRevealTime == null || revealTime > lastRevealTime)
+      ) {
+        lastRevealTime = revealTime;
+      }
+    }
+    return lastRevealTime;
   }
 
   hasColor(squareIndex: number, color: BingosyncColor): boolean {

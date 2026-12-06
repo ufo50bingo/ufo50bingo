@@ -20,6 +20,7 @@ import { EVERY_GAME_UFO } from "./pastas/everyGameUfo";
 import HeldHandIcon from "./HeldHandIcon";
 import { IconLock } from "@tabler/icons-react";
 import { UFOPasta } from "./generator/ufoGenerator";
+import type { FeedColorMark } from "./fetchFeed";
 import {
   BingosyncColor,
   BLANK_SQUARE_CLASS,
@@ -40,12 +41,14 @@ type Props = {
   squareNames: ReadonlyArray<string>;
   squareColors: ReadonlyArray<ReadonlyArray<BingosyncColor>>;
   squareStates?: ReadonlyArray<SquareState>;
+  squareLastMarks?: ReadonlyArray<null | FeedColorMark>;
   overlays?: ReadonlyArray<null | ReactNode>;
   highlights?: ReadonlyArray<null | ReadonlyArray<BingosyncColor>>;
   onClickSquare: null | undefined | ((squareIndex: number) => void);
   onRightClickSquare?: (squareIndex: number) => void;
   shownDifficulties: ReadonlyArray<Difficulty>;
   viewerColor: BingosyncColor | null;
+  viewerUserId?: null | number;
   boardCover: ReactNode;
   castInfo?: { leftColor: BingosyncColor; rightColor: BingosyncColor };
   pasta?: null | UFOPasta;
@@ -168,12 +171,14 @@ export default function Board({
   squareNames,
   squareColors,
   squareStates,
+  squareLastMarks,
   overlays,
   highlights,
   onClickSquare,
   onRightClickSquare,
   shownDifficulties,
   viewerColor,
+  viewerUserId,
   boardCover,
   castInfo,
   pasta,
@@ -199,35 +204,30 @@ export default function Board({
     ReadonlyArray<number | null>
   >(squareNames.map((_) => null));
 
-  const prevSquareColors = useRef(squareColors);
-  const [isRecent, setIsRecent] = useState(() => squareNames.map((_) => false));
+  const prevSquareLastMarks = useRef(squareLastMarks);
+  // seconds until the next layer is revealed, or 0
+  const [recentCountdowns, setRecentCountdowns] = useState<
+    ReadonlyArray<null | number>
+  >(() => squareNames.map((_) => null));
   useEffect(() => {
-    if (!canShowRecent) {
-      return;
-    }
-    // A square is recent if someone other than the viewer added or removed
-    // a color on it
-    const newlyColored = squareColors.map((colors, squareIndex) => {
-      const prevColors = prevSquareColors.current[squareIndex] ?? [];
-      const added = colors.filter((color) => !prevColors.includes(color));
-      // the viewer replaced another color by claiming a dimmed square
-      if (viewerColor != null && added.includes(viewerColor)) {
-        return false;
-      }
-      return [
-        ...added,
-        ...prevColors.filter((color) => !colors.includes(color)),
-      ].some((color) => color !== viewerColor);
-    });
-
-    if (newlyColored.some(Boolean)) {
-      setIsRecent((prev) =>
-        prev.map((val, squareIndex) => val || newlyColored[squareIndex]),
+    const newlyMarked = (squareLastMarks ?? []).map(
+      (lastMark, squareIndex) =>
+        lastMark != null &&
+        !isSameMark(lastMark, prevSquareLastMarks.current?.[squareIndex]) &&
+        (squareStates?.[squareIndex]?.countdown != null ||
+          lastMark.userId !== viewerUserId),
+    );
+    if (canShowRecent && newlyMarked.some(Boolean)) {
+      setRecentCountdowns((prev) =>
+        prev.map((val, squareIndex) =>
+          newlyMarked[squareIndex]
+            ? (squareStates?.[squareIndex]?.countdown ?? 0)
+            : val,
+        ),
       );
     }
-
-    prevSquareColors.current = squareColors;
-  }, [squareColors, viewerColor, canShowRecent]);
+    prevSquareLastMarks.current = squareLastMarks;
+  }, [squareLastMarks, squareStates, viewerUserId, canShowRecent]);
 
   const shouldShorten =
     shouldShortenOverride ??
@@ -335,8 +335,10 @@ export default function Board({
             heldColor = castInfo.rightColor;
           }
         }
-        const recentClass =
-          isRecent[squareIndex] && canShowRecent ? classes.recent : "";
+        const recentCountdown = canShowRecent
+          ? recentCountdowns[squareIndex]
+          : null;
+        const recentClass = recentCountdown != null ? classes.recent : "";
         const isDimmed = squareState?.isDimmed === true;
         const isBlank = colors.length === 0 || isDimmed;
         const colorClass = isBlank ? BLANK_SQUARE_CLASS : "";
@@ -358,13 +360,9 @@ export default function Board({
             key={squareIndex}
             className={`${classes.unselectable} ${classes.square} ${recentClass} ${colorClass}`}
             onClick={() => onClickSquare != null && onClickSquare(squareIndex)}
-            onAnimationEnd={() => {
-              setIsRecent((prev) => {
-                const next = [...prev];
-                next[squareIndex] = false;
-                return next;
-              });
-            }}
+            onAnimationEnd={() =>
+              setRecentCountdowns((prev) => prev.with(squareIndex, null))
+            }
             onContextMenu={(event) => {
               event.preventDefault();
               if (onRightClickSquare != null) {
@@ -394,6 +392,9 @@ export default function Board({
               borderWidth,
               fontFamily,
               color: textColor,
+              ...(recentCountdown
+                ? { "--recent-countdown": `${recentCountdown}s` }
+                : {}),
             }}
           >
             {isDimmed && (
@@ -488,4 +489,18 @@ function splitGameName(goal: string): null | [string, string] {
     }
   }
   return null;
+}
+
+// the feed can be reloaded with new objects
+function isSameMark(
+  a: FeedColorMark,
+  b: undefined | null | FeedColorMark,
+): boolean {
+  return (
+    b != null &&
+    a.userId === b.userId &&
+    a.time === b.time &&
+    a.squareIndex === b.squareIndex &&
+    a.isClear === b.isClear
+  );
 }

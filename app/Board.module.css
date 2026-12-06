@@ -209,16 +209,15 @@
 
 .square.recent::before,
 .square.recent::after {
-  animation: recentFade 30s linear 1 forwards;
+  animation: recentFade 24s linear calc(6s + var(--recent-countdown, 0s)) 1 both;
 }
 
 @keyframes recentFade {
-  0%,
-  20% {
+  from {
     opacity: 1;
   }
 
-  100% {
+  to {
     opacity: 0;
   }
 }

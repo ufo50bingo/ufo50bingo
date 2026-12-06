@@ -181,6 +181,7 @@ export default function CastBoardWithTrackers({
           squareNames={boardView.squareNames}
           squareColors={boardView.squareColors}
           squareStates={boardView.squareStates}
+          squareLastMarks={boardView.squareLastMarks}
           highlights={highlights}
           onClickSquare={onClickSquare}
           boardCover={boardCover}

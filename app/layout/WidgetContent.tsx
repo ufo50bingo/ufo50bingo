@@ -113,6 +113,7 @@ export default function WidgetContent({ widget, match, display }: Props) {
           squareNames={match.boardView.squareNames}
           squareColors={match.boardView.squareColors}
           squareStates={match.boardView.squareStates}
+          squareLastMarks={match.boardView.squareLastMarks}
           highlights={getCurrentGameHighlights(match)}
           onClickSquare={null}
           boardCover={

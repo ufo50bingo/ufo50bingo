@@ -38,6 +38,7 @@ export default class BoardState {
   squares: Array<Set<BingosyncColor>>;
   // track claims on each square in layered games
   cells: Array<Array<Claim>>;
+  lastMarks: Array<null | FeedColorMark>;
   lines: ReadonlyArray<ReadonlyArray<number>>;
   clock: MatchClock;
 
@@ -61,6 +62,7 @@ export default class BoardState {
     this.cells = Array(rows * cols)
       .fill(null)
       .map((_) => []);
+    this.lastMarks = Array(rows * cols).fill(null);
     this.clock = new MatchClock();
   }
 
@@ -78,9 +80,13 @@ export default class BoardState {
       this.clock.apply(item);
       return false;
     }
-    return this.isLockout
+    const didChange = this.isLockout
       ? this.applyLockout(item)
       : this.applyNonLockout(item);
+    if (didChange) {
+      this.lastMarks[this.getCell(item.squareIndex)] = item;
+    }
+    return didChange;
   }
 
   private applyNonLockout(item: FeedColorMark): boolean {

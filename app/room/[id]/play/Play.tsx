@@ -274,6 +274,7 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
               squareNames={squareNames}
               squareColors={boardView.squareColors}
               squareStates={boardView.squareStates}
+              squareLastMarks={boardView.squareLastMarks}
               onClickSquare={async (cell) => {
                 if (isEnded) {
                   return;
@@ -287,6 +288,7 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
               }}
               shownDifficulties={shownDifficulties}
               viewerColor={selectedColor}
+              viewerUserId={userId}
               boardCover={
                 <SyncedTimerBoardCover
                   isCast={false}

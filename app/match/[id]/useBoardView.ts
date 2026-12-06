@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { SquareState } from "@/app/Board";
 import type { BingosyncColor } from "@/app/color";
+import type { FeedColorMark } from "@/app/fetchFeed";
 import useNow from "@/app/room/[id]/common/useNow";
 import type BoardState from "./BoardState";
 import type { CellView } from "./BoardState";
@@ -11,6 +12,7 @@ export type BoardView = {
   squareColors: ReadonlyArray<ReadonlyArray<BingosyncColor>>;
   // undefined if not a layered game
   squareStates: undefined | ReadonlyArray<SquareState>;
+  squareLastMarks: ReadonlyArray<null | FeedColorMark>;
 };
 
 export default function useBoardView(
@@ -48,6 +50,7 @@ export default function useBoardView(
         cellViews != null
           ? cellViews.map((view) => (view.color != null ? [view.color] : []))
           : boardState.squares.map((colors) => [...colors]),
+      squareLastMarks: boardState.lastMarks,
       squareStates: cellViews?.map((view) => ({
         layer: boardState.getLayer(view.goalIndex),
         layerCount: boardState.layers,

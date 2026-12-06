@@ -87,6 +87,8 @@ export default function createSampleGame(
       isCustom: false,
       isDraft: false,
       isLockout: true,
+      layers: 1,
+      layerRevealSeconds: 0,
       leagueGame: null,
       vod: null,
       pastaId: STANDARD_UFO_HASH,

@@ -6,19 +6,31 @@ export interface BoardStateParams {
   rows: number;
   cols: number;
   isLockout: boolean;
+  layers: number;
+  layerRevealSeconds: number;
 }
 
 export default class BoardState {
   rows: number;
   cols: number;
   isLockout: boolean;
+  layers: number;
+  layerRevealSeconds: number;
   squares: Array<Set<BingosyncColor>>;
   lines: ReadonlyArray<ReadonlyArray<number>>;
 
-  constructor({ rows, cols, isLockout }: BoardStateParams) {
+  constructor({
+    rows,
+    cols,
+    isLockout,
+    layers,
+    layerRevealSeconds,
+  }: BoardStateParams) {
     this.rows = rows;
     this.cols = cols;
     this.isLockout = isLockout;
+    this.layers = isLockout ? layers : 1;
+    this.layerRevealSeconds = layerRevealSeconds;
     const allLines = getBingoLines(rows, cols);
     this.lines = allLines.rowsAndCols.concat(allLines.diagonals);
     this.squares = Array(rows * cols)

@@ -372,6 +372,8 @@ function fetchGameSql(sql: SQLTemplate, gameId: number): SQL {
       g.is_lockout,
       g.rows,
       g.cols,
+      g.layers,
+      g.layer_reveal_seconds,
       g.vod_url,
       g.vod_match_start_seconds,
       g.is_custom,
@@ -422,6 +424,8 @@ function parseGameResult(result: SQLResult): ParsedGame {
     dateCreated: row.unixtime,
     creatorId: row.creator_id,
     isLockout: row.is_lockout,
+    layers: row.layers,
+    layerRevealSeconds: row.layer_reveal_seconds,
     isCustom: row.is_custom,
     isDraft: row.is_draft,
     leagueGame,
@@ -500,6 +504,8 @@ export type ParsedGame = {
   isCustom: boolean;
   isDraft: boolean;
   isLockout: boolean;
+  layers: number;
+  layerRevealSeconds: number;
   leagueGame: null | LeagueGame;
   vod: null | Vod;
   pastaId: null | bigint;

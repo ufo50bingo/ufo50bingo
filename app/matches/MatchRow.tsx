@@ -76,8 +76,16 @@ export function MatchRow({ game, isMobile }: Props) {
       rows: info.rows,
       cols: info.cols,
       isLockout: info.isLockout,
+      layers: info.layers,
+      layerRevealSeconds: info.layerRevealSeconds,
     }),
-    [info.cols, info.isLockout, info.rows],
+    [
+      info.rows,
+      info.cols,
+      info.isLockout,
+      info.layers,
+      info.layerRevealSeconds,
+    ],
   );
 
   const feedWithoutMistakes = useMemo(

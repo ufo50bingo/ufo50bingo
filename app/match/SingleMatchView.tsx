@@ -149,7 +149,11 @@ export default function SingleMatchView({ game }: Props) {
   const isFinal = shownFeed.length === game.feed.length;
 
   const boardState = useBoardState(shownFeed, boardStateParams);
-  const boardView = useBoardView(boardState, allSquareNames);
+  const boardView = useBoardView(
+    boardState,
+    allSquareNames,
+    hasPlayback ? curTime : undefined,
+  );
   const squareNames = boardView.squareNames;
   const allGeneralGoals = useGeneralGoals(pasta, squareNames);
   const generalGoals = useMemo(

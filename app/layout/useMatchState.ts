@@ -7,6 +7,8 @@ import type { BoardStateParams } from "../match/[id]/BoardState";
 import getFeedWithoutMistakes from "../match/[id]/getFeedWithoutMistakes";
 import getMatchResult from "../match/[id]/getMatchResult";
 import useBoardState from "../match/[id]/useBoardState";
+import useBoardView from "../match/[id]/useBoardView";
+import type { BoardView } from "../match/[id]/useBoardView";
 import type { GeneralItem } from "../room/[id]/cast/Cast";
 import type { GeneralCounts } from "../room/[id]/cast/CastPage";
 import { getGameToGoals } from "../room/[id]/cast/findAllGames";
@@ -31,7 +33,9 @@ const noAudio = () => {};
 export type MatchState = {
   game: FullParsedGame;
   feed: NewFeed;
-  squareNames: ReadonlyArray<string>;
+  // includes names for all layers in a layer game
+  allSquareNames: ReadonlyArray<string>;
+  boardView: BoardView;
   pasta: null | UFOPasta;
   iconSets: ReadonlyArray<string>;
   gameList: { [game: string]: string };
@@ -75,7 +79,9 @@ export default function useMatchState(
   const pasta = usePasta(fullParsedGame);
   const iconSets = useMemo(() => getPastaIconSets(pasta), [pasta]);
   const gameList = useMemo(() => getGameList(pasta), [pasta]);
-  const squareNames = useMemo(() => squares.map((s) => s.name), [squares]);
+  const allSquareNames = useMemo(() => squares.map((s) => s.name), [squares]);
+  const boardView = useBoardView(boardState, allSquareNames);
+  const squareNames = boardView.squareNames;
   const gameToGoals = useMemo(
     () =>
       getGameToGoals(
@@ -113,7 +119,8 @@ export default function useMatchState(
     () => ({
       game: fullParsedGame,
       feed,
-      squareNames,
+      allSquareNames,
+      boardView,
       pasta,
       iconSets,
       gameList,
@@ -133,7 +140,8 @@ export default function useMatchState(
     [
       fullParsedGame,
       feed,
-      squareNames,
+      allSquareNames,
+      boardView,
       pasta,
       iconSets,
       gameList,

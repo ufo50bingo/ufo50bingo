@@ -8,6 +8,7 @@ import LinkWithVariant from "../links/LinkWithVariant";
 import StandardBoardCover from "../StandardBoardCover";
 import StandardBoardWrapper from "../StandardBoardWrapper";
 import { BingosyncColor } from "../color";
+import useSoloBoard from "../useSoloBoard";
 
 const COLOR: BingosyncColor = "red";
 
@@ -20,6 +21,7 @@ export default function About({ squareNames }: Props) {
   const [squareColors, setSquareColors] = useState<
     ReadonlyArray<ReadonlyArray<BingosyncColor>>
   >(() => squareNames.map((_) => []));
+  const board = useSoloBoard(squareNames, squareColors);
 
   return (
     <Container my="md">
@@ -44,8 +46,9 @@ export default function About({ squareNames }: Props) {
         <div style={{ alignSelf: "center" }}>
           <StandardBoardWrapper>
             <Board
-              squareNames={squareNames}
-              squareColors={squareColors}
+              squareNames={board.squareNames}
+              squareColors={board.squareColors}
+              squareStates={board.squareStates}
               onClickSquare={(squareIndex: number) => {
                 const newSquareColors = [...squareColors];
                 newSquareColors[squareIndex] =

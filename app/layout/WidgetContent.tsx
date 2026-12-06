@@ -82,9 +82,8 @@ function getRecentGame(
 function getCurrentGameHighlights(
   match: MatchState,
 ): ReadonlyArray<ReadonlyArray<BingosyncColor>> {
-  const highlights: Array<Array<BingosyncColor>> = match.squareNames.map(
-    () => [],
-  );
+  const highlights: Array<Array<BingosyncColor>> =
+    match.boardView.squareNames.map(() => []);
   for (const {
     userId,
     subcategoryId,
@@ -111,8 +110,9 @@ export default function WidgetContent({ widget, match, display }: Props) {
       return (
         <Board
           pasta={match.pasta}
-          squareNames={match.squareNames}
-          squareColors={match.boardState.squares.map((colors) => [...colors])}
+          squareNames={match.boardView.squareNames}
+          squareColors={match.boardView.squareColors}
+          squareStates={match.boardView.squareStates}
           highlights={getCurrentGameHighlights(match)}
           onClickSquare={null}
           boardCover={
@@ -319,7 +319,7 @@ export default function WidgetContent({ widget, match, display }: Props) {
           widget={widget}
           feed={match.feed}
           boardStateParams={match.boardStateParams}
-          squareNames={match.squareNames}
+          squareNames={match.allSquareNames}
           members={match.allMembers}
         />
       );

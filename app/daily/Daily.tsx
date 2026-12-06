@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Board from "../Board";
+import useSoloBoard from "../useSoloBoard";
 import {
   Container,
   Card,
@@ -127,6 +128,7 @@ export default function Daily({
       ),
     [plainBoard, completedIndexes, color],
   );
+  const board = useSoloBoard(plainBoard, squareColors);
 
   const { isRunning, pause, unpause, timer } = useFeedTimer(
     feed,
@@ -233,8 +235,9 @@ export default function Daily({
                 />
                 <StandardBoardWrapper>
                   <Board
-                    squareNames={plainBoard}
-                    squareColors={squareColors}
+                    squareNames={board.squareNames}
+                    squareColors={board.squareColors}
+                    squareStates={board.squareStates}
                     onClickSquare={async (squareIndex: number) => {
                       if (completedIndexes.has(squareIndex)) {
                         await db.dailyFeed.add({

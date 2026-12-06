@@ -33,6 +33,7 @@ import { useSearchParams } from "next/navigation";
 import { FeedColorMark, FullParsedGame } from "@/app/fetchFeed";
 import useMembers, { PlayerMember } from "../common/useMembers";
 import useBoardState from "@/app/match/[id]/useBoardState";
+import useBoardView from "@/app/match/[id]/useBoardView";
 import { useServerOffsetContext } from "../ServerOffsetContext";
 import StandardBoardWrapper from "@/app/StandardBoardWrapper";
 import usePasta from "../common/usePasta";
@@ -53,7 +54,8 @@ export type Props = {
 
 export default function Play({ game: fullParsedGame, userId, token }: Props) {
   const { game, feed: initialFeed, squares } = fullParsedGame;
-  const squareNames = useMemo(() => squares.map((s) => s.name), [squares]);
+  // includes names for all layers in a layer game
+  const allSquareNames = useMemo(() => squares.map((s) => s.name), [squares]);
   const gameId = game.id;
   const isLockout = game.isLockout;
   const { getServerMsFromClientMs } = useServerOffsetContext();
@@ -91,10 +93,8 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
   const sendEvents = sendEventsRaw!;
   const { players, casters, allMembers } = useMembers(feed);
   const boardState = useBoardState(feed, boardStateParams);
-  const squareColors = useMemo(
-    () => boardState.squares.map((colors) => [...colors]),
-    [boardState],
-  );
+  const boardView = useBoardView(boardState, allSquareNames);
+  const squareNames = boardView.squareNames;
   const searchParams = useSearchParams();
   const override = searchParams.get("override");
 
@@ -218,6 +218,33 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
   const boardHeight = game.rows * 95;
 
   const isEnded = useIsEnded(feed);
+
+  const getClickFeedItem = (cell: number): null | FeedColorMark => {
+    const common = {
+      type: "color_mark",
+      time: getServerMsFromClientMs(Date.now()) / 1000,
+      userId,
+      color: selectedColor,
+    } as const;
+    if (!isLockout) {
+      return {
+        ...common,
+        squareIndex: cell,
+        isClear: boardState.hasColor(cell, selectedColor),
+      };
+    }
+    const view = boardState.getCellView(
+      cell,
+      getServerMsFromClientMs(Date.now()) / 1000,
+    );
+    // clicking locked or countdown square undoes the mark
+    if (view.isLocked || view.secondsUntilReveal != null) {
+      return view.color === selectedColor
+        ? { ...common, squareIndex: view.goalIndex, isClear: true }
+        : null;
+    }
+    return { ...common, squareIndex: view.goalIndex, isClear: false };
+  };
   return (
     <>
       <Group align="stretch">
@@ -226,30 +253,18 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
             <Board
               pasta={pasta}
               squareNames={squareNames}
-              squareColors={squareColors}
-              onClickSquare={async (squareIndex) => {
+              squareColors={boardView.squareColors}
+              squareStates={boardView.squareStates}
+              onClickSquare={async (cell) => {
                 if (isEnded) {
                   return;
                 }
-                const isClear = boardState.hasColor(squareIndex, selectedColor);
-                if (
-                  !isClear &&
-                  isLockout &&
-                  boardState.squares[squareIndex].size > 0
-                ) {
-                  return;
+                const feedItem = getClickFeedItem(cell);
+                if (feedItem != null) {
+                  try {
+                    await sendEvents([feedItem]);
+                  } catch {}
                 }
-                try {
-                  const feedItem: FeedColorMark = {
-                    type: "color_mark",
-                    time: getServerMsFromClientMs(Date.now()) / 1000,
-                    userId,
-                    color: selectedColor,
-                    squareIndex,
-                    isClear,
-                  };
-                  await sendEvents([feedItem]);
-                } catch {}
               }}
               shownDifficulties={shownDifficulties}
               viewerColor={selectedColor}
@@ -373,7 +388,7 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
           userId={userId}
           members={allMembers}
           players={players}
-          squareNames={squareNames}
+          squareNames={allSquareNames}
           isPlay={true}
           isRelativeTime={isRelativeTimePlay}
           style={{

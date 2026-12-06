@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useRef, useState } from "react";
 import { FullParsedGame } from "../fetchFeed";
 import CastBoardWithTrackers from "../room/[id]/cast/CastBoardWithTrackers";
+import useBoardView from "./[id]/useBoardView";
 import getGameList from "../room/[id]/common/getGameList";
 import usePasta from "../room/[id]/common/usePasta";
 import useGeneralGoals from "../room/[id]/common/useGeneralGoals";
@@ -71,12 +72,12 @@ type Props = {
 
 export default function SingleMatchView({ game }: Props) {
   const pasta = usePasta(game);
-  const squareNames = useMemo(
+  // includes names for all layers in a layer game
+  const allSquareNames = useMemo(
     () => game.squares.map((s) => s.name),
     [game.squares],
   );
   const gameList = useMemo(() => getGameList(pasta), [pasta]);
-  const allGeneralGoals = useGeneralGoals(pasta, squareNames);
   const { shownDifficulties, setShownDifficulties, iconType, setIconType } =
     useLocalState(game.game.id);
   const iconSets = useMemo(() => getPastaIconSets(pasta), [pasta]);
@@ -95,14 +96,6 @@ export default function SingleMatchView({ game }: Props) {
       hasGoalProgress: game.feed.some((item) => item.type === "goal_progress"),
     }),
     [game.feed],
-  );
-  const generalGoals = useMemo(
-    () => (hasGoalProgress ? allGeneralGoals : []),
-    [allGeneralGoals, hasGoalProgress],
-  );
-  const gameToGoals = useMemo(
-    () => getGameToGoals(squareNames, Object.keys(gameList), pasta),
-    [squareNames, gameList, pasta],
   );
   // TODO: figure out what to do with casters
   const { players, casters: _casters, allMembers } = useMembers(game.feed);
@@ -155,6 +148,19 @@ export default function SingleMatchView({ game }: Props) {
 
   const isFinal = shownFeed.length === game.feed.length;
 
+  const boardState = useBoardState(shownFeed, boardStateParams);
+  const boardView = useBoardView(boardState, allSquareNames);
+  const squareNames = boardView.squareNames;
+  const allGeneralGoals = useGeneralGoals(pasta, squareNames);
+  const generalGoals = useMemo(
+    () => (hasGoalProgress ? allGeneralGoals : []),
+    [allGeneralGoals, hasGoalProgress],
+  );
+  const gameToGoals = useMemo(
+    () => getGameToGoals(squareNames, Object.keys(gameList), pasta),
+    [squareNames, gameList, pasta],
+  );
+
   const feedWithoutMistakes = useMemo(
     () => getFeedWithoutMistakes(shownFeed, boardStateParams),
     [boardStateParams, shownFeed],
@@ -164,13 +170,19 @@ export default function SingleMatchView({ game }: Props) {
     feedWithoutMistakes,
     boardStateParams,
   );
-  // Times are only shown for lockout matches
+  // Times are only shown for lockout matches without layers
   const overlays = useMemo(
     () =>
-      game.game.isLockout
+      game.game.isLockout && game.game.layers === 1
         ? getOverlays(feedWithoutMistakes, game.game.rows * game.game.cols)
         : null,
-    [feedWithoutMistakes, game.game.cols, game.game.isLockout, game.game.rows],
+    [
+      feedWithoutMistakes,
+      game.game.cols,
+      game.game.isLockout,
+      game.game.layers,
+      game.game.rows,
+    ],
   );
   const isEnded = useIsEnded(game.feed);
   const hasWinner =
@@ -195,7 +207,6 @@ export default function SingleMatchView({ game }: Props) {
     game.squares,
     game.subcategories,
   );
-  const boardState = useBoardState(shownFeed, boardStateParams);
 
   const isMobile = useMediaQuery("(max-width: 525px)");
   const [showFeed, setShowFeed] = useState(false);
@@ -450,6 +461,7 @@ export default function SingleMatchView({ game }: Props) {
                 players={players}
                 areGeneralGoalsHidden={!hasStarted}
                 boardState={boardState}
+                boardView={boardView}
                 playedGameState={playedGameState}
                 subcategoryIdToName={subcategoryIdToName}
                 allMembers={allMembers}
@@ -477,7 +489,7 @@ export default function SingleMatchView({ game }: Props) {
                     userId={null}
                     members={allMembers}
                     players={players}
-                    squareNames={squareNames}
+                    squareNames={allSquareNames}
                     isPlay={false}
                     sendEvents={null}
                     getEntryLink={getFeedEntryLink}

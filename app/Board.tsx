@@ -18,6 +18,7 @@ import { useShouldSplitGameNameContext } from "./settings/ShouldSplitGameNameCon
 import { NES_50_UFO } from "./pastas/nes50Ufo";
 import { EVERY_GAME_UFO } from "./pastas/everyGameUfo";
 import HeldHandIcon from "./HeldHandIcon";
+import { IconLock } from "@tabler/icons-react";
 import { UFOPasta } from "./generator/ufoGenerator";
 import {
   BingosyncColor,
@@ -27,9 +28,18 @@ import {
   getColorHex,
 } from "./color";
 
+export type SquareState = {
+  layer: number;
+  layerCount: number;
+  isDimmed: boolean;
+  isLocked: boolean;
+  countdown: null | number;
+};
+
 type Props = {
   squareNames: ReadonlyArray<string>;
   squareColors: ReadonlyArray<ReadonlyArray<BingosyncColor>>;
+  squareStates?: ReadonlyArray<SquareState>;
   overlays?: ReadonlyArray<null | ReactNode>;
   highlights?: ReadonlyArray<null | ReadonlyArray<BingosyncColor>>;
   onClickSquare: null | undefined | ((squareIndex: number) => void);
@@ -56,6 +66,8 @@ type Props = {
 
 // px height of the completion time overlays
 const OVERLAY_HEIGHT = 20;
+// px height of the layer dots
+const LAYER_DOTS_HEIGHT = 8;
 const DEFAULT_BORDER_COLOR = "#424242";
 
 function getDifficulty(
@@ -155,6 +167,7 @@ function getStripeStyles(colors: ReadonlyArray<BingosyncColor>): CSSProperties {
 export default function Board({
   squareNames,
   squareColors,
+  squareStates,
   overlays,
   highlights,
   onClickSquare,
@@ -196,8 +209,13 @@ export default function Board({
     // a color on it
     const newlyColored = squareColors.map((colors, squareIndex) => {
       const prevColors = prevSquareColors.current[squareIndex] ?? [];
+      const added = colors.filter((color) => !prevColors.includes(color));
+      // the viewer replaced another color by claiming a dimmed square
+      if (viewerColor != null && added.includes(viewerColor)) {
+        return false;
+      }
       return [
-        ...colors.filter((color) => !prevColors.includes(color)),
+        ...added,
         ...prevColors.filter((color) => !colors.includes(color)),
       ].some((color) => color !== viewerColor);
     });
@@ -293,6 +311,7 @@ export default function Board({
             maybeShortGoal
           );
         const colors = squareColors[squareIndex] ?? [];
+        const squareState = squareStates?.[squareIndex];
         const rightClickCount = rightClickCounts[squareIndex];
         const isStarred =
           rightClickCount == null
@@ -319,14 +338,20 @@ export default function Board({
         const recentClass =
           isRecent[squareIndex] && canShowRecent ? classes.recent : "";
         const colorClass = colors.length === 0 ? BLANK_SQUARE_CLASS : "";
+        const isDimmed = squareState?.isDimmed === true;
+        const { boxShadow: highlightGlow, ...highlightBorders } =
+          (colors.length === 0 || isDimmed) && squareState?.countdown == null
+            ? (getBorderStyles(resolvedHighlights?.[squareIndex]) ?? {})
+            : {};
         const style =
           colors.length > 1
             ? getStripeStyles(colors)
             : colors.length === 1
-              ? { backgroundImage: getColorGradient(colors[0]) }
-              : resolvedHighlights != null
-                ? getBorderStyles(resolvedHighlights[squareIndex])
-                : undefined;
+              ? {
+                  ...highlightBorders,
+                  backgroundImage: getColorGradient(colors[0]),
+                }
+              : highlightBorders;
         return (
           <div
             key={squareIndex}
@@ -368,6 +393,13 @@ export default function Board({
               color: textColor,
             }}
           >
+            {isDimmed && <div className={classes.dimmed} />}
+            {highlightGlow != null && (
+              <div
+                className={classes.highlightGlow}
+                style={{ boxShadow: highlightGlow }}
+              />
+            )}
             {isStarred && <div className={classes.starred} />}
             {heldColor != null && (
               <>
@@ -386,13 +418,38 @@ export default function Board({
               text={displayGoal}
               horizontalPadding={2 * squarePadding}
               verticalPadding={
-                2 * squarePadding + (overlays != null ? OVERLAY_HEIGHT : 0)
+                2 * squarePadding +
+                (overlays != null ? OVERLAY_HEIGHT : 0) +
+                (squareState != null ? LAYER_DOTS_HEIGHT : 0)
               }
               maxFontSize={maxFontSize}
               minFontSize={minFontSize}
             />
             {overlays != null && overlays[squareIndex] != null && (
               <div className={classes.overlay}>{overlays[squareIndex]}</div>
+            )}
+            {squareState != null && (
+              <div className={classes.layerDots}>
+                {squareState.isLocked ? (
+                  <IconLock size={11} stroke={2.5} className={classes.lock} />
+                ) : (
+                  Array.from({ length: squareState.layerCount }, (_, layer) => (
+                    <div
+                      key={layer}
+                      className={`${classes.layerDot} ${
+                        layer !== squareState.layer
+                          ? ""
+                          : layer === squareState.layerCount - 1
+                            ? classes.finalLayerDot
+                            : classes.currentLayerDot
+                      }`}
+                    />
+                  ))
+                )}
+              </div>
+            )}
+            {squareState?.countdown != null && (
+              <div className={classes.countdown}>{squareState.countdown}</div>
             )}
           </div>
         );

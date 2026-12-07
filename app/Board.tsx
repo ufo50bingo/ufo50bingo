@@ -382,7 +382,10 @@ export default function Board({
             }}
             style={{
               // before style, so highlight border colors still win
-              borderColor,
+              borderTopColor: borderColor,
+              borderRightColor: borderColor,
+              borderBottomColor: borderColor,
+              borderLeftColor: borderColor,
               ...style,
               backgroundColor: isBlank ? blankSquareColor : undefined,
               padding:

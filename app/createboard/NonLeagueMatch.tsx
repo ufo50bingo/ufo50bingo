@@ -51,6 +51,14 @@ const FORMAT_OPTIONS = [
 ] as const;
 type Format = (typeof FORMAT_OPTIONS)[number];
 
+const FORMAT_DESCRIPTIONS: Partial<Record<Format, string>> = {
+  Draft:
+    "Players take turns drafting and banning games, then play a match where each player's choices are equally represented on the board.",
+  Layered:
+    "Each square is a stack of several goals. Whenever a goal is completed, the layer below it is revealed. To lock a square, you must claim two goals in a row, or claim the final layer!",
+  Double: "Creates two rooms with no shared games between them.",
+};
+
 type Props = {
   visible: boolean;
 };
@@ -181,6 +189,13 @@ export default function NonLeagueMatch({ visible }: Props) {
 
   // layers need lockout
   const actualIsLockout = isLockout || format === "Layered";
+
+  const canChooseFormat =
+    (metadata.type === "UFO" ||
+      (metadata.type === "Custom" &&
+        customUfo != null &&
+        customType === "ufo")) &&
+    metadata.name !== "10 Cherry Race";
 
   // only formats that show the board size section
   const canHaveLayers =
@@ -407,29 +422,23 @@ export default function NonLeagueMatch({ visible }: Props) {
             />
           )}
           <Group justify="space-between">
-            {(metadata.type === "UFO" ||
-              (metadata.type === "Custom" &&
-                customUfo != null &&
-                customType === "ufo")) &&
-              metadata.name !== "10 Cherry Race" && (
-                <Chip.Group
-                  multiple={false}
-                  value={format}
-                  onChange={(newFormat: string) =>
-                    setFormat(newFormat as Format)
-                  }
-                >
-                  <Group gap={8}>
-                    {FORMAT_OPTIONS.filter(
-                      (f) => f !== "Layered" || layeredCounts != null,
-                    ).map((f) => (
-                      <Chip key={f} value={f}>
-                        {f}
-                      </Chip>
-                    ))}
-                  </Group>
-                </Chip.Group>
-              )}
+            {canChooseFormat && (
+              <Chip.Group
+                multiple={false}
+                value={format}
+                onChange={(newFormat: string) => setFormat(newFormat as Format)}
+              >
+                <Group gap={8}>
+                  {FORMAT_OPTIONS.filter(
+                    (f) => f !== "Layered" || layeredCounts != null,
+                  ).map((f) => (
+                    <Chip key={f} value={f}>
+                      {f}
+                    </Chip>
+                  ))}
+                </Group>
+              </Chip.Group>
+            )}
             <Group gap={8}>
               {(metadata.type === "UFO" ||
                 (metadata.type === "Custom" &&
@@ -461,6 +470,9 @@ export default function NonLeagueMatch({ visible }: Props) {
               )}
             </Group>
           </Group>
+          {canChooseFormat && FORMAT_DESCRIPTIONS[format] != null && (
+            <Text size="sm">{FORMAT_DESCRIPTIONS[format]}</Text>
+          )}
         </Stack>
       </Card.Section>
       {(metadata.type === "UFO" ||

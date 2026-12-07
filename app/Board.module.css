@@ -301,14 +301,6 @@
   mask-composite: intersect;
 }
 
-.dimmedBorder {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  border: 2px solid;
-}
-
 .countdown {
   position: absolute;
   inset: 0;

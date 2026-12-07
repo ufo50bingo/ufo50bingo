@@ -398,16 +398,10 @@ export default function Board({
             }}
           >
             {isDimmed && (
-              <>
-                <div
-                  className={classes.dimmed}
-                  style={{ backgroundImage: getColorGradient(colors[0]) }}
-                />
-                <div
-                  className={classes.dimmedBorder}
-                  style={{ borderColor: getColorHex(colors[0]) }}
-                />
-              </>
+              <div
+                className={classes.dimmed}
+                style={{ backgroundImage: getColorGradient(colors[0]) }}
+              />
             )}
             {highlightGlow != null && (
               <div

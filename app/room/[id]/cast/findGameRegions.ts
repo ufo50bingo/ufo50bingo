@@ -18,6 +18,11 @@ export default function findGameRegions(
     width: box.w / img.width,
     height: box.h / img.height,
   });
+  if (/['’]s Stream/.test(windowLabel)) {
+    const top = findTitleBarBottom(img);
+    const below = { x: 0, y: top, w: img.width, h: img.height - top };
+    return [toCropRect(fit16x9(below, "center"))];
+  }
   if (!/['’]s Stream/.test(windowLabel)) {
     const badges = findLiveBadges(img);
     // Browsers don't always share the window title, so look for badges anyway
@@ -43,6 +48,35 @@ export default function findGameRegions(
       video == null ? fit16x9(full, "center") : fit16x9(video, "bottom"),
     ),
   ];
+}
+
+// A popout's title bar is a solid color apart from the window buttons on its
+// right. Returns 0 if there isn't one
+function findTitleBarBottom({ data, width, height }: ImageDataLike): number {
+  const counts = new Map<number, number>();
+  for (let x = 0; x < width; x++) {
+    const key = (data[4 * x] << 16) | (data[4 * x + 1] << 8) | data[4 * x + 2];
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const key = [...counts].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+  const color = [key >> 16, (key >> 8) & 255, key & 255];
+  const matchFraction = (y: number) => {
+    let matches = 0;
+    for (let x = 0; x < width; x++) {
+      const i = 4 * (y * width + x);
+      if (color.every((c, j) => Math.abs(data[i + j] - c) <= 4)) {
+        matches++;
+      }
+    }
+    return matches / width;
+  };
+  let bottom = 0;
+  while (bottom < height && matchFraction(bottom) >= 0.9) {
+    bottom++;
+  }
+  return bottom >= 8 && bottom <= 0.15 * height && matchFraction(bottom) < 0.5
+    ? bottom
+    : 0;
 }
 
 // Counts the pixels in a box that are brighter than the black background of a

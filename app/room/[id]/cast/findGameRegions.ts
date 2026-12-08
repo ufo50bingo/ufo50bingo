@@ -18,10 +18,13 @@ export default function findGameRegions(
     width: box.w / img.width,
     height: box.h / img.height,
   });
+  const top = findTitleBarBottom(img);
+  const belowTitleBar = fit16x9(
+    { x: 0, y: top, w: img.width, h: img.height - top },
+    "center",
+  );
   if (/['’]s Stream/.test(windowLabel)) {
-    const top = findTitleBarBottom(img);
-    const below = { x: 0, y: top, w: img.width, h: img.height - top };
-    return [toCropRect(fit16x9(below, "center"))];
+    return [toCropRect(belowTitleBar)];
   }
   if (!/['’]s Stream/.test(windowLabel)) {
     const badges = findLiveBadges(img);
@@ -40,6 +43,10 @@ export default function findGameRegions(
       );
       return games.map(toCropRect);
     }
+  }
+  // a popout whose window title the browser didn't share
+  if (top > 0) {
+    return [toCropRect(belowTitleBar)];
   }
   const full = { x: 0, y: 0, w: img.width, h: img.height };
   const video = findVideo(count, full);

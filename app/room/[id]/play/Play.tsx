@@ -448,7 +448,7 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
             />
           ))}
         {!isHidden &&
-          showGeneralTracker &&
+          showGeneralTrackerRaw &&
           generalSettings.type === "full" &&
           restrictions.show_multi_goal_games && (
             <InfoCard

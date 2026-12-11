@@ -67,7 +67,7 @@ const nextConfig: NextConfig = {
       {
         source: "/spicy",
         destination:
-          "https://docs.google.com/spreadsheets/d/1oQktL5q8eVWrI_Zbacjv-supFhuQI4h63tiVcMkan4E/edit?gid=1916787881#gid=1916787881",
+          "https://docs.google.com/spreadsheets/d/17G-AkryRWLlikXTm5WJZfp8IKkAtbElpkmMptIp_A6c/edit?usp=sharing",
         permanent: true,
       },
       {

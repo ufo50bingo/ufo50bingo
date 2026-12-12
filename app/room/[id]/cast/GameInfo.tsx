@@ -1,3 +1,4 @@
+import { BoardSize } from "@/app/createboard/NonLeagueMatch";
 import { GAME_NAMES, ProperGame } from "@/app/goals";
 import { Text, Tooltip } from "@mantine/core";
 import React from "react";
@@ -7,18 +8,27 @@ type Props = {
   description: null | string;
   goals: null | ReadonlyArray<[string, number]>;
   canShowTooltip: boolean;
+  boardSize: BoardSize;
 };
 
-export default function GameInfo({ game, description, goals, canShowTooltip }: Props) {
+export default function GameInfo({
+  game,
+  description,
+  goals,
+  canShowTooltip,
+  boardSize,
+}: Props) {
   const name =
     GAME_NAMES[game as ProperGame] != null
       ? GAME_NAMES[game as ProperGame]
       : game;
+  const goalsPerLayer = boardSize.rows * boardSize.cols;
   const gameName =
     goals != null && canShowTooltip ? (
       <Tooltip
         label={goals.map((g, index) => {
-          const coordinates = `[${Math.floor(g[1] / 5) + 1},${(g[1] % 5) + 1}]`;
+          const squareIndexInLayer = g[1] % goalsPerLayer;
+          const coordinates = `[${Math.floor(squareIndexInLayer / boardSize.cols) + 1},${(squareIndexInLayer % boardSize.cols) + 1}]`;
           return index === 0 ? (
             <React.Fragment key={g[0]}>
               {g[0]} {coordinates}

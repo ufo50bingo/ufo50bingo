@@ -19,6 +19,7 @@ import { PlayerMember } from "../common/useMembers";
 import getPresetOptionList from "./getPresetOptionList";
 import { GIFT_DESCRIPTIONS } from "./timeEstimates";
 import { BingosyncColor, getColorHex } from "@/app/color";
+import { BoardStateParams } from "@/app/match/[id]/BoardState";
 
 type Props = {
   showAll: boolean;
@@ -35,6 +36,7 @@ type Props = {
   settings: GeneralSettings;
   isPlay: boolean;
   style?: CSSProperties;
+  boardStateParams: BoardStateParams;
 };
 
 function getOtherGoals(
@@ -65,6 +67,7 @@ export default function GeneralGoal({
   restrictions,
   settings,
   isPlay,
+  boardStateParams,
   style = {},
 }: Props) {
   const cast = foundGoal.cast;
@@ -202,6 +205,7 @@ export default function GeneralGoal({
               goals={otherGoals}
               description={description}
               canShowTooltip={restrictions.show_on_card_tooltips}
+              boardStateParams={boardStateParams}
             />
           );
           const getCheckbox = (

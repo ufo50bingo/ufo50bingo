@@ -437,6 +437,7 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
               setGeneralGameCount={setGeneralGameCount}
               addShowAll={addShowAll}
               generalTrackerPlayers={[selfPlayer]}
+              boardStateParams={boardStateParams}
               style={{
                 minHeight: "300px",
                 maxHeight: `${boardHeight + 117}px`,
@@ -468,6 +469,7 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
                         goals={gameToGoals[game]}
                         description={null}
                         canShowTooltip={restrictions.show_on_card_tooltips}
+                        boardStateParams={boardStateParams}
                       />
                     ))
                   : "No multi-goal games on this card!"}

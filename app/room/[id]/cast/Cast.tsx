@@ -221,6 +221,7 @@ export default function Cast({
       goals={gameToGoals[game]}
       description={null}
       canShowTooltip={true}
+      boardStateParams={boardStateParams}
     />
   ));
 
@@ -275,6 +276,7 @@ export default function Cast({
       settings={generalSettings}
       pasta={g.pasta}
       restrictions={CASTER_RESTRICTIONS}
+      boardStateParams={boardStateParams}
     />
   );
 

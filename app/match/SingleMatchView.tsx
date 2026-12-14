@@ -31,7 +31,6 @@ import {
   IconSettings,
 } from "@tabler/icons-react";
 import { useMediaQuery } from "@mantine/hooks";
-import html2canvas from "html2canvas";
 import TeamPlayers from "../matches/TeamPlayers";
 import TeamScoreCell from "../matches/TeamScoreCell";
 import classes from "@/app/matches/MatchRow.module.css";
@@ -58,13 +57,10 @@ import { displayWeek } from "../matches/week";
 import { getHost, getVodLink, setUrlAtTime } from "../matches/vodUtil";
 import getBaseUrlAndHost from "../matches/getBaseUrlAndHost";
 import { getPastaIconSets, pickIconSet } from "../room/[id]/cast/iconSets";
-import {
-  SCREENSHOT_HIDDEN_ATTR,
-  SCREENSHOT_ONLY_ATTR,
-  screenshotHiddenProps,
-} from "./screenshotHidden";
+import { screenshotHiddenProps } from "./screenshotHidden";
 import { displaySeason } from "../matches/season";
 import { useShouldSplitGameNameContext } from "../settings/ShouldSplitGameNameContext";
+import { copyAsImage } from "../daily/copyAsImage";
 
 type Props = {
   game: FullParsedGame;
@@ -278,35 +274,7 @@ export default function SingleMatchView({ game }: Props) {
     if (element == null) {
       return;
     }
-    const width = element.offsetWidth;
-    const canvas = await html2canvas(element, {
-      onclone(_cloneDoc, clonedElement) {
-        clonedElement
-          .querySelectorAll<HTMLElement>(`[${SCREENSHOT_HIDDEN_ATTR}]`)
-          .forEach((hidden) => {
-            hidden.style.display = "none";
-          });
-        clonedElement
-          .querySelectorAll<HTMLElement>(`[${SCREENSHOT_ONLY_ATTR}]`)
-          .forEach((shown) => {
-            shown.style.position = "static";
-            shown.style.opacity = "1";
-          });
-        clonedElement.style.padding = "8px";
-        clonedElement.style.width = `${width + 16}px`;
-      },
-      backgroundColor: "rgb(36, 36, 36)",
-      scale: 4,
-      // player avatars may be hosted on Discord
-      useCORS: true,
-    });
-    canvas.toBlob((blob) => {
-      if (blob == null) {
-        return;
-      }
-      const item = new ClipboardItem({ "image/png": blob });
-      navigator.clipboard.write([item]);
-    });
+    await copyAsImage(element);
   };
 
   return (

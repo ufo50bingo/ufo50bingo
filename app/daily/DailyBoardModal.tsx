@@ -2,13 +2,13 @@ import { Button, Modal, Stack } from "@mantine/core";
 import { DailyFeedRow } from "../db";
 import { IconClipboard } from "@tabler/icons-react";
 import Board from "../Board";
-import html2canvas from "html2canvas";
 import { useMemo, useRef } from "react";
 import getBoardAtIndex from "./getBoardAtIndex";
 import getDailyOverlays from "./getDailyOverlays";
 import StandardBoardWrapper from "../StandardBoardWrapper";
 import { BingosyncColor } from "../color";
 import useSoloBoard from "../useSoloBoard";
+import { copyAsImage } from "./copyAsImage";
 
 type Props = {
   board: ReadonlyArray<string>;
@@ -40,6 +40,7 @@ export default function DailyBoardModal({
     () => getDailyOverlays(feedIndex, feedWithDuration),
     [feedIndex, feedWithDuration],
   );
+
   return (
     <Modal
       fullScreen={isMobile}
@@ -73,21 +74,7 @@ export default function DailyBoardModal({
             if (board == null) {
               return;
             }
-            const canvas = await html2canvas(board, {
-              onclone(cloneDoc, element) {
-                element.style.padding = "8px";
-                element.style.width = "541px";
-              },
-              backgroundColor: "rgb(36, 36, 36)",
-              scale: 4,
-            });
-            canvas.toBlob((blob) => {
-              if (blob == null) {
-                return;
-              }
-              const board = new ClipboardItem({ "image/png": blob });
-              navigator.clipboard.write([board]);
-            });
+            await copyAsImage(board);
           }}
         >
           Copy to Clipboard

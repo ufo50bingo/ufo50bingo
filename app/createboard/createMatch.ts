@@ -25,7 +25,7 @@ interface LeagueInfo {
 
 interface CommonMatchProps {
   roomName: string;
-  password: string;
+  password: null | string;
   leagueInfo: LeagueInfo | null;
   isPublic: boolean;
   variant: Variant;

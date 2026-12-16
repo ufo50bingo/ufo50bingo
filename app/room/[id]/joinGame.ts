@@ -1,6 +1,10 @@
 "use server";
 
-import { FeedMember } from "@/app/fetchFeed";
+import {
+  FeedMember,
+  fetchPasswordSql,
+  parsePasswordResult,
+} from "@/app/fetchFeed";
 import getSql from "@/app/getSql";
 import broadcastToWebsockets from "../broadcastToWebsockets";
 import broadcastToSupabase from "../broadcastToSupabase";
@@ -24,11 +28,7 @@ export default async function joinGame(
   const userId = Number(session.user.id);
   const sql = getSql(false);
   const [passwordResult, isInvitedResult] = await sql.transaction([
-    sql`
-      SELECT password
-      FROM game
-      WHERE id = ${gameId}
-    `,
+    fetchPasswordSql(sql, gameId),
     sql`
       SELECT 1 as dummy
       FROM member
@@ -38,7 +38,9 @@ export default async function joinGame(
       LIMIT 1
     `,
   ]);
-  const passwordsMatch = passwordResult[0].password === password;
+  const expectedPassword = parsePasswordResult(passwordResult);
+  const passwordsMatch =
+    expectedPassword == null || expectedPassword === password;
   const isInvited = isInvitedResult.length > 0;
   if (!passwordsMatch && !isInvited) {
     throw new Error("Incorrect password provided");

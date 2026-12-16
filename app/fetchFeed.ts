@@ -220,6 +220,18 @@ export function parseMemberResult(result: SQLResult): Array<FeedMember> {
   }));
 }
 
+export function fetchPasswordSql(sql: SQLTemplate, gameId: number): SQL {
+  return sql`
+    SELECT password
+    FROM game
+    WHERE id = ${gameId}
+  `;
+}
+
+export function parsePasswordResult(result: SQLResult): null | string {
+  return result[0].password;
+}
+
 function fetchGoalProgressSql(sql: SQLTemplate, gameId: number): SQL {
   return sql`
     SELECT

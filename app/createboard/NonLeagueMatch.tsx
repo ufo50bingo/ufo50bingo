@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { IconCheck, IconExclamationMark } from "@tabler/icons-react";
 import {
   Alert,
@@ -38,6 +38,7 @@ import getDefaultDifficultyCounts, {
   getDefaultLayerCounts,
   getLayeredFormatCounts,
 } from "./getDefaultDifficultyCounts";
+import generatePassword from "./generatePassword";
 
 type CustomType = "ufo" | "fixed_board";
 
@@ -111,11 +112,19 @@ export default function NonLeagueMatch({ visible }: Props) {
   );
 
   const [roomName, setRoomName] = useState("");
-  const [password, setPassword] = useState("");
+
+  const [requirePassword, setRequirePassword] = useState(false);
+  const [passwordRaw, setPassword] = useState("");
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPassword(generatePassword());
+  }, []);
+  const password = requirePassword ? passwordRaw : null;
+
   const [isLockout, setIsLockout] = useState(true);
   const [isPublic, setIsPublic] = useState(true);
   const [isCreationInProgress, setIsCreationInProgress] = useState(false);
-  const [createdPassword, setCreatedPassword] = useState("");
+  const [createdPassword, setCreatedPassword] = useState<null | string>(null);
   const [createdIds, setCreatedIds] = useState<ReadonlyArray<string>>([]);
   const [error, setError] = useState<Error | null>(null);
   const [customType, setCustomType] = useState<CustomType>("ufo");
@@ -559,11 +568,20 @@ export default function NonLeagueMatch({ visible }: Props) {
             value={roomName}
             onChange={(event) => setRoomName(event.currentTarget.value)}
           />
-          <TextInput
-            label="Password"
-            value={password}
-            onChange={(event) => setPassword(event.currentTarget.value)}
+          <Checkbox
+            checked={requirePassword}
+            label="Require password"
+            onChange={(event) =>
+              setRequirePassword(event.currentTarget.checked)
+            }
           />
+          {password != null && (
+            <TextInput
+              label="Password"
+              value={password}
+              onChange={(event) => setPassword(event.currentTarget.value)}
+            />
+          )}
           <Group>
             <Checkbox
               checked={actualIsLockout}
@@ -699,7 +717,7 @@ export default function NonLeagueMatch({ visible }: Props) {
               } catch (err: unknown) {
                 setIsCreationInProgress(false);
                 setCreatedIds([]);
-                setCreatedPassword("");
+                setCreatedPassword(null);
                 if (err instanceof Error) {
                   setError(err);
                 } else {

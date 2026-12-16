@@ -24,6 +24,7 @@ import {
   IconBrandYoutube,
   IconCamera,
   IconClock,
+  IconDeviceGamepad2,
   IconDeviceTv,
   IconFlag,
   IconLink,
@@ -325,19 +326,6 @@ export default function SingleMatchView({ game }: Props) {
                     <IconLink size={20} />
                   </ActionIcon>
                 </Tooltip>
-                <Tooltip label="Watch live board">
-                  <ActionIcon
-                    component="a"
-                    href={`/watch/${info.id}`}
-                    variant="subtle"
-                    color="gray"
-                    size="lg"
-                    aria-label="Watch live board"
-                    target="_blank"
-                  >
-                    <IconDeviceTv size={20} />
-                  </ActionIcon>
-                </Tooltip>
                 <Tooltip
                   label={
                     <span>
@@ -359,6 +347,34 @@ export default function SingleMatchView({ game }: Props) {
                     <IconCamera size={20} />
                   </ActionIcon>
                 </Tooltip>
+                <Tooltip label="Watch live board">
+                  <ActionIcon
+                    component="a"
+                    href={`/watch/${info.id}`}
+                    variant="subtle"
+                    color="gray"
+                    size="lg"
+                    aria-label="Watch live board"
+                    target="_blank"
+                  >
+                    <IconDeviceTv size={20} />
+                  </ActionIcon>
+                </Tooltip>
+                {!isEnded && (
+                  <Tooltip label="Join room">
+                    <ActionIcon
+                      component="a"
+                      href={`/room/${info.id}`}
+                      variant="subtle"
+                      color="gray"
+                      size="lg"
+                      aria-label="Join room"
+                      target="_blank"
+                    >
+                      <IconDeviceGamepad2 size={20} />
+                    </ActionIcon>
+                  </Tooltip>
+                )}
                 <Menu shadow="md" width="auto" position="bottom-end">
                   <Menu.Target>
                     <ActionIcon

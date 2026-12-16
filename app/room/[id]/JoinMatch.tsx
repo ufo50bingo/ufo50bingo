@@ -23,9 +23,15 @@ type Props = {
   gameId: number;
   userMember: null | FeedMember;
   playerColor: null | BingosyncColor;
+  requirePassword: boolean;
 };
 
-export default function JoinMatch({ gameId, userMember, playerColor }: Props) {
+export default function JoinMatch({
+  gameId,
+  userMember,
+  playerColor,
+  requirePassword,
+}: Props) {
   const searchParams = useSearchParams();
 
   const [shouldOverrideName, setShouldOverrideName] = useState(false);
@@ -46,7 +52,9 @@ export default function JoinMatch({ gameId, userMember, playerColor }: Props) {
 
   const name = shouldOverrideName ? overrideName : null;
   const canSubmit =
-    view != null && name !== "" && (password !== "" || userMember != null);
+    view != null &&
+    name !== "" &&
+    (!requirePassword || password !== "" || userMember != null);
   const submit = async () => {
     if (canSubmit) {
       try {
@@ -116,7 +124,7 @@ export default function JoinMatch({ gameId, userMember, playerColor }: Props) {
                   onChange={(event) => setOverrideName(event.target.value)}
                 />
               )}
-              {userMember == null && (
+              {userMember == null && requirePassword && (
                 <TextInput
                   onKeyDown={async (event) => {
                     if (event.key === "Enter") {

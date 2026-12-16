@@ -5,9 +5,11 @@ import {
   FeedMember,
   fetchDisconnectSql,
   fetchMemberSql,
+  fetchPasswordSql,
   NewFeedItem,
   parseDisconnectResult,
   parseMemberResult,
+  parsePasswordResult,
 } from "@/app/fetchFeed";
 import getSql from "@/app/getSql";
 import Login from "./Login";
@@ -43,9 +45,11 @@ export default async function RoomPage({
   const memberResult = await sql.transaction([
     fetchMemberSql(sql, gameId),
     fetchDisconnectSql(sql, gameId),
+    fetchPasswordSql(sql, gameId),
   ]);
   const memberFeed = parseMemberResult(memberResult[0]);
   const disconnectFeed = parseDisconnectResult(memberResult[1]);
+  const requirePassword = parsePasswordResult(memberResult[2]) != null;
   const lastMember: null | undefined | FeedMember = memberFeed
     .filter((member) => member.userId === userId)
     .toSorted((a, b) => b.time - a.time)[0];
@@ -65,6 +69,7 @@ export default async function RoomPage({
         gameId={gameId}
         userMember={userMember ?? null}
         playerColor={color}
+        requirePassword={requirePassword}
       />
     );
   }

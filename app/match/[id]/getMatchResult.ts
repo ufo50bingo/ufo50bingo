@@ -20,8 +20,9 @@ type ScoreInfo = {
 export default function getMatchResult(
   feedWithoutMistakes: NewFeed,
   boardStateParams: BoardStateParams,
+  initialDuration: number,
 ): Array<TeamResult> {
-  const boardState = new BoardState(boardStateParams);
+  const boardState = new BoardState(boardStateParams, initialDuration);
   // key is color/cell pair
   const markTimes = new Map<string, number>();
   const firstBingoTime = new Map<BingosyncColor, number>();

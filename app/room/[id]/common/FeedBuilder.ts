@@ -75,8 +75,9 @@ export default class FeedBuilder {
   constructor(
     boardStateParams: BoardStateParams,
     squareNames: ReadonlyArray<string>,
+    initialDuration: number,
   ) {
-    this.boardState = new BoardState(boardStateParams);
+    this.boardState = new BoardState(boardStateParams, initialDuration);
     this.squareNames = squareNames;
     this.allMembers = new Map();
     this.displayedFeed = [];
@@ -87,8 +88,13 @@ export default class FeedBuilder {
     boardStateParams: BoardStateParams,
     squareNames: ReadonlyArray<string>,
     feed: NewFeed,
+    initialDuration: number,
   ): ReadonlyArray<DisplayedFeedItem> {
-    const builder = new FeedBuilder(boardStateParams, squareNames);
+    const builder = new FeedBuilder(
+      boardStateParams,
+      squareNames,
+      initialDuration,
+    );
     for (const feedItem of feed) {
       builder.apply(feedItem);
     }

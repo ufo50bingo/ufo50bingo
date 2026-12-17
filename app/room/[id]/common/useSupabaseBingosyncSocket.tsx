@@ -39,6 +39,7 @@ type Props = {
   playAudio: (soundType: keyof SoundChoices) => void;
   token: string | null;
   isPlay: boolean;
+  initialDuration: number;
 };
 
 type Response = {
@@ -56,6 +57,7 @@ export default function useSupabaseBingosyncSocket({
   playAudio,
   token,
   isPlay,
+  initialDuration,
 }: Props): Response {
   const supabase = getSupabaseClient();
   const [feed, setFeed] = useState(initialFeed);
@@ -139,7 +141,11 @@ export default function useSupabaseBingosyncSocket({
       if (items.length === 0) {
         return;
       }
-      const boardState = BoardState.fromFeed(feedRef.current, boardStateParams);
+      const boardState = BoardState.fromFeed(
+        feedRef.current,
+        boardStateParams,
+        initialDuration,
+      );
       addItems(items);
       items.forEach((item) => onMessage(item, boardState));
     };
@@ -214,6 +220,7 @@ export default function useSupabaseBingosyncSocket({
     isEnded,
     boardStateParams,
     isPlay,
+    initialDuration,
   ]);
 
   useEffect(() => {

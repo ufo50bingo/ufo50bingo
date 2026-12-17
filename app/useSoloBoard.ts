@@ -33,5 +33,5 @@ export default function useSoloBoard(
       ),
     [markedColors],
   );
-  return useBoardView(useBoardState(feed, PARAMS), squareNames);
+  return useBoardView(useBoardState(feed, PARAMS, -60), squareNames);
 }

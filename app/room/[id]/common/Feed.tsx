@@ -20,6 +20,7 @@ type Props = {
   sendEvents:
     null | ((newEvent: ReadonlyArray<NewFeedItem>) => Promise<boolean>);
   getEntryLink?: null | ((time: number) => string);
+  initialDuration: number;
   // shows times like "5m" instead of "7:05pm"
   isRelativeTime?: boolean;
 };
@@ -35,13 +36,20 @@ export default function Feed({
   sendEvents,
   style = {},
   getEntryLink,
+  initialDuration,
   isRelativeTime = false,
 }: Props) {
   const now = useRelativeTimeNow(isRelativeTime);
   const feedRef = useRef<HTMLDivElement>(null);
   const displayedFeed = useMemo(
-    () => FeedBuilder.getDisplayedFeed(boardStateParams, squareNames, feed),
-    [boardStateParams, squareNames, feed],
+    () =>
+      FeedBuilder.getDisplayedFeed(
+        boardStateParams,
+        squareNames,
+        feed,
+        initialDuration,
+      ),
+    [boardStateParams, squareNames, feed, initialDuration],
   );
 
   const filteredFeed = useMemo(

@@ -391,6 +391,7 @@ function fetchGameSql(sql: SQLTemplate, gameId: number): SQL {
       g.is_custom,
       g.is_draft,
       g.pasta_id,
+      g.initial_duration,
       lg.id AS league_game_id,
       lg.p1_id,
       lg.p2_id,
@@ -443,6 +444,7 @@ function parseGameResult(result: SQLResult): ParsedGame {
     leagueGame,
     vod,
     pastaId,
+    initialDuration: row.initial_duration,
   };
 }
 
@@ -521,6 +523,7 @@ export type ParsedGame = {
   leagueGame: null | LeagueGame;
   vod: null | Vod;
   pastaId: null | bigint;
+  initialDuration: number;
 };
 
 export interface FullParsedGame extends PartialParsedGame {

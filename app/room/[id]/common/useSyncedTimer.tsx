@@ -13,6 +13,7 @@ type Input = {
   playAudio: (soundType: keyof SoundChoices) => void;
   isCast: boolean;
   members: ReadonlyMap<number, GenericMember>;
+  initialDuration: number;
 };
 
 interface TimerStateBase {
@@ -55,6 +56,7 @@ export default function useSyncedTimer({
   feed,
   isCast,
   members,
+  initialDuration,
 }: Input): Return {
   const [lastForceReveal, setLastForceReveal] = useLocalNumber({
     key: `last-force-reveal-${gameId}`,
@@ -70,7 +72,7 @@ export default function useSyncedTimer({
   const [now, setNow] = useState(() => Date.now());
 
   const timerState = useMemo<SyncedTimerState>(() => {
-    const clock = new MatchClock();
+    const clock = new MatchClock(initialDuration);
     let pauseRequester: null | undefined | string = null;
     let lastPauseTime: null | number = null;
 

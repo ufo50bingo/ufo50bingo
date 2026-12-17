@@ -89,14 +89,15 @@ export function MatchRow({ game, isMobile }: Props) {
   );
 
   const feedWithoutMistakes = useMemo(
-    () => getFeedWithoutMistakes(feed, boardStateParams),
-    [boardStateParams, feed],
+    () => getFeedWithoutMistakes(feed, boardStateParams, info.initialDuration),
+    [boardStateParams, feed, info.initialDuration],
   );
 
   const teamsWithResults = useTeamsWithResults(
     teamsMap,
     feedWithoutMistakes,
     boardStateParams,
+    info.initialDuration,
   );
 
   const isEnded = useIsEnded(feed);

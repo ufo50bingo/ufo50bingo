@@ -108,6 +108,7 @@ export default function Cast({
       game.layerRevealSeconds,
     ],
   );
+  const initialDuration = game.initialDuration;
   const { feed, reconnectModal, sendEvents } = useFeedSocket({
     gameId,
     initialFeed,
@@ -115,10 +116,11 @@ export default function Cast({
     userId,
     playAudio,
     token,
+    initialDuration: initialDuration,
     isPlay: false,
   });
   const { allMembers, players, casters } = useMembers(feed);
-  const boardState = useBoardState(feed, boardStateParams);
+  const boardState = useBoardState(feed, boardStateParams, initialDuration);
   const boardView = useBoardView(boardState, allSquareNames);
   const squareNames = boardView.squareNames;
   const [rightClickBehavior, setRightClickBehavior] =
@@ -182,6 +184,7 @@ export default function Cast({
     playAudio,
     isCast: false,
     members: allMembers,
+    initialDuration,
   });
 
   const [font, setFont] = useFont();
@@ -307,12 +310,13 @@ export default function Cast({
         };
 
   const feedWithoutMistakes = useMemo(
-    () => getFeedWithoutMistakes(feed, boardStateParams),
-    [boardStateParams, feed],
+    () => getFeedWithoutMistakes(feed, boardStateParams, initialDuration),
+    [boardStateParams, feed, initialDuration],
   );
   const matchResult = useMemo(
-    () => getMatchResult(feedWithoutMistakes, boardStateParams),
-    [boardStateParams, feedWithoutMistakes],
+    () =>
+      getMatchResult(feedWithoutMistakes, boardStateParams, initialDuration),
+    [boardStateParams, feedWithoutMistakes, initialDuration],
   );
 
   const boardHeight = 95 * game.rows;
@@ -416,6 +420,7 @@ export default function Cast({
             isRelativeTime={isRelativeTimeCast}
             style={{ height: `${boardHeight - 44}px` }}
             sendEvents={sendEvents}
+            initialDuration={initialDuration}
           />
         </Stack>
         {showGameSelector ? (

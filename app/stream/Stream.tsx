@@ -32,6 +32,7 @@ export default function Stream({ game, layout }: StreamProps) {
     playAudio,
     token: null,
     isPlay: false,
+    initialDuration: game.game.initialDuration,
   });
   const match = useMatchState(game, feed);
   const backgroundImageUrl =

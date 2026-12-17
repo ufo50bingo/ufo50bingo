@@ -42,13 +42,10 @@ export default class BoardState {
   lines: ReadonlyArray<ReadonlyArray<number>>;
   clock: MatchClock;
 
-  constructor({
-    rows,
-    cols,
-    isLockout,
-    layers,
-    layerRevealSeconds,
-  }: BoardStateParams) {
+  constructor(
+    { rows, cols, isLockout, layers, layerRevealSeconds }: BoardStateParams,
+    initialDuration: number,
+  ) {
     this.rows = rows;
     this.cols = cols;
     this.isLockout = isLockout;
@@ -63,11 +60,15 @@ export default class BoardState {
       .fill(null)
       .map((_) => []);
     this.lastMarks = Array(rows * cols).fill(null);
-    this.clock = new MatchClock();
+    this.clock = new MatchClock(initialDuration);
   }
 
-  static fromFeed(feed: NewFeed, params: BoardStateParams): BoardState {
-    const boardState = new BoardState(params);
+  static fromFeed(
+    feed: NewFeed,
+    params: BoardStateParams,
+    initialDuration: number,
+  ): BoardState {
+    const boardState = new BoardState(params, initialDuration);
     for (const item of feed) {
       boardState.apply(item);
     }

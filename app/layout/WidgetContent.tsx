@@ -322,6 +322,7 @@ export default function WidgetContent({ widget, match, display }: Props) {
           boardStateParams={match.boardStateParams}
           squareNames={match.allSquareNames}
           members={match.allMembers}
+          initialDuration={match.game.game.initialDuration}
         />
       );
     default:

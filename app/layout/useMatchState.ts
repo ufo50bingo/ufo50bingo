@@ -58,6 +58,7 @@ export default function useMatchState(
   feed: NewFeed,
 ): MatchState {
   const { game, squares, subcategories } = fullParsedGame;
+  const initialDuration = game.initialDuration;
   const { allMembers, players } = useMembers(feed);
   const boardStateParams = useMemo(
     () => ({
@@ -75,7 +76,7 @@ export default function useMatchState(
       game.layerRevealSeconds,
     ],
   );
-  const boardState = useBoardState(feed, boardStateParams);
+  const boardState = useBoardState(feed, boardStateParams, initialDuration);
   const pasta = usePasta(fullParsedGame);
   const iconSets = useMemo(() => getPastaIconSets(pasta), [pasta]);
   const gameList = useMemo(() => getGameList(pasta), [pasta]);
@@ -104,16 +105,18 @@ export default function useMatchState(
     playAudio: noAudio,
     isCast: false,
     members: allMembers,
+    initialDuration,
   });
   const tiebreakWinner = useMemo(() => {
     const matchResult = getMatchResult(
-      getFeedWithoutMistakes(feed, boardStateParams),
+      getFeedWithoutMistakes(feed, boardStateParams, initialDuration),
       boardStateParams,
+      initialDuration,
     );
     return matchResult.length > 0 && matchResult[0].winType === "Tiebreak"
       ? matchResult[0].color
       : null;
-  }, [feed, boardStateParams]);
+  }, [feed, boardStateParams, initialDuration]);
 
   return useMemo(
     () => ({

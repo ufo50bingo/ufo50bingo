@@ -78,6 +78,7 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
       game.layerRevealSeconds,
     ],
   );
+  const initialDuration = game.initialDuration;
   const {
     feed,
     reconnectModal,
@@ -89,11 +90,12 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
     userId,
     playAudio,
     token,
+    initialDuration,
     isPlay: true,
   });
   const sendEvents = sendEventsRaw!;
   const { players, casters, allMembers } = useMembers(feed);
-  const boardState = useBoardState(feed, boardStateParams);
+  const boardState = useBoardState(feed, boardStateParams, initialDuration);
   const boardView = useBoardView(boardState, allSquareNames);
   const squareNames = boardView.squareNames;
   const searchParams = useSearchParams();
@@ -138,6 +140,7 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
     playAudio,
     isCast: false,
     members: allMembers,
+    initialDuration,
   });
 
   const generalGoals = useGeneralGoals(pasta, squareNames);
@@ -190,14 +193,15 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
   }, [gameToGoals, generalSettings.sort]);
 
   const feedWithoutMistakes = useMemo(
-    () => getFeedWithoutMistakes(feed, boardStateParams),
-    [boardStateParams, feed],
+    () => getFeedWithoutMistakes(feed, boardStateParams, initialDuration),
+    [boardStateParams, feed, initialDuration],
   );
   const teamsMap = useTeams(players);
   const teamsWithResults = useTeamsWithResults(
     teamsMap,
     feedWithoutMistakes,
     boardStateParams,
+    initialDuration,
   );
   const tiebreakWinner =
     teamsWithResults.length > 0 && teamsWithResults[0].winType === "Tiebreak"
@@ -420,6 +424,7 @@ export default function Play({ game: fullParsedGame, userId, token }: Props) {
                 : `${boardHeight + 117}px`,
           }}
           sendEvents={sendEvents}
+          initialDuration={initialDuration}
         />
         {!isHidden &&
           showGeneralTracker &&

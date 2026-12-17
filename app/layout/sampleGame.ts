@@ -92,6 +92,7 @@ export default function createSampleGame(
       leagueGame: null,
       vod: null,
       pastaId: STANDARD_UFO_HASH,
+      initialDuration: -120,
     },
     squares: squareNames.map((name, index) => ({ goalId: index + 1, name })),
     feed,

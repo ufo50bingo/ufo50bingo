@@ -9,9 +9,10 @@ import BoardState, { BoardStateParams } from "./BoardState";
 export default function getFeedWithoutMistakes(
   feed: NewFeed,
   boardStateParams: BoardStateParams,
+  initialDuration: number,
 ): NewFeed {
   const finalFeed: Array<NewFeedItem | null> = [];
-  const boardState = new BoardState(boardStateParams);
+  const boardState = new BoardState(boardStateParams, initialDuration);
   // value is an array of size boardSize with either null (if this square
   // has never changed to this color) or {time, feedFinalIndex} where time
   // is the actual server time the change happened, and index is the index

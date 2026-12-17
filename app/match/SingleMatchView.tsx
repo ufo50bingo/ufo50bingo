@@ -113,20 +113,23 @@ export default function SingleMatchView({ game }: Props) {
       game.game.layerRevealSeconds,
     ],
   );
+  const initialDuration = game.game.initialDuration;
 
   const { hasStarted, matchStartTime, maxSeekSec } = useMemo(() => {
     const feed = game.feed;
     const hasStarted = feed.some(
       (item) => item.type === "timer_event" && item.event === "start",
     );
-    const matchStartTime = hasStarted ? getClockZeroTime(feed) : null;
+    const matchStartTime = hasStarted
+      ? getClockZeroTime(feed, initialDuration)
+      : null;
     // no playback if the clock never reached 0
     const maxSeekSec =
       matchStartTime != null && feed.length > 0
         ? Math.max(feed[feed.length - 1].time - matchStartTime, 0)
         : 0;
     return { hasStarted, matchStartTime, maxSeekSec };
-  }, [game.feed]);
+  }, [game.feed, initialDuration]);
   const hasPlayback = maxSeekSec > 0;
   const [seekSec, setSeekSec] = useState(maxSeekSec);
   const curTime = (matchStartTime ?? 0) + seekSec;
@@ -145,7 +148,11 @@ export default function SingleMatchView({ game }: Props) {
 
   const isFinal = shownFeed.length === game.feed.length;
 
-  const boardState = useBoardState(shownFeed, boardStateParams);
+  const boardState = useBoardState(
+    shownFeed,
+    boardStateParams,
+    initialDuration,
+  );
   const boardView = useBoardView(
     boardState,
     allSquareNames,
@@ -163,19 +170,24 @@ export default function SingleMatchView({ game }: Props) {
   );
 
   const feedWithoutMistakes = useMemo(
-    () => getFeedWithoutMistakes(shownFeed, boardStateParams),
-    [boardStateParams, shownFeed],
+    () => getFeedWithoutMistakes(shownFeed, boardStateParams, initialDuration),
+    [boardStateParams, shownFeed, initialDuration],
   );
   const teamsWithResults = useTeamsWithResults(
     teamsMap,
     feedWithoutMistakes,
     boardStateParams,
+    initialDuration,
   );
   // Times are only shown for lockout matches without layers
   const overlays = useMemo(
     () =>
       game.game.isLockout && game.game.layers === 1
-        ? getOverlays(feedWithoutMistakes, game.game.rows * game.game.cols)
+        ? getOverlays(
+            feedWithoutMistakes,
+            game.game.rows * game.game.cols,
+            initialDuration,
+          )
         : null,
     [
       feedWithoutMistakes,
@@ -183,6 +195,7 @@ export default function SingleMatchView({ game }: Props) {
       game.game.isLockout,
       game.game.layers,
       game.game.rows,
+      initialDuration,
     ],
   );
   const isEnded = useIsEnded(game.feed);
@@ -482,6 +495,7 @@ export default function SingleMatchView({ game }: Props) {
                     sendEvents={null}
                     getEntryLink={getFeedEntryLink}
                     style={{ height: `${95 * game.game.rows}px` }}
+                    initialDuration={initialDuration}
                   />
                 </div>
               )}

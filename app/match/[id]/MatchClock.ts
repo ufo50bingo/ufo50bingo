@@ -1,12 +1,14 @@
 import { NewFeed, NewFeedItem } from "@/app/fetchFeed";
 
-const DEFAULT_CLOCK_START_SECONDS = -60;
-
 export class MatchClock {
   hasStarted = false;
-  accumulated = DEFAULT_CLOCK_START_SECONDS;
+  accumulated: number;
   runningSince: null | number = null;
   endTime: null | number = null;
+
+  constructor(initialDuration: number) {
+    this.accumulated = initialDuration;
+  }
 
   apply(item: NewFeedItem): void {
     if (this.endTime != null) {
@@ -22,7 +24,7 @@ export class MatchClock {
     }
     switch (item.event) {
       case "set_duration":
-        this.accumulated = item.duration ?? DEFAULT_CLOCK_START_SECONDS;
+        this.accumulated = item.duration!;
         if (this.runningSince != null) {
           this.runningSince = item.time;
         }
@@ -70,8 +72,11 @@ export class MatchClock {
   }
 }
 
-export function getClockZeroTime(feed: NewFeed): null | number {
-  const clock = new MatchClock();
+export function getClockZeroTime(
+  feed: NewFeed,
+  initialDuration: number,
+): null | number {
+  const clock = new MatchClock(initialDuration);
   for (const item of feed) {
     const zeroTime = clock.getZeroTime();
     if (zeroTime != null && zeroTime <= item.time) {

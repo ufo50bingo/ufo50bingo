@@ -15,6 +15,7 @@ type Props = {
   boardStateParams: BoardStateParams;
   squareNames: ReadonlyArray<string>;
   members: ReadonlyMap<number, GenericMember>;
+  initialDuration: number;
 };
 
 export default function StandaloneFeed({
@@ -23,6 +24,7 @@ export default function StandaloneFeed({
   boardStateParams,
   squareNames,
   members,
+  initialDuration,
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const isRelative = widget.timeFormat === "relative";
@@ -39,10 +41,13 @@ export default function StandaloneFeed({
   const { hiddenEventTypes } = widget;
   const entries = useMemo(
     () =>
-      FeedBuilder.getDisplayedFeed(boardStateParams, squareNames, feed).filter(
-        (entry) => !hiddenEventTypes.includes(entry.type),
-      ),
-    [boardStateParams, squareNames, feed, hiddenEventTypes],
+      FeedBuilder.getDisplayedFeed(
+        boardStateParams,
+        squareNames,
+        feed,
+        initialDuration,
+      ).filter((entry) => !hiddenEventTypes.includes(entry.type)),
+    [boardStateParams, squareNames, feed, hiddenEventTypes, initialDuration],
   );
 
   useLayoutEffect(() => {

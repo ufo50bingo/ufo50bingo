@@ -4,12 +4,13 @@ import { MatchClock } from "./MatchClock";
 function getSquareCompletionRanges(
   feedWithoutMistakes: NewFeed,
   boardSize: number,
+  initialDuration: number,
 ): ReadonlyArray<[number, number, number] | null> {
   const finalTimes: ([number, number, number] | null)[] =
     Array(boardSize).fill(null);
   const prevTimeByPlayer: Map<number, number> = new Map();
 
-  const clock = new MatchClock();
+  const clock = new MatchClock(initialDuration);
 
   for (const item of feedWithoutMistakes) {
     clock.apply(item);
@@ -31,10 +32,15 @@ function getSquareCompletionRanges(
 export default function getOverlays(
   feedWithoutMistakes: NewFeed,
   boardSize: number,
+  initialDuration: number,
 ): ReadonlyArray<null | string> {
   const orders: (null | number)[] = Array(boardSize).fill(null);
   let count = 1;
-  const ranges = getSquareCompletionRanges(feedWithoutMistakes, boardSize);
+  const ranges = getSquareCompletionRanges(
+    feedWithoutMistakes,
+    boardSize,
+    initialDuration,
+  );
 
   for (const item of feedWithoutMistakes) {
     if (item.type !== "color_mark") {

@@ -15,9 +15,14 @@ export default function useTeamsWithResults(
   teams: ReadonlyMap<BingosyncColor, MatchTeam>,
   feedWithoutMistakes: NewFeed,
   boardStateParams: BoardStateParams,
+  initialDuration: number,
 ): ReadonlyArray<MatchTeamWithResult> {
   return useMemo(() => {
-    const result = getMatchResult(feedWithoutMistakes, boardStateParams);
+    const result = getMatchResult(
+      feedWithoutMistakes,
+      boardStateParams,
+      initialDuration,
+    );
     const finalTeams: Array<MatchTeamWithResult> = result.map((res) => ({
       ...res,
       // ?? [] in case a color has no current team members
@@ -30,5 +35,5 @@ export default function useTeamsWithResults(
       }
     }
     return finalTeams;
-  }, [boardStateParams, feedWithoutMistakes, teams]);
+  }, [boardStateParams, feedWithoutMistakes, teams, initialDuration]);
 }

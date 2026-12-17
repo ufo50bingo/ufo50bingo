@@ -11,6 +11,7 @@ export const enum WEEK {
   SEMIFINALS,
   CHAMPIONSHIP,
   THIRD_PLACE,
+  REGULAR_SEASON = 101,
 }
 
 export function displayWeek(week: WEEK): string {
@@ -39,5 +40,7 @@ export function displayWeek(week: WEEK): string {
       return "Championship";
     case WEEK.THIRD_PLACE:
       return "Third Place";
+    case WEEK.REGULAR_SEASON:
+      return "Regular Season";
   }
 }

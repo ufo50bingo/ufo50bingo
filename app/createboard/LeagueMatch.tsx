@@ -1,287 +1,305 @@
 "use client";
 
+type SpicyTeam = {
+  name: string;
+  color: BingosyncColor;
+  playerIds: [number, number];
+  playerNames: string;
+};
+
+const SPICY_TEAMS: ReadonlyArray<SpicyTeam> = [
+  {
+    name: "Chomp Chomp Pop",
+    color: "red",
+    playerIds: [2, 87],
+    playerNames: "Matt/Red",
+  },
+  {
+    name: "sky temple",
+    color: "blue",
+    playerIds: [96, 74],
+    playerNames: "sky/temple (morra)",
+  },
+  {
+    name: "Lizard Wizard",
+    color: "red",
+    playerIds: [61, 117],
+    playerNames: "Karma/WinnerBit",
+  },
+  {
+    name: "The Day Job Duo",
+    color: "red",
+    playerIds: [62, 110],
+    playerNames: "Keeny/Tutes",
+  },
+  {
+    name: "Party Poppers",
+    color: "red",
+    playerIds: [20, 112],
+    playerNames: "Cosmoing/Uncle Slam",
+  },
+  {
+    name: "#GoShots",
+    color: "red",
+    playerIds: [46, 93],
+    playerNames: "Nia/samtwo",
+  },
+  {
+    name: "7 Violentt Geese",
+    color: "red",
+    playerIds: [28, 83],
+    playerNames: "Goose/Violett",
+  },
+  {
+    name: "Caramel Crumpets",
+    color: "red",
+    playerIds: [16, 121],
+    playerNames: "Cannaboy/Sunshine",
+  },
+  {
+    name: "Spooty Was Busy",
+    color: "red",
+    playerIds: [52, 109],
+    playerNames: "Hewhoamareismyself/Tufwfo",
+  },
+  {
+    name: "nHo (New Hold Order)",
+    color: "red",
+    playerIds: [72, 85],
+    playerNames: "The Nitroutsider (nitro)/Polk Hogan (presjpolk)",
+  },
+  {
+    name: "Carp Surprise",
+    color: "red",
+    playerIds: [119, 92],
+    playerNames: "zachary/samantha",
+  },
+  {
+    name: "Springtime Swarm",
+    color: "red",
+    playerIds: [113, 27],
+    playerNames: "Val/April",
+  },
+  {
+    name: "AC/BC",
+    color: "red",
+    playerIds: [36, 80],
+    playerNames: "Bea/Pigeonpat",
+  },
+  {
+    name: "WPGA (Women's Pingolf Association)",
+    color: "red",
+    playerIds: [95, 91],
+    playerNames: "ScoutPilgrim/Sabera",
+  },
+  {
+    name: "Courts of Hannahda",
+    color: "red",
+    playerIds: [42, 76],
+    playerNames: "Court/Boards of Hannahda",
+  },
+  { name: "Big D", color: "red", playerIds: [34, 22], playerNames: "Eman/Ddg" },
+  {
+    name: "Spooty & Aranq",
+    color: "red",
+    playerIds: [102, 7],
+    playerNames: "Spootaloo/Aranq",
+  },
+];
+
+const TEAM_DATA = SPICY_TEAMS.map((t) => ({
+  value: t.name,
+  label: `${t.name} (${t.playerNames})`,
+}));
+
 import { useState } from "react";
 import { IconCheck, IconExclamationMark } from "@tabler/icons-react";
-import {
-  Alert,
-  Button,
-  Card,
-  Checkbox,
-  NumberInput,
-  Select,
-  Stack,
-  TextInput,
-  Tooltip,
-} from "@mantine/core";
-import createMatch from "./createMatch";
+import { Alert, Button, Card, Select, Stack, TextInput } from "@mantine/core";
+import createMatch, { InitialMember } from "./createMatch";
 import { db } from "../db";
-import {
-  ALL_PLAYERS,
-  getCurrentWeek,
-  LEAGUE_SEASON,
-  PLAYER_TO_TIER,
-  WEEKS,
-} from "./leagueConstants";
+import { getCurrentWeek, LEAGUE_SEASON, WEEK_DATA } from "./leagueConstants";
 import Link from "next/link";
-import { STANDARD_UFO } from "../pastas/standardUfo";
 import ufoGenerator from "../generator/ufoGenerator";
 import { getRoomLink } from "../roomApi";
+import { BingosyncColor } from "../color";
+import generatePassword from "./generatePassword";
+import { WEEK } from "../matches/week";
+import { SPICY_UFO } from "../pastas/spicyUfo";
+import getDefaultDifficultyCounts from "./getDefaultDifficultyCounts";
 
 type Props = {
   visible: boolean;
 };
 
 export default function LeagueMatch({ visible }: Props) {
-  const [week, setWeek] = useState<null | string>(getCurrentWeek());
-  const [p1, setP1Raw] = useState<null | string>(null);
-  const [p2, setP2Raw] = useState<null | string>(null);
-  const [password, setPassword] = useState("");
+  const [team1, setTeam1] = useState(SPICY_TEAMS[0].name);
+  const [team2, setTeam2] = useState(SPICY_TEAMS[1].name);
+  const [week, setWeek] = useState(() => getCurrentWeek());
+  const [password, setPassword] = useState(() => generatePassword());
   const [isCreationInProgress, setIsCreationInProgress] = useState(false);
   const [url, setUrl] = useState("");
   const [id, setId] = useState<null | string>(null);
   const [error, setError] = useState<Error | null>(null);
-  const [gameNumber, setGameNumber] = useState<null | number>(null);
-
-  const p1Tier = p1 != null ? PLAYER_TO_TIER[p1] : null;
-  const p2Tier = p2 != null ? PLAYER_TO_TIER[p2] : null;
-
-  const updateGameNumberIfNecessary = (
-    newP1: null | string,
-    newP2: null | string,
-  ) => {
-    if (newP1 != null && newP2 != null) {
-      const newP1Tier = PLAYER_TO_TIER[newP1];
-      const newP2Tier = PLAYER_TO_TIER[newP2];
-      if (newP1Tier === newP2Tier) {
-        if (newP1Tier === "A1" && gameNumber == null) {
-          setGameNumber(1);
-        } else if (newP1Tier !== "A1" && gameNumber != null) {
-          setGameNumber(null);
-        }
-      }
-    }
-  };
-
-  const setP1 = (newP1: null | string) => {
-    setP1Raw(newP1);
-    updateGameNumberIfNecessary(newP1, p2);
-  };
-
-  const setP2 = (newP2: null | string) => {
-    setP2Raw(newP2);
-    updateGameNumberIfNecessary(p1, newP2);
-  };
-
-  const tierMismatch = p1 != null && p2 != null && p1Tier != p2Tier;
 
   if (!visible) {
     return null;
   }
 
-  // TODO: Remove this
   return (
-    <Card.Section>
-      <Alert color="red">
-        League matches are not yet supported on the new backend.
-      </Alert>
+    <Card.Section withBorder={true} inheritPadding={true} py="xs">
+      <Stack gap={8}>
+        <Select
+          label="Week"
+          data={WEEK_DATA}
+          value={String(week)}
+          onChange={(weekStr: string | null) => {
+            if (weekStr == null) {
+              return;
+            }
+            setWeek(Number(weekStr) as WEEK);
+          }}
+        />
+        <Select
+          spellCheck={false}
+          searchable={true}
+          data={TEAM_DATA}
+          label="First team"
+          value={team1}
+          onChange={(newTeam: null | string) => {
+            if (newTeam == null) {
+              return;
+            }
+            setTeam1(newTeam);
+          }}
+        />
+        <Select
+          spellCheck={false}
+          searchable={true}
+          data={TEAM_DATA}
+          label="Second team"
+          value={team2}
+          onChange={(newTeam: null | string) => {
+            if (newTeam == null) {
+              return;
+            }
+            setTeam2(newTeam);
+          }}
+        />
+        <TextInput
+          spellCheck={false}
+          label="Password"
+          value={password}
+          onChange={(event) => setPassword(event.currentTarget.value)}
+        />
+        <Button
+          mt="md"
+          disabled={isCreationInProgress || team1 === team2 || password === ""}
+          onClick={async () => {
+            try {
+              const t1 = SPICY_TEAMS.find((t) => t.name === team1);
+              const t2 = SPICY_TEAMS.find((t) => t.name === team2);
+              if (
+                isCreationInProgress ||
+                team1 === team2 ||
+                password === "" ||
+                LEAGUE_SEASON == null ||
+                t1 == null ||
+                t2 == null
+              ) {
+                throw new Error(
+                  "Teams cannot be identical and password must be provided.",
+                );
+              }
+              setIsCreationInProgress(true);
+              const countsFor6x6 = getDefaultDifficultyCounts(SPICY_UFO, 6, 6);
+              const t1Members: Array<InitialMember> = t1.playerIds.map(
+                (id) => ({
+                  userId: id,
+                  color: t1.color,
+                }),
+              );
+              const t2Members: Array<InitialMember> = t2.playerIds.map(
+                (id) => ({
+                  userId: id,
+                  color: t2.color,
+                }),
+              );
+              const id = await createMatch({
+                roomName: `${team1} vs ${team2}`,
+                password,
+                isPublic: true,
+                variant: "Standard",
+                isCustom: false,
+                isDraft: false,
+                isLockout: true,
+                goals: ufoGenerator(SPICY_UFO, 6, 6, [countsFor6x6]),
+                leagueInfo: {
+                  season: LEAGUE_SEASON,
+                  p1Id: null,
+                  p2Id: null,
+                  week,
+                  tier: null,
+                  gameNumber: null,
+                },
+                fullPasta: null,
+                rows: 6,
+                cols: 6,
+                layers: 1,
+                layerRevealSeconds: 10,
+                initialDuration: -180,
+                initialMembers: t1Members.concat(t2Members),
+              });
+              const url = getRoomLink(id, password);
+              db.createdMatches.add({ id });
+              setError(null);
+              setUrl(url);
+              setId(id);
+              setIsCreationInProgress(false);
+              window.open(url, "_blank");
+            } catch (err: unknown) {
+              setIsCreationInProgress(false);
+              setUrl("");
+              setId(null);
+              if (err instanceof Error) {
+                setError(err);
+              } else {
+                setError(new Error("unknown error!"));
+              }
+            }
+          }}
+          color="green"
+        >
+          Create Room
+        </Button>
+        {url !== "" && (
+          <Alert
+            variant="light"
+            color="green"
+            title="Success!"
+            icon={<IconCheck />}
+          >
+            <a href={url} target="_blank">
+              Your new room is available here.
+            </a>
+            <br />
+            <Link prefetch={false} href={`/match/${id}`} target="_blank">
+              Your Match results can be viewed here.
+            </Link>
+          </Alert>
+        )}
+        {error != null && (
+          <Alert
+            variant="light"
+            color="red"
+            title="Failed to create bingo board"
+            icon={<IconExclamationMark />}
+          >
+            <Stack gap={8}>
+              <span>{error.message}</span>
+            </Stack>
+          </Alert>
+        )}
+      </Stack>
     </Card.Section>
   );
-
-  // return (
-  //   <Card.Section withBorder={true} inheritPadding={true} py="xs">
-  //     <Stack gap={8}>
-  //       <Select label="Week" data={WEEKS} value={week} onChange={setWeek} />
-  //       <Select
-  //         spellCheck={false}
-  //         searchable={true}
-  //         data={ALL_PLAYERS}
-  //         label="First player"
-  //         value={p1}
-  //         onChange={setP1}
-  //       />
-  //       <Select
-  //         spellCheck={false}
-  //         searchable={true}
-  //         data={ALL_PLAYERS}
-  //         label="Second player"
-  //         value={p2}
-  //         onChange={setP2}
-  //       />
-  //       {tierMismatch && (
-  //         <Alert
-  //           variant="light"
-  //           color="red"
-  //           title={`${p1} (${p1Tier}) and ${p2} (${p2Tier}) are in different tiers!`}
-  //         >
-  //           To create a League match, you must select two players in the same
-  //           tier.
-  //         </Alert>
-  //       )}
-  //       <Checkbox
-  //         checked={gameNumber != null}
-  //         onChange={(event) =>
-  //           event.currentTarget.checked ? setGameNumber(1) : setGameNumber(null)
-  //         }
-  //         label="Is part of multi-game series"
-  //       />
-  //       {gameNumber == null && p1Tier === "A1" && p2Tier === "A1" && (
-  //         <Alert variant="light" color="yellow">
-  //           A1 tier players are expected to play a 2-game series every week.
-  //           Please select "Is part of multi-game series" unless you have special
-  //           circumstances.
-  //         </Alert>
-  //       )}
-  //       {gameNumber != null &&
-  //         p1Tier !== "A1" &&
-  //         p2Tier !== "A1" &&
-  //         p1Tier != null &&
-  //         p2Tier != null && (
-  //           <Alert variant="light" color="yellow">
-  //             Only A1 tier players are expected to play a multi-game series.
-  //             Please deselect "Is part of multi-game series" unless you have
-  //             special circumstances.
-  //           </Alert>
-  //         )}
-  //       {gameNumber != null && (
-  //         <NumberInput
-  //           label="Game number"
-  //           value={gameNumber}
-  //           onChange={(newValue) => setGameNumber(newValue as number)}
-  //           min={1}
-  //           max={99}
-  //           allowNegative={false}
-  //           allowDecimal={false}
-  //         />
-  //       )}
-  //       <TextInput
-  //         spellCheck={false}
-  //         label="Choose password"
-  //         value={password}
-  //         onChange={(event) => setPassword(event.currentTarget.value)}
-  //       />
-  //       <Button
-  //         mt="md"
-  //         disabled={
-  //           isCreationInProgress ||
-  //           week == null ||
-  //           p1 == null ||
-  //           p2 == null ||
-  //           tierMismatch ||
-  //           password === ""
-  //         }
-  //         onClick={async () => {
-  //           setIsCreationInProgress(true);
-  //           try {
-  //             if (
-  //               p1 == null ||
-  //               p2 == null ||
-  //               week == null ||
-  //               p1Tier == null ||
-  //               p1Tier !== p2Tier ||
-  //               LEAGUE_SEASON == null
-  //             ) {
-  //               throw new Error("Unexpected null when creating match");
-  //             }
-  //             const gameSuffix =
-  //               gameNumber == null ? "" : `, Game ${gameNumber}`;
-  //             const id = await createMatch({
-  //               roomName: `${p1} vs ${p2}${gameSuffix}`,
-  //               password,
-  //               isPublic: true,
-  //               variant: "Standard",
-  //               isCustom: false,
-  //               isDraft: false,
-  //               isLockout: true,
-  //               goals: ufoGenerator(STANDARD_UFO),
-  //               leagueInfo: {
-  //                 season: LEAGUE_SEASON,
-  //                 p1,
-  //                 p2,
-  //                 week,
-  //                 tier: p1Tier,
-  //                 game: gameNumber,
-  //               },
-  //               fullPasta: null,
-  //             });
-  //             const url = getRoomLink(id, password);
-  //             db.createdMatches.add({ id });
-  //             setError(null);
-  //             setUrl(url);
-  //             setId(id);
-  //             setIsCreationInProgress(false);
-  //             window.open(url, "_blank");
-  //           } catch (err: unknown) {
-  //             setIsCreationInProgress(false);
-  //             setUrl("");
-  //             setId(null);
-  //             if (err instanceof Error) {
-  //               setError(err);
-  //             } else {
-  //               setError(new Error("unknown error!"));
-  //             }
-  //           }
-  //         }}
-  //         color="green"
-  //       >
-  //         Create Bingosync Board
-  //       </Button>
-  //       <Tooltip
-  //         label={
-  //           <>
-  //             Please use the Copy button only if you need to reset an existing
-  //             room,
-  //             <br />
-  //             e.g. if a player accidentally reveals the card early.
-  //           </>
-  //         }
-  //       >
-  //         <Button
-  //           onClick={() => {
-  //             navigator.clipboard.writeText(
-  //               JSON.stringify(
-  //                 ufoGenerator(STANDARD_UFO).map((goal) => ({ name: goal })),
-  //                 null,
-  //                 2,
-  //               ),
-  //             );
-  //           }}
-  //         >
-  //           Copy Pasta to Clipboard
-  //         </Button>
-  //       </Tooltip>
-  //       {url !== "" && (
-  //         <Alert
-  //           variant="light"
-  //           color="green"
-  //           title="Success!"
-  //           icon={<IconCheck />}
-  //         >
-  //           <a href={url} target="_blank">
-  //             Your new room is available here.
-  //           </a>
-  //           <br />
-  //           <Link prefetch={false} href={`/match/${id}`} target="_blank">
-  //             Your Match results can be viewed here.
-  //           </Link>
-  //         </Alert>
-  //       )}
-  //       {error != null && (
-  //         <Alert
-  //           variant="light"
-  //           color="red"
-  //           title="Failed to create bingo board"
-  //           icon={<IconExclamationMark />}
-  //         >
-  //           <Stack gap={8}>
-  //             <span>
-  //               You can select a different backend, then try to create the match
-  //               again.
-  //             </span>
-  //             <span>{error.message}</span>
-  //           </Stack>
-  //         </Alert>
-  //       )}
-  //     </Stack>
-  //   </Card.Section>
-  // );
 }

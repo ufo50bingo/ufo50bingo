@@ -497,15 +497,18 @@ export type Vod = {
   startSeconds: null | number;
 };
 
-type LeagueGame = {
-  id: number;
+export interface LeagueGameWithoutId {
   season: SEASON;
   p1Id: null | number;
   p2Id: null | number;
   week: null | WEEK;
   tier: null | LEAGUE_TIER;
   gameNumber: null | number;
-};
+}
+
+interface LeagueGame extends LeagueGameWithoutId {
+  id: number;
+}
 
 export type ParsedGame = {
   id: number;

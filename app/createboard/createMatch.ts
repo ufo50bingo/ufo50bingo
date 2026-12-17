@@ -13,20 +13,18 @@ import getAllCastOptions from "./getAllCastOptions";
 import getGameList from "../room/[id]/common/getGameList";
 import { revalidatePath } from "next/cache";
 import getUserIdNullable from "../getUserIdNullable";
+import { LeagueGameWithoutId } from "../fetchFeed";
+import { BingosyncColor } from "../color";
 
-interface LeagueInfo {
-  season: number;
-  tier: string;
-  week: string;
-  game: number | null;
-  p1: string;
-  p2: string;
-}
+export type InitialMember = {
+  userId: number;
+  color: null | BingosyncColor;
+};
 
 interface CommonMatchProps {
   roomName: string;
   password: null | string;
-  leagueInfo: LeagueInfo | null;
+  leagueInfo: LeagueGameWithoutId | null;
   isPublic: boolean;
   variant: Variant;
   isCustom: boolean;
@@ -37,6 +35,7 @@ interface CommonMatchProps {
   layers: number;
   layerRevealSeconds: number;
   initialDuration: number;
+  initialMembers?: undefined | ReadonlyArray<InitialMember>;
 }
 
 interface Props extends CommonMatchProps {
@@ -53,13 +52,14 @@ export default async function createMatch({
   isDraft,
   isLockout,
   goals,
-  leagueInfo: _leagueInfo,
+  leagueInfo,
   fullPasta,
   rows,
   cols,
   layers,
   layerRevealSeconds,
   initialDuration,
+  initialMembers = [],
 }: Props): Promise<string> {
   if (layers < 1 || (layers > 1 && !isLockout)) {
     throw new Error("Only lockout matches can have more than 1 layer");
@@ -104,6 +104,9 @@ export default async function createMatch({
     unresolvedNames.push(unresolvedName);
   }
 
+  const memberUserIds = initialMembers.map((m) => m.userId);
+  const memberColors = initialMembers.map((m) => m.color);
+
   const matchInsertSql = sql`INSERT INTO game (
     name,
     password,
@@ -118,7 +121,8 @@ export default async function createMatch({
     cols,
     layers,
     layer_reveal_seconds,
-    initial_duration
+    initial_duration,
+    league_game_id
   ) VALUES (
     ${roomName},
     ${password},
@@ -133,11 +137,25 @@ export default async function createMatch({
     ${cols},
     ${layers},
     ${layerRevealSeconds},
-    ${initialDuration}
+    ${initialDuration},
+    (SELECT id FROM new_league_game)
   ) RETURNING id`;
 
   const mainCreateSql = sql`
     WITH
+
+    new_league_game AS (
+      INSERT INTO league_game (p1_id, p2_id, week, tier, game_number, season)
+      SELECT
+        ${leagueInfo?.p1Id ?? null},
+        ${leagueInfo?.p2Id ?? null},
+        ${leagueInfo?.week ?? null},
+        ${leagueInfo?.tier ?? null},
+        ${leagueInfo?.gameNumber ?? null},
+        ${leagueInfo?.season ?? null}
+      WHERE ${bool(leagueInfo != null)}
+      RETURNING id
+    ),
 
     input_texts(name, unresolved_name) AS (
       SELECT * FROM unnest(${goals}::text[], ${unresolvedNames}::text[])
@@ -165,6 +183,20 @@ export default async function createMatch({
 
     new_game AS (
       ${matchInsertSql}
+    ),
+
+    new_members AS (
+      INSERT INTO member (game_id, user_id, player_color, "time", is_invite, override_name)
+      SELECT
+        new_game.id,
+        m.user_id,
+        m.color,
+        NOW() + m.position * INTERVAL '500 milliseconds',
+        TRUE,
+        NULL
+      FROM unnest(${memberUserIds}::integer[], ${memberColors}::text[])
+        WITH ORDINALITY AS m(user_id, color, position)
+      CROSS JOIN new_game
     ),
 
     goal_indices(name, square_index) AS (

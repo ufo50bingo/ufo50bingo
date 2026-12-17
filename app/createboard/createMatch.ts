@@ -36,6 +36,7 @@ interface CommonMatchProps {
   cols: number;
   layers: number;
   layerRevealSeconds: number;
+  initialDuration: number;
 }
 
 interface Props extends CommonMatchProps {
@@ -58,6 +59,7 @@ export default async function createMatch({
   cols,
   layers,
   layerRevealSeconds,
+  initialDuration,
 }: Props): Promise<string> {
   if (layers < 1 || (layers > 1 && !isLockout)) {
     throw new Error("Only lockout matches can have more than 1 layer");
@@ -115,7 +117,8 @@ export default async function createMatch({
     rows,
     cols,
     layers,
-    layer_reveal_seconds
+    layer_reveal_seconds,
+    initial_duration
   ) VALUES (
     ${roomName},
     ${password},
@@ -129,7 +132,8 @@ export default async function createMatch({
     ${rows},
     ${cols},
     ${layers},
-    ${layerRevealSeconds}
+    ${layerRevealSeconds},
+    ${initialDuration}
   ) RETURNING id`;
 
   const mainCreateSql = sql`

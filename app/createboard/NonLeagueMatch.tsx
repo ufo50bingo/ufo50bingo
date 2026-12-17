@@ -196,6 +196,8 @@ export default function NonLeagueMatch({ visible }: Props) {
         ? 6
         : 5;
 
+  const initialDuration = actualRows * actualCols > 25 ? -180 : -120;
+
   // layers need lockout
   const actualIsLockout = isLockout || format === "Layered";
 
@@ -652,6 +654,7 @@ export default function NonLeagueMatch({ visible }: Props) {
                     layerRevealSeconds: 0,
                     leagueInfo: null,
                     fullPasta: metadata.type === "Custom" ? customUfo : null,
+                    initialDuration,
                   };
                   const [card1, card2] = ufoDoubleGenerator(pasta);
                   promises.push(
@@ -700,6 +703,7 @@ export default function NonLeagueMatch({ visible }: Props) {
                       cols: actualCols,
                       fullPasta: metadata.type === "Custom" ? customUfo : null,
                       leagueInfo: null,
+                      initialDuration,
                     }),
                   );
                 }

@@ -71,7 +71,7 @@ export default function useBingosyncSocket({
         playAudioRef.current("pause");
       }
     },
-    [userId],
+    [isPlay, userId],
   );
 
   const addItems = useCallback((newItems: ReadonlyArray<NewFeedItem>) => {

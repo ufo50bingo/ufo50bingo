@@ -20,6 +20,7 @@ export default function useShowAll(
 
   // clear data on key change
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setShowAllRaw(getFromStorage(key));
   }, [key]);
   return [showAll, addShowAll];

@@ -54,7 +54,6 @@ type Return = {
 export default function useSyncedTimer({
   gameId,
   feed,
-  isCast,
   members,
   initialDuration,
 }: Input): Return {
@@ -105,7 +104,8 @@ export default function useSyncedTimer({
           pauseRequester: hasStarted && !isEnded ? pauseRequester : undefined,
           isForceRevealed,
         }
-      : getClientMsFromServerMs(curStartTime) < Date.now()
+      : // eslint-disable-next-line react-hooks/purity
+        getClientMsFromServerMs(curStartTime) < Date.now()
         ? {
             type: "running",
             startTime: getClientMsFromServerMs(curStartTime),

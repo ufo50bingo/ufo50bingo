@@ -1,6 +1,6 @@
 // TODO: update this to work with the new data model
 
-import { GAME_NAMES } from "../goals";
+// import { GAME_NAMES } from "../goals";
 
 // export default function getGsheetSyncData(
 //   match: Match,
@@ -129,10 +129,10 @@ import { GAME_NAMES } from "../goals";
 //   });
 // }
 
-const GAME_NAMES_STRINGS: { [strippedName: string]: string } = GAME_NAMES;
-function getGameForGoal(goal: string): string {
-  const beforeColon = goal.split(":")[0];
-  const search = beforeColon.toLowerCase().replace(/[^0-9a-z]/gi, "");
-  const game = search === "minimax" ? "Mini & Max" : GAME_NAMES_STRINGS[search];
-  return game ?? "General";
-}
+// const GAME_NAMES_STRINGS: { [strippedName: string]: string } = GAME_NAMES;
+// function getGameForGoal(goal: string): string {
+//   const beforeColon = goal.split(":")[0];
+//   const search = beforeColon.toLowerCase().replace(/[^0-9a-z]/gi, "");
+//   const game = search === "minimax" ? "Mini & Max" : GAME_NAMES_STRINGS[search];
+//   return game ?? "General";
+// }

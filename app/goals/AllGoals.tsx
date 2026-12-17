@@ -59,6 +59,7 @@ function Inner({ practiceVariant }: { practiceVariant: PracticeVariant }) {
   );
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSplitGoals(getSplitGoals(pasta));
   }, [pasta]);
 

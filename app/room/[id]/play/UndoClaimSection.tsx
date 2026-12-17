@@ -1,14 +1,6 @@
 import { BingosyncColor } from "@/app/color";
 import { FeedColorMark, NewFeedItem } from "@/app/fetchFeed";
-import {
-  Accordion,
-  Alert,
-  Button,
-  Group,
-  Select,
-  Stack,
-  Text,
-} from "@mantine/core";
+import { Accordion, Alert, Button, Group, Select, Stack } from "@mantine/core";
 import { useState } from "react";
 import { useServerOffsetContext } from "../ServerOffsetContext";
 

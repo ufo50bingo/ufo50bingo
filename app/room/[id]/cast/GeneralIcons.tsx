@@ -4,7 +4,6 @@ import { IconType } from "./useLocalState";
 import { GeneralCounts } from "./CastPage";
 import SideCell from "./SideCell";
 import { GeneralItem } from "./Cast";
-import { StandardGeneral } from "@/app/pastas/pastaTypes";
 import { Group } from "@mantine/core";
 import { Font } from "@/app/font/useFont";
 import getFontClassname from "@/app/font/getFontClassname";

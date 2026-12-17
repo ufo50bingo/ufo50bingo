@@ -5,7 +5,7 @@ import { LEAGUE_SHEET_ID } from "../schedule/fetchSchedule";
 
 // TODO: Fix this
 export default async function syncVodToLeagueSheet(
-  game: unknown,
+  _game: unknown,
 ): Promise<void> {
   // if (
   //   match.leagueInfo == null ||

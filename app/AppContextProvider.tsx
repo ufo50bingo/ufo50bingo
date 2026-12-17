@@ -70,6 +70,7 @@ export function AppContextProvider({
       : NextGoalChoice.RANDOM,
   );
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setIsMounted(true), []);
 
   const setNextGoalChoice = useCallback(
@@ -178,6 +179,7 @@ export function AppContextProvider({
   const [goalPartsAndPasta, setGoalPartsAndPastaRaw] =
     useState<GoalPartsAndPasta>({ goalParts: [], pasta: STANDARD_UFO });
   useEffect(
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     () => setGoalPartsAndPastaRaw(getRandomGoal()),
     // This should intentionally run only on initialization and when pasta changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -186,6 +188,7 @@ export function AppContextProvider({
 
   const [hideByDefault, setHideByDefaultRaw] = useState(false);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setHideByDefaultRaw(
       global.window != undefined &&
         localStorage?.getItem("hideByDefault") === "true",

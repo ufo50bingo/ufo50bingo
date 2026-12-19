@@ -39,7 +39,8 @@ export const SPICY_UFO = {
       ],
       "devilition": [
         "DEVILITION: Beat Round 5; Bomb, rocket, and cannon cannot kill any demons in the run",
-        "DEVILITION: Use WEAK-TOWN; Beat 5 rounds, always killing the villager that spawns"
+        "DEVILITION: Use WEAK-TOWN; Beat 5 rounds, always killing the villager that spawns",
+		"DEVILITION: Reach round 5 in 2:10 or less on the in-game timer"
       ],
       "kickclub": [
         "KICK CLUB: Beat Track world using only full-charge kicks in the run",
@@ -86,7 +87,8 @@ export const SPICY_UFO = {
       "waldorfsjourney": [
         "WALDORF’S JOURNEY: Have 40+ shells outside the castle, without opening chests",
         "WALDORF’S JOURNEY: Cherry disk 2 runs in a row",
-        "WALDORF’S JOURNEY: Enter the castle with maximum stamina"
+        "WALDORF’S JOURNEY: Enter the castle with maximum stamina",
+		"WALDORF'S JOURNEY: Use BLUB-BLUB; Enter the palace with 0 shells"
       ],
       "porgy": [
         "PORGY: Destroy 5 rock blockades using Missile System or Depth Charges",
@@ -94,7 +96,7 @@ export const SPICY_UFO = {
       ],
       "oniondelivery": [
         "ONION DELIVERY: Complete 3 days in a run with 8+ onions and 25+ seconds left on the timer",
-        "ONION DELIVERY: Finish with 10+ onions 3 days in a row",
+        "ONION DELIVERY: Finish with 9+ onions 3 days in a row",
 		"ONION DELIVERY: Delivery 10 onions and finish the day with no timeboxes hit"
       ],
       "caramelcaramel": [
@@ -186,12 +188,15 @@ export const SPICY_UFO = {
       ],
       "miniandmax": [
         "MINI & MAX: Collect a big shiny, then escape the cave the way you entered",
-		    "MINI & MAX: Collect a shiny quest reward from 6 NPCs",
+		"MINI & MAX: Collect a shiny quest reward from 6 NPCs",
         "MINI & MAX: Free the brainwashed mouse by defeating the Plasmage, using only blocks in combat"
       ],
       "combatants": [
         "COMBATANTS: ANTS-ANTS allowed; Win with a spider slain on 3 levels",
         "COMBATANTS: Beat 5 levels"
+	  ],
+      "quibblerace": [
+		  "QUIBBLE RACE: Use TUFF-RACE; win a 4-round game"
       ],
       "campanella3": [
         "CAMPANELLA 3: Have 5 continues at once",
@@ -300,7 +305,7 @@ export const SPICY_UFO = {
         "PORGY: Obtain 4 equippable upgrades; killing enemies is not allowed (reset + continue OK)"
       ],
       "oniondelivery": [
-        "ONION DELIVERY: Complete 3 days in a row with 9+ onions each day",
+        "ONION DELIVERY: Complete 4 days in a row with 9+ onions each day",
         "ONION DELIVERY: Complete a day with 13+ deliveries"
       ],
       "caramelcaramel": [
@@ -330,7 +335,7 @@ export const SPICY_UFO = {
       ],
       "rockonisland": [
         "ROCK ON! ISLAND: CLUB-PASS allowed; Beat {{roi_med_lv}}; Have 10+ {{roi_med_cave}} cavemen through all of wave 10",
-        "ROCK ON! ISLAND: CLUB-PASS allowed; Beat {{roi_med_lv2}} without Bow, Fire, or Tar cavemen",
+        "ROCK ON! ISLAND: CLUB-PASS allowed; Beat {{roi_med_lv2}} without Bow or Fire cavemen",
         "ROCK ON! ISLAND: CLUB-PASS allowed; Beat {{roi_med_lv3}} without upgrading at the cave or using chickens"
       ],
       "pingolf": [
@@ -403,8 +408,8 @@ export const SPICY_UFO = {
         "COMBATANTS: Beat 5 levels without making any Soldier ants"
       ],
       "quibblerace": [
-        "QUIBBLE RACE: Use TUFF-RACE; win a 4-round game",
-        "QUIBBLE RACE: WILD-BETS allowed; Have $64,000+"
+        "QUIBBLE RACE: WILD-BETS allowed; Have $64,000+",
+		"QUIBBLE RACE: Gold disk 2 consecutive runs"
       ],
       "seasidedrive": [
         "SEASIDE DRIVE: Beat Stages 1 & 2 using only the side-shot (except boss fights)",
@@ -431,6 +436,9 @@ export const SPICY_UFO = {
         "BUG HUNTER: Use WORK-HARD; Beat 2 jobs in a row",
         "BUG HUNTER: WORK-LESS allowed; Beat Job {{workless_2}}",
         "BUG HUNTER: WORK-LESS allowed; Beat Job {{workless_pits}} without pushing any bugs into pits"
+      ],
+	  "ninpek": [
+        "NINPEK: Score 35,000+ points"
       ],
       "paintchase": [
         "PAINT CHASE: EVEN-COAT allowed; Pass courses 13 through 26",
@@ -682,7 +690,6 @@ export const SPICY_UFO = {
         "BLOCK KOALA: WORM-1234 allowed; Beat {{bk_easy}}, {{bk_easy}}, {{bk_med}}, {{bk_med}}, {{bk_hard}}, {{bk_hard}}, {{bk_vhard}}, {{bk_vhard}}"
       ],
       "camouflage": [
-        "CAMOUFLAGE: Cherry disk",
         "CAMOUFLAGE: Cherry disk; must start over any levels if caught",
         "CAMOUFLAGE: Gold disk without ever being caught (New Game required if caught)"
       ],

@@ -118,10 +118,10 @@ export default function Schedule({ schedule }: Props) {
             <List.Item>
               <Anchor
                 size="sm"
-                href="https://docs.google.com/spreadsheets/d/1Vt8MZdfhG30km1kq04wChGYgJHCo3o-tXxkHpBUoZiw/edit?usp=sharing"
+                href="https://docs.google.com/spreadsheets/d/17G-AkryRWLlikXTm5WJZfp8IKkAtbElpkmMptIp_A6c/edit?usp=sharing"
                 target="_blank"
               >
-                Season 4 schedule
+                Spicy Season 2
               </Anchor>
             </List.Item>
             <List.Item>

@@ -232,6 +232,9 @@ export const SPICY_UFO = {
       "magicgarden": [
         "MAGIC GARDEN: Cherry disk in under 4:35 in-game time",
         "MAGIC GARDEN: Gold disk; Ignore the first 5 star pads and never kill the resulting 5 mushrooms"
+	  ],
+	  "mortol:" [
+		"MORTOL: OPEN-TOMB allowed; Beat 4 levels with 6+ life pickups collected in each"
       ],
       "velgress": [
         "VELGRESS: Cherry disk with in-game time of under 3:09 (no star blocks)",

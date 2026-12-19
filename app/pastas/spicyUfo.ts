@@ -1487,7 +1487,7 @@ export const SPICY_UFO = {
     ],
     "rh_hard_req2": [
       "and have at least three lawmen get shot each level",
-      "bringing back a money crate in tact",
+      "bringing back a money container in tact",
       "with both the Angel and Devil star",
       "with 1+ lawmen knocked off the train"
     ],

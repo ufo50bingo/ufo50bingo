@@ -44,4 +44,4 @@ export function getCurrentWeek(): WEEK {
   return LEAGUE_WEEKS[LEAGUE_WEEKS.length - 1].key;
 }
 
-export const LEAGUE_SEASON: null | SEASON = null;
+export const LEAGUE_SEASON: null | SEASON = SEASON.SPICY_SEASON_2;

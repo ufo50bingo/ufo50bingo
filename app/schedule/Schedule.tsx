@@ -39,9 +39,7 @@ function ScheduledMatchList({
   ref?: Ref<HTMLDivElement>;
 }) {
   const titleElement = (
-    <Title order={3}>
-      {isToday === true ? <u>{title}</u> : title}
-    </Title>
+    <Title order={3}>{isToday === true ? <u>{title}</u> : title}</Title>
   );
   return (
     <Stack
@@ -59,12 +57,12 @@ function ScheduledMatchList({
       )}
       {matches.length > 0
         ? matches.map((m) => (
-          <ScheduledMatchView
-            key={m.name + m.time.toString()}
-            match={m}
-            includeDate={includeDate}
-          />
-        ))
+            <ScheduledMatchView
+              key={m.name + m.time.toString()}
+              match={m}
+              includeDate={includeDate}
+            />
+          ))
         : "No matches found!"}
     </Stack>
   );
@@ -127,19 +125,10 @@ export default function Schedule({ schedule }: Props) {
             <List.Item>
               <Anchor
                 size="sm"
-                href="https://docs.google.com/spreadsheets/d/170o3g2g9144Bel6StX64BOyZET2mXZyAnYFpv6jSb9E/edit?gid=0#gid=0"
-                target="_blank"
-              >
-                Underground schedule
-              </Anchor>
-            </List.Item>
-            <List.Item>
-              <Anchor
-                size="sm"
                 href="https://docs.google.com/spreadsheets/d/1FuvQLFIM38sZKXF4hnMtLWjWBo1jOokM659N-BRu2uk/edit?gid=0#gid=0"
                 target="_blank"
               >
-                Offseason schedule
+                Offseason
               </Anchor>
             </List.Item>
           </List>

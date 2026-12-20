@@ -1,23 +1,40 @@
 import { google } from "googleapis";
 import { DateTime } from "luxon";
 
-export const LEAGUE_SHEET_ID = "1Vt8MZdfhG30km1kq04wChGYgJHCo3o-tXxkHpBUoZiw";
-const UNDERGROUND_SHEET_ID = "170o3g2g9144Bel6StX64BOyZET2mXZyAnYFpv6jSb9E";
+// export const LEAGUE_SHEET_ID = "1Vt8MZdfhG30km1kq04wChGYgJHCo3o-tXxkHpBUoZiw";
+// const UNDERGROUND_SHEET_ID = "170o3g2g9144Bel6StX64BOyZET2mXZyAnYFpv6jSb9E";
 const OFFSEASON_SHEET_ID = "1FuvQLFIM38sZKXF4hnMtLWjWBo1jOokM659N-BRu2uk";
-// const SPICY_SHEET_ID = "1oQktL5q8eVWrI_Zbacjv-supFhuQI4h63tiVcMkan4E";
+const SPICY_SHEET_ID = "17G-AkryRWLlikXTm5WJZfp8IKkAtbElpkmMptIp_A6c";
 // Copy of the official sheet to help with debugging
 // const LEAGUE_SHEET_ID = "1NdF25XWmISftQzATmOjSTLz-nE0dhwLIjbllgxDDTMk";
 
-type Sheet = {
+type SheetConfig = {
   sheetID: string;
-  leaguePrefix: null | string;
+  // if longer than 1, joined with " vs "
+  nameColumns: ReadonlyArray<string>;
+  tier: null | { column: string; prefix: string };
+  timeColumn: string;
+  dateColumn: string;
+  streamerColumn: string;
 };
 
-const SHEETS: ReadonlyArray<Sheet> = [
-  { sheetID: LEAGUE_SHEET_ID, leaguePrefix: "" },
-  { sheetID: UNDERGROUND_SHEET_ID, leaguePrefix: "Underground " },
-  { sheetID: OFFSEASON_SHEET_ID, leaguePrefix: null },
-  // { sheetID: SPICY_SHEET_ID, leaguePrefix: "" },
+const SHEETS: ReadonlyArray<SheetConfig> = [
+  {
+    sheetID: OFFSEASON_SHEET_ID,
+    nameColumns: ["A"],
+    tier: null,
+    timeColumn: "B",
+    dateColumn: "C",
+    streamerColumn: "D",
+  },
+  {
+    sheetID: SPICY_SHEET_ID,
+    nameColumns: ["C", "D"],
+    timeColumn: "E",
+    dateColumn: "F",
+    streamerColumn: "G",
+    tier: null,
+  },
 ];
 
 export type ScheduledMatch = {
@@ -47,8 +64,19 @@ const MANUAL_MATCHES: ReadonlyArray<ScheduledMatch> = [
 
 async function fetchScheduleForSheet({
   sheetID,
-  leaguePrefix,
-}: Sheet): Promise<null | ReadonlyArray<ScheduledMatch>> {
+  nameColumns,
+  tier: tierConfig,
+  timeColumn,
+  dateColumn,
+  streamerColumn,
+}: SheetConfig): Promise<null | ReadonlyArray<ScheduledMatch>> {
+  const lastColumn = [
+    ...nameColumns,
+    timeColumn,
+    dateColumn,
+    streamerColumn,
+    ...(tierConfig == null ? [] : [tierConfig.column]),
+  ].reduce((a, b) => (b > a ? b : a));
   const auth = new google.auth.JWT({
     email: process.env.GSHEETS_ACCOUNT_EMAIL,
     key: process.env.GSHEETS_ACCOUNT_PRIVATE_KEY,
@@ -60,7 +88,7 @@ async function fetchScheduleForSheet({
     sheet.spreadsheets.values.get(
       {
         spreadsheetId: sheetID,
-        range: leaguePrefix == null ? `Matches!A1:D400` : `Matches!A1:G400`,
+        range: `Matches!A1:${lastColumn}400`,
         auth,
         fields: "values",
       },
@@ -100,15 +128,20 @@ async function fetchScheduleForSheet({
   const scheduled: null | undefined | ReadonlyArray<ScheduledMatch> =
     matchesResult.data.values
       ?.map((row) => {
-        const time = leaguePrefix == null ? row[1] : row[4];
-        const date = leaguePrefix == null ? row[2] : row[5];
+        const cell = (column: string): undefined | string =>
+          row[column.charCodeAt(0) - "A".charCodeAt(0)];
+        const time = cell(timeColumn);
+        const date = cell(dateColumn);
         if (date == null || time == null) {
           return null;
         }
 
-        const streamer = leaguePrefix == null ? row[3] : row[6];
-        const name = leaguePrefix == null ? row[0] : `${row[2]} vs ${row[3]}`;
-        const tier = leaguePrefix == null ? null : leaguePrefix + row[1];
+        const streamer = cell(streamerColumn);
+        const name = nameColumns.map((column) => cell(column)).join(" vs ");
+        const tier =
+          tierConfig == null
+            ? null
+            : tierConfig.prefix + cell(tierConfig.column);
         const dt = DateTime.fromFormat(date + " " + time, "M/d/yyyy h:mm a", {
           zone: "America/New_York",
         });
@@ -122,8 +155,9 @@ async function fetchScheduleForSheet({
           name,
           tier,
           time: dt.toSeconds(),
-          streamer: streamer,
-          streamLink: streamerToLink[streamer],
+          streamer: streamer ?? null,
+          streamLink:
+            streamer == null ? null : (streamerToLink[streamer] ?? null),
         };
       })
       .filter((match) => match != null);

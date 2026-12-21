@@ -43,6 +43,7 @@ type Props = {
   subcategoryIdToName: ReadonlyMap<number, string>;
   playedGameState: PlayedGameState;
   tiebreakWinner: null | BingosyncColor;
+  isEnded: boolean;
   canShowRecent?: boolean;
   overlays?: ReadonlyArray<null | ReactNode>;
   canShrink?: boolean;
@@ -71,6 +72,7 @@ export default function CastBoardWithTrackers({
   subcategoryIdToName,
   playedGameState,
   tiebreakWinner,
+  isEnded,
   canShowRecent = true,
   overlays,
   canShrink = false,
@@ -99,6 +101,9 @@ export default function CastBoardWithTrackers({
   const boardSize = game.game.rows * game.game.cols;
 
   const highlights = useMemo(() => {
+    if (isEnded) {
+      return [];
+    }
     const highlights: Array<Array<BingosyncColor>> = Array(boardSize)
       .fill(null)
       .map((_) => []);
@@ -116,6 +121,7 @@ export default function CastBoardWithTrackers({
     return highlights;
   }, [
     boardSize,
+    isEnded,
     playedGameState,
     subcategoryIdToName,
     allMembers,

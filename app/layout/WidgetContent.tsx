@@ -82,6 +82,9 @@ function getRecentGame(
 function getCurrentGameHighlights(
   match: MatchState,
 ): ReadonlyArray<ReadonlyArray<BingosyncColor>> {
+  if (match.feed.some((item) => item.type === "end_game")) {
+    return [];
+  }
   const highlights: Array<Array<BingosyncColor>> =
     match.boardView.squareNames.map(() => []);
   for (const {

@@ -327,6 +327,7 @@ export default function Cast({
     <RightClickBehaviorContext.Provider value={rightClickBehaviorContextValue}>
       <Group align="start">
         <CastBoardWithTrackers
+          isEnded={isEnded}
           game={fullParsedGame}
           pasta={pasta}
           countPosition={countPosition}

@@ -199,6 +199,7 @@ export default function SingleMatchView({ game }: Props) {
     ],
   );
   const isEnded = useIsEnded(game.feed);
+  const isShownEnded = useIsEnded(shownFeed);
   const hasWinner =
     isEnded &&
     teamsWithResults.length > 0 &&
@@ -451,6 +452,7 @@ export default function SingleMatchView({ game }: Props) {
             </Group>
             <Group align="start" wrap="nowrap" gap="md">
               <CastBoardWithTrackers
+                isEnded={isShownEnded}
                 game={game}
                 pasta={pasta}
                 countPosition={countPosition}

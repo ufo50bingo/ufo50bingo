@@ -78,7 +78,8 @@ export default function CastBoardWithTrackers({
   boardView,
 }: Props) {
   const leftPlayer: null | undefined | PlayerMember = players[0];
-  const rightPlayer: null | undefined | PlayerMember = players[1];
+  const rightPlayer: null | undefined | PlayerMember =
+    players.find((player) => player.color !== leftPlayer?.color) ?? players[1];
 
   const leftColor = leftPlayer?.color ?? "red";
   const rightColor = rightPlayer?.color ?? "red";

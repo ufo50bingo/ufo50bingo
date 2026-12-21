@@ -1266,7 +1266,7 @@ export const SPICY_UFO = {
       "6 consecutive games under QUICK PLAY library sort"
     ],
     "gen_boss": [
-      "3 final bosses on this card (no terminal codes)",
+      "3 final bosses on this card (no level-select terminal codes)",
       "a boss in 10 different games",
       "2 bosses in 6 different games",
       "15 bosses"

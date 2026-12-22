@@ -1,5 +1,6 @@
-import { ReactNode } from "react";
+import { CSSProperties, ReactNode } from "react";
 import { BingosyncColor, BLANK_WHITE, getColorHex } from "../color";
+import classes from "./BingosyncColored.module.css";
 
 type Props = {
   color: BingosyncColor | null;
@@ -7,8 +8,14 @@ type Props = {
 };
 
 export default function BingosyncColored({ color, children }: Props) {
+  if (color == null) {
+    return <span style={{ color: BLANK_WHITE }}>{children}</span>;
+  }
   return (
-    <span style={{ color: color == null ? BLANK_WHITE : getColorHex(color) }}>
+    <span
+      className={classes.chip}
+      style={{ "--color": getColorHex(color) } as CSSProperties}
+    >
       {children}
     </span>
   );

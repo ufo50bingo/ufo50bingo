@@ -442,7 +442,6 @@ export default function Cast({
                             ? undefined
                             : "Current games can be selected after the match has started"
                         }
-                        color={player.color}
                         game={activeGame}
                         onChange={
                           addSubcategoryName == null

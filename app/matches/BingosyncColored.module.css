@@ -1,0 +1,9 @@
+.chip {
+  color: white;
+  background-color: var(--color);
+  text-shadow: 1px 1px 1px black;
+  border-radius: 4px;
+  padding: 0 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

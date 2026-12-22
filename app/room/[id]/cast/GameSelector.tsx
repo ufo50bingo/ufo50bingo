@@ -1,12 +1,9 @@
 import { GAME_NAMES, ProperGame } from "@/app/goals";
-import BingosyncColored from "@/app/matches/BingosyncColored";
 import { ComboboxItem, OptionsFilter, Select, Tooltip } from "@mantine/core";
 import { useCallback, useMemo } from "react";
 import { TERMINAL_CODES } from "./terminalCodes";
-import { BingosyncColor } from "@/app/color";
 
 type Props = {
-  color: BingosyncColor;
   game: string | null;
   onChange: null | ((newGame: ProperGame | null) => void);
   terminalCodes: Set<string>;
@@ -15,7 +12,6 @@ type Props = {
 };
 
 export default function GameSelector({
-  color,
   game,
   onChange,
   terminalCodes,
@@ -68,9 +64,6 @@ export default function GameSelector({
       allowDeselect={false}
       searchable={true}
       clearable={onChange != null}
-      renderOption={(option) => (
-        <BingosyncColored color={color}>{option.option.label}</BingosyncColored>
-      )}
       filter={optionsFilter}
     />
   );

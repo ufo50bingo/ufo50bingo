@@ -20,11 +20,9 @@ export function inferGames(resolvedGoal: string, allGames: ReadonlyArray<string>
     remaining = remaining.replaceAll("Campanella Trilogy", " ");
     remaining = remaining.replaceAll("CAMPANELLA TRILOGY", " ");
   }
-  if (
-    allGames.includes("miniandmax") && remaining.includes("Mini & Max")
-  ) {
+  if (allGames.includes("miniandmax") && /mini & max/i.test(remaining)) {
     matches.push("miniandmax");
-    remaining = remaining.replaceAll("Mini & Max", " ");
+    remaining = remaining.replaceAll(/mini & max/gi, " ");
   }
   remaining = stripText(remaining);
 

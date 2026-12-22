@@ -239,7 +239,7 @@ export default function LeagueMatch({ visible }: Props) {
                 roomName: `${team1} vs ${team2}`,
                 password,
                 isPublic: true,
-                variant: "Standard",
+                variant: "Spicy",
                 isCustom: false,
                 isDraft: false,
                 isLockout: true,

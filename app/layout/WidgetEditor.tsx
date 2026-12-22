@@ -31,6 +31,7 @@ type Props = {
 };
 
 const MIXED = "Mixed";
+const DEFAULT_DIFFICULTY_TAG_SIZE = 18;
 
 type WithField<K extends string> = Extract<Widget, Record<K, unknown>>;
 
@@ -99,6 +100,7 @@ export default function WidgetEditor({
   const plainTexts = withField(widgets, "text");
   const bordered = withField(widgets, "borderWidth");
   const boards = withField(widgets, "squarePadding");
+  const withTagSize = withField(widgets, "difficultyTagSize");
   const withBackground = withField(widgets, "backgroundColor");
   const withPlayer = withField(widgets, "playerNum");
   const recentGames = withField(widgets, "recentGameNumber");
@@ -253,6 +255,35 @@ export default function WidgetEditor({
             }
           />
         </Group>
+      )}
+      {withTagSize != null && (
+        <>
+          <BooleanField
+            label="Scale difficulty tags automatically"
+            values={withTagSize.map((w) => w.difficultyTagSize == null)}
+            onChange={(isAuto) =>
+              onChange(
+                withTagSize.map((w) => ({
+                  ...w,
+                  difficultyTagSize: isAuto
+                    ? null
+                    : (w.difficultyTagSize ?? DEFAULT_DIFFICULTY_TAG_SIZE),
+                })),
+              )
+            }
+          />
+          <NumberField
+            label="Difficulty tag size"
+            min={1}
+            disabled={!withTagSize.every((w) => w.difficultyTagSize != null)}
+            values={withTagSize.map(
+              (w) => w.difficultyTagSize ?? DEFAULT_DIFFICULTY_TAG_SIZE,
+            )}
+            onChange={(difficultyTagSize) =>
+              onChange(withTagSize.map((w) => ({ ...w, difficultyTagSize })))
+            }
+          />
+        </>
       )}
       {withBackground != null && (
         <ColorStringInput

@@ -147,6 +147,7 @@ export default function WidgetContent({ widget, match, display }: Props) {
           borderWidth={widget.borderWidth}
           borderColor={widget.borderColor}
           blankSquareColor={widget.blankSquareColor}
+          difficultyTagSize={widget.difficultyTagSize}
           fontFamily={getFontFamily(widget.font) ?? undefined}
           textColor={getWidgetColor(widget.color, match)}
         />

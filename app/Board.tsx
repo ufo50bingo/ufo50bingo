@@ -65,6 +65,7 @@ type Props = {
   blankSquareColor?: string;
   fontFamily?: string;
   textColor?: string;
+  difficultyTagSize?: null | number;
 };
 
 // px height of the completion time overlays
@@ -195,6 +196,7 @@ export default function Board({
   blankSquareColor,
   fontFamily,
   textColor,
+  difficultyTagSize,
 }: Props) {
   const { rightClickBehavior } = useRightClickBehaviorContext();
   const { shouldShortenPlay, shouldShortenCast } = useShouldShortenContext();
@@ -397,6 +399,9 @@ export default function Board({
               color: textColor,
               ...(recentCountdown
                 ? { "--recent-countdown": `${recentCountdown}s` }
+                : {}),
+              ...(difficultyTagSize != null
+                ? { "--difficulty-size": `${difficultyTagSize}px` }
                 : {}),
             }}
           >

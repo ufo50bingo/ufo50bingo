@@ -104,6 +104,7 @@ export function fillMissingFields(widget: Widget): Widget {
   return {
     ...(hasTextAlign(widget.type) ? CENTERED : {}),
     ...(widget.type === "plain_text" ? PLAIN_TEXT_DEFAULTS : {}),
+    ...(widget.type === "board" ? { difficultyTagSize: null } : {}),
     ...(widget.type === "feed"
       ? { hiddenEventTypes: [], timeFormat: "absolute" }
       : {}),
@@ -129,6 +130,7 @@ export function createWidget(type: WidgetType, id: string, z: number): Widget {
         borderWidth: 1,
         borderColor: "#424242",
         blankSquareColor: "#181818",
+        difficultyTagSize: null,
       };
     case "plain_text":
       return {

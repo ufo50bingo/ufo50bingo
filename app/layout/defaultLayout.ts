@@ -268,6 +268,7 @@ function createDefaultWidgets({
       borderWidth: 1,
       borderColor: "#424242",
       blankSquareColor: "#181818",
+      difficultyTagSize: null,
     },
     ...getPlayerWidgets(1, true),
     ...getPlayerWidgets(2, false),

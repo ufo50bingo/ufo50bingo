@@ -94,6 +94,7 @@ const widget: zod.ZodType<Widget> = zod.discriminatedUnion("type", [
     borderWidth: zod.number().nonnegative(),
     borderColor: shortString,
     blankSquareColor: shortString,
+    difficultyTagSize: zod.number().positive().nullable(),
   }),
   zod.strictObject({
     ...base,

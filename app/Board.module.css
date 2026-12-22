@@ -72,7 +72,7 @@
   width: 0;
   height: 0;
   border-style: solid;
-  border-width: 0 18px 18px 0;
+  border-width: 0 var(--difficulty-size) var(--difficulty-size) 0;
   border-top-color: transparent;
   border-bottom-color: transparent;
   border-left-color: transparent;
@@ -86,7 +86,8 @@
   width: 0;
   height: 0;
   border-style: solid;
-  border-width: 0 19px 19px 0;
+  border-width: 0 calc(var(--difficulty-size) + 1px)
+    calc(var(--difficulty-size) + 1px) 0;
   border-top-color: transparent;
   border-bottom-color: transparent;
   border-left-color: transparent;
@@ -117,12 +118,12 @@
 }
 
 .difficultyLetter {
-  right: 2px;
+  right: calc(var(--difficulty-size) / 9);
   top: 0px;
   position: absolute;
-  font-size: 8px;
+  font-size: calc(var(--difficulty-size) * 4 / 9);
   color: rgb(255, 255, 255);
-  line-height: 8px;
+  line-height: calc(var(--difficulty-size) * 4 / 9);
   z-index: 1;
 }
 
@@ -151,6 +152,10 @@
   isolation: isolate;
 
   line-height: 1.1;
+
+  /* 18px on normal board size */
+  container-type: size;
+  --difficulty-size: round(calc(10.5cqw + 10.5cqh), 1px);
 }
 
 .square .bg-color,

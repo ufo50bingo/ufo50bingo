@@ -70,6 +70,7 @@ export interface LayoutBoard extends BaseWidget, CanShrinkFont, HasColor {
   borderWidth: number;
   borderColor: string;
   blankSquareColor: string;
+  difficultyTagSize: null | number;
 }
 
 export interface MatchTimer

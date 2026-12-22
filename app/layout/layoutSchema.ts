@@ -55,6 +55,7 @@ const hasColor = {
 const hasTextAlign = {
   horizontalAlign: zod.enum(["left", "center", "right"]),
   verticalAlign: zod.enum(["top", "center", "bottom"]),
+  padding: zod.number().nonnegative(),
 };
 
 const playerNum = zod.int().positive();

@@ -38,6 +38,7 @@ export type VerticalAlign = "top" | "center" | "bottom";
 export interface HasTextAlign {
   horizontalAlign: HorizontalAlign;
   verticalAlign: VerticalAlign;
+  padding: number;
 }
 
 // -------------------- FINAL WIDGETS ------------------

@@ -309,6 +309,7 @@ export default function WidgetContent({ widget, match, display }: Props) {
             textAlign: widget.horizontalAlign,
             boxSizing: "border-box",
             border: `${widget.borderWidth}px solid ${widget.borderColor}`,
+            padding: widget.padding,
             color: getWidgetColor(widget.color, match),
             fontFamily: getFontFamily(widget.font) ?? undefined,
             fontSize: widget.defaultSize,

@@ -402,6 +402,14 @@ export default function WidgetEditor({
               }
             />
           </Input.Wrapper>
+          <NumberField
+            label="Padding"
+            min={0}
+            values={aligned.map((w) => w.padding)}
+            onChange={(padding) =>
+              onChange(aligned.map((w) => ({ ...w, padding })))
+            }
+          />
         </>
       )}
 

@@ -82,7 +82,10 @@ export function hasTextAlign(type: WidgetType): boolean {
 export const CENTERED: HasTextAlign = {
   horizontalAlign: "center",
   verticalAlign: "center",
-  padding: 0,
+  paddingLeft: 0,
+  paddingRight: 0,
+  paddingTop: 0,
+  paddingBottom: 0,
 };
 
 const FONT = { font: "default" } as const;

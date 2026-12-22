@@ -403,11 +403,35 @@ export default function WidgetEditor({
             />
           </Input.Wrapper>
           <NumberField
-            label="Padding"
+            label="Left padding"
             min={0}
-            values={aligned.map((w) => w.padding)}
-            onChange={(padding) =>
-              onChange(aligned.map((w) => ({ ...w, padding })))
+            values={aligned.map((w) => w.paddingLeft)}
+            onChange={(paddingLeft) =>
+              onChange(aligned.map((w) => ({ ...w, paddingLeft })))
+            }
+          />
+          <NumberField
+            label="Right padding"
+            min={0}
+            values={aligned.map((w) => w.paddingRight)}
+            onChange={(paddingRight) =>
+              onChange(aligned.map((w) => ({ ...w, paddingRight })))
+            }
+          />
+          <NumberField
+            label="Top padding"
+            min={0}
+            values={aligned.map((w) => w.paddingTop)}
+            onChange={(paddingTop) =>
+              onChange(aligned.map((w) => ({ ...w, paddingTop })))
+            }
+          />
+          <NumberField
+            label="Bottom padding"
+            min={0}
+            values={aligned.map((w) => w.paddingBottom)}
+            onChange={(paddingBottom) =>
+              onChange(aligned.map((w) => ({ ...w, paddingBottom })))
             }
           />
         </>

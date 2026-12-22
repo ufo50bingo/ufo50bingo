@@ -35,7 +35,10 @@ export default function StandaloneText({
         justifyContent: getFlexAlign(widget.horizontalAlign),
         textAlign: widget.horizontalAlign,
         boxSizing: "border-box",
-        padding: widget.padding,
+        paddingLeft: widget.paddingLeft,
+        paddingRight: widget.paddingRight,
+        paddingTop: widget.paddingTop,
+        paddingBottom: widget.paddingBottom,
         lineHeight: 1,
         fontFamily: getFontFamily(widget.font) ?? undefined,
         fontWeight: "bold",
@@ -48,8 +51,8 @@ export default function StandaloneText({
         text={text}
         maxFontSize={widget.defaultSize}
         minFontSize={widget.canShrink ? widget.minSize : widget.defaultSize}
-        horizontalPadding={2 * widget.padding}
-        verticalPadding={2 * widget.padding}
+        horizontalPadding={widget.paddingLeft + widget.paddingRight}
+        verticalPadding={widget.paddingTop + widget.paddingBottom}
       />
     </div>
   );

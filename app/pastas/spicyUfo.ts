@@ -172,7 +172,7 @@ export const SPICY_UFO = {
       ],
       "lordsofdiskonia": [
         "LORDS OF DISKONIA: Beat East Valley",
-        "LORDS OF DISKONIA: Win a Quick Battle on Commander difficulty 3+ of your units remaining"
+        "LORDS OF DISKONIA: Win a Quick Battle on Commander difficulty with 3+ of your units remaining"
       ],
       "nightmanor": [
         "NIGHT MANOR: Gold disk with an in-game time of 1:54 or less",

@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { BingosyncColor, BLANK_WHITE, getColorHex } from "../color";
+import { BingosyncColor, getColorHex } from "../color";
 
 type Props = {
   color: BingosyncColor | null;
@@ -8,7 +8,7 @@ type Props = {
 
 export default function BingosyncColored({ color, children }: Props) {
   return (
-    <span style={{ color: color == null ? BLANK_WHITE : getColorHex(color) }}>
+    <span style={{ color: color == null ? undefined : getColorHex(color) }}>
       {children}
     </span>
   );

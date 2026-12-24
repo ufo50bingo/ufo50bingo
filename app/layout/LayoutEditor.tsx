@@ -23,6 +23,7 @@ import type { WidgetType } from "./widgetInfo";
 import type { Widget } from "./widgetTypes";
 import type { StreamLayout } from "../stream/draftStreamLayout";
 import type { SetSoundChoices } from "../room/[id]/common/NotificationsSection";
+import ForceDarkMode from "./ForceDarkMode";
 
 const PASTE_OFFSET = 10;
 
@@ -316,26 +317,28 @@ export default function LayoutEditor({
         isSaving={isSaving}
         saveError={saveError}
       />
-      <CanvasViewport
-        isReadOnly={isReadOnly}
-        canvasWidth={canvasWidth}
-        canvasHeight={canvasHeight}
-        backgroundImageUrl={parseBackgroundImageUrl(backgroundImageUrl)}
-        scale={scale}
-        viewportEl={viewportEl}
-        onViewportRef={setViewportEl}
-        interactions={interactions}
-        selection={selection}
-      >
-        {widgets.map((widget) => (
-          <WidgetView
-            key={widget.id}
-            widget={widget}
-            match={match}
-            display={displaySettings}
-          />
-        ))}
-      </CanvasViewport>
+      <ForceDarkMode>
+        <CanvasViewport
+          isReadOnly={isReadOnly}
+          canvasWidth={canvasWidth}
+          canvasHeight={canvasHeight}
+          backgroundImageUrl={parseBackgroundImageUrl(backgroundImageUrl)}
+          scale={scale}
+          viewportEl={viewportEl}
+          onViewportRef={setViewportEl}
+          interactions={interactions}
+          selection={selection}
+        >
+          {widgets.map((widget) => (
+            <WidgetView
+              key={widget.id}
+              widget={widget}
+              match={match}
+              display={displaySettings}
+            />
+          ))}
+        </CanvasViewport>
+      </ForceDarkMode>
     </div>
   );
 }

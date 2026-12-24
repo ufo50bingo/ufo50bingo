@@ -163,7 +163,6 @@ type ColorInfo = {
   gradient: string;
 };
 
-export const BLANK_WHITE = "#c8c8c8";
 export const BLANK_SQUARE_CLASS = classes.blanksquare;
 
 function getColorInfo(color: BingosyncColor): ColorInfo {

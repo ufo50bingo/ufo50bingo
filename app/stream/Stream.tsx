@@ -6,6 +6,7 @@ import {
   getBackgroundImageStyle,
   parseBackgroundImageUrl,
 } from "../layout/backgroundImage";
+import ForceDarkMode from "../layout/ForceDarkMode";
 import WidgetContent, { getWidgetPositionStyle } from "../layout/WidgetContent";
 import useMatchState from "../layout/useMatchState";
 import useFeedSocket from "../room/[id]/common/useFeedSocket";
@@ -40,26 +41,28 @@ export default function Stream({ game, layout }: StreamProps) {
       ? parseBackgroundImageUrl(layout.backgroundImageUrl)
       : null;
   return (
-    <div
-      style={{
-        position: "relative",
-        width: layout.width,
-        height: layout.height,
-        overflow: "hidden",
-        ...(backgroundImageUrl != null
-          ? getBackgroundImageStyle(backgroundImageUrl)
-          : null),
-      }}
-    >
-      {layout.widgets.map((widget) => (
-        <div key={widget.id} style={getWidgetPositionStyle(widget)}>
-          <WidgetContent
-            widget={widget}
-            match={match}
-            display={layout.settings.display}
-          />
-        </div>
-      ))}
-    </div>
+    <ForceDarkMode>
+      <div
+        style={{
+          position: "relative",
+          width: layout.width,
+          height: layout.height,
+          overflow: "hidden",
+          ...(backgroundImageUrl != null
+            ? getBackgroundImageStyle(backgroundImageUrl)
+            : null),
+        }}
+      >
+        {layout.widgets.map((widget) => (
+          <div key={widget.id} style={getWidgetPositionStyle(widget)}>
+            <WidgetContent
+              widget={widget}
+              match={match}
+              display={layout.settings.display}
+            />
+          </div>
+        ))}
+      </div>
+    </ForceDarkMode>
   );
 }

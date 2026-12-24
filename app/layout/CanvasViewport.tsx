@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { getBackgroundImageStyle } from "./backgroundImage";
+import ForceDarkMode from "./ForceDarkMode";
 import SelectionControls from "./SelectionControls";
 import type { SelectionApi } from "./useSelection";
 import type { WidgetInteractionHandlers } from "./useWidgetInteractions";

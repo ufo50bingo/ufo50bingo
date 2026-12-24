@@ -1,5 +1,5 @@
 .defaultColor {
-  color: #888;
+  color: var(--mantine-color-dimmed);
 }
 
 .timestamp {

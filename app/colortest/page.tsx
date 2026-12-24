@@ -21,8 +21,8 @@ export default dynamic(() => Promise.resolve(ColorTest), { ssr: false });
 
 function ColorTest() {
   const [squareNames] = useState(() =>
-    ufoGenerator(STANDARD_UFO, 8, 8, [
-      getDefaultDifficultyCounts(STANDARD_UFO, 8, 8),
+    ufoGenerator(STANDARD_UFO, 7, 7, [
+      getDefaultDifficultyCounts(STANDARD_UFO, 7, 7),
     ]),
   );
   const [colors, setColors] = useState(COLORS);
@@ -56,7 +56,7 @@ function ColorTest() {
 
   return (
     <Stack>
-      <StandardBoardWrapper rows={8} columns={8} minSquareWidth={105}>
+      <StandardBoardWrapper rows={7} columns={7} minSquareWidth={105}>
         <Board
           squareNames={squareNames}
           squareColors={squareColors}
@@ -70,8 +70,8 @@ function ColorTest() {
           shownDifficulties={[]}
           viewerColor={null}
           boardCover={null}
-          rows={8}
-          columns={8}
+          rows={7}
+          columns={7}
           canShowRecent={false}
         />
       </StandardBoardWrapper>

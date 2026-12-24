@@ -137,7 +137,7 @@ function getBorderStyles(
       ? getColorHexOrCustom(colors[1])
       : getColorHexOrCustom(colors[0]);
 
-  const boxShadow = `inset 10px 0 10px -10px ${topAndLeft}, inset 0 10px 10px -10px ${topAndLeft}, inset -10px 0 10px -10px ${bottomAndRight}, inset 0 -10px 10px -10px ${bottomAndRight}`;
+  const boxShadow = `inset 15px 0 10px -10px ${topAndLeft}, inset 0 15px 10px -10px ${topAndLeft}, inset -15px 0 10px -10px ${bottomAndRight}, inset 0 -15px 10px -10px ${bottomAndRight}`;
 
   return {
     boxShadow,

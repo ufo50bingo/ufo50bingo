@@ -33,5 +33,5 @@ export const ALL_SEASONS = [
   SEASON.SEASON_3,
   SEASON.SEASON_4,
   SEASON.SPICY_SEASON_1,
-  // TODO: Add spicy season 2
+  SEASON.SPICY_SEASON_2,
 ];

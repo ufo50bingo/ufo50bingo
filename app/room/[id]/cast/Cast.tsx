@@ -9,7 +9,7 @@ import GeneralGoal from "./GeneralGoal";
 import InfoCard from "./InfoCard";
 import GameInfo from "./GameInfo";
 import CastSettings from "./CastSettings";
-import type { LayoutSummary } from "@/app/layout/fetchUserLayouts";
+import type { CastLayouts } from "./BrowserSourceSection";
 import EditSquare from "./EditSquare";
 import { CountChange } from "./useSyncedState";
 import useLocalState from "./useLocalState";
@@ -74,7 +74,7 @@ export type CastProps = {
   userId: null | number;
   token: null | string;
   isWatch: boolean;
-  layouts: null | ReadonlyArray<LayoutSummary>;
+  layouts: null | CastLayouts;
 };
 
 export default function Cast({

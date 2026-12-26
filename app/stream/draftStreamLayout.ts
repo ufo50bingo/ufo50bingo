@@ -16,6 +16,7 @@ export type StreamLayout = {
   backgroundImageUrl: null | string;
   // otherwise it's only shown in the editor
   showBackgroundOnStream: boolean;
+  isPublished: boolean;
   widgets: ReadonlyArray<Widget>;
   settings: StreamLayoutSettings;
 };
@@ -145,6 +146,7 @@ export const DRAFT_STREAM_LAYOUT: StreamLayout = {
   height: CANVAS_HEIGHT,
   backgroundImageUrl: null,
   showBackgroundOnStream: true,
+  isPublished: false,
   settings: DEFAULT_LAYOUT_SETTINGS,
   widgets: [
     {

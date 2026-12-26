@@ -185,6 +185,7 @@ export const LAYOUT_SCHEMA: zod.ZodType<StreamLayout> = zod.strictObject({
     .max(MAX_URL_LENGTH)
     .nullable(),
   showBackgroundOnStream: zod.boolean(),
+  isPublished: zod.boolean(),
   widgets: zod.array(widget).max(MAX_WIDGETS),
   settings: zod.strictObject({
     sounds: zod.strictObject({

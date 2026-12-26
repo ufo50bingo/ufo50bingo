@@ -3,6 +3,7 @@ import CastWrapper from "./CastWrapper";
 import { CountState } from "./useSyncedState";
 import { fetchData, NewFeedItem, SQLTemplate } from "@/app/fetchFeed";
 import fetchUserLayouts from "@/app/layout/fetchUserLayouts";
+import fetchPublishedLayouts from "@/app/layout/fetchPublishedLayouts";
 
 type Props = {
   sql: SQLTemplate;
@@ -19,10 +20,11 @@ export default async function CastPage({
   userId,
   alreadyFetched,
 }: Props) {
-  const [data, token, layouts] = await Promise.all([
+  const [data, token, ownLayouts, publishedLayouts] = await Promise.all([
     fetchData(sql, gameId, "cast"),
     getBroadcastToken(gameId),
     fetchUserLayouts(userId),
+    fetchPublishedLayouts(),
   ]);
   const feed = data.feed.concat(alreadyFetched);
   feed.sort((a, b) => a.time - b.time);
@@ -33,7 +35,7 @@ export default async function CastPage({
       userId={userId}
       token={token}
       isWatch={false}
-      layouts={layouts}
+      layouts={{ own: ownLayouts, published: publishedLayouts }}
     />
   );
 }

@@ -47,6 +47,7 @@ export function createNewLayout(options: NewLayoutOptions): StreamLayout {
     height: options.canvasHeight,
     backgroundImageUrl: null,
     showBackgroundOnStream: true,
+    isPublished: false,
     widgets: createDefaultWidgets(options),
     settings: {
       ...DEFAULT_LAYOUT_SETTINGS,

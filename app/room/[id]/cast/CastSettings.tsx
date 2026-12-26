@@ -30,8 +30,7 @@ import { useShouldShortenContext } from "@/app/settings/ShouldShortenContext";
 import { useShouldSplitGameNameContext } from "@/app/settings/ShouldSplitGameNameContext";
 import { useRelativeTimeContext } from "@/app/settings/RelativeTimeContext";
 import AutoGameSection from "./AutoGameSection";
-import BrowserSourceSection from "./BrowserSourceSection";
-import type { LayoutSummary } from "@/app/layout/fetchUserLayouts";
+import BrowserSourceSection, { CastLayouts } from "./BrowserSourceSection";
 import { CountChange } from "./useSyncedState";
 import { GameToGoals } from "./findAllGames";
 import SelectRightClickBehavior from "@/app/settings/SelectRightClickBehavior";
@@ -85,7 +84,7 @@ type Props = {
   subcategoryIdToName: ReadonlyMap<number, string>;
   isUfo50GameList: boolean;
   gameId: number;
-  layouts: null | ReadonlyArray<LayoutSummary>;
+  layouts: null | CastLayouts;
 };
 
 export default function CastSettings({

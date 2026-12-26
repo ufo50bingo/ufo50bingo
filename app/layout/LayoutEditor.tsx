@@ -51,6 +51,7 @@ export default function LayoutEditor({
   const [showBackgroundOnStream, setShowBackgroundOnStream] = useState(
     initialLayout.showBackgroundOnStream,
   );
+  const [isPublished, setIsPublished] = useState(initialLayout.isPublished);
   const [soundChoices, setSoundChoices] = useState(
     initialLayout.settings.sounds,
   );
@@ -209,6 +210,7 @@ export default function LayoutEditor({
       backgroundImageUrl:
         backgroundImageUrl.trim() === "" ? null : backgroundImageUrl.trim(),
       showBackgroundOnStream,
+      isPublished,
       widgets,
       settings: {
         sounds: soundChoices,
@@ -225,6 +227,7 @@ export default function LayoutEditor({
       canvasHeight,
       backgroundImageUrl,
       showBackgroundOnStream,
+      isPublished,
       widgets,
       soundChoices,
       displaySettings,
@@ -274,6 +277,7 @@ export default function LayoutEditor({
         ...currentLayout,
         id: null,
         name: cloneName,
+        isPublished: false,
       });
       router.push(`/layout/${clonedId}`);
     },
@@ -301,6 +305,8 @@ export default function LayoutEditor({
         onBackgroundImageUrlChange={setBackgroundImageUrl}
         showBackgroundOnStream={showBackgroundOnStream}
         onShowBackgroundOnStreamChange={setShowBackgroundOnStream}
+        isPublished={isPublished}
+        onIsPublishedChange={setIsPublished}
         soundChoices={soundChoices}
         displaySettings={displaySettings}
         onDisplaySettingsChange={setDisplaySettings}

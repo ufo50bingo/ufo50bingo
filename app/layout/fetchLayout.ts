@@ -9,7 +9,7 @@ export default async function fetchLayout(
   const sql = getSql(false);
   const rows = await sql`
     SELECT id, name, creator_id, width, height, background_image_url,
-      show_background_on_stream, widgets, settings
+      show_background_on_stream, is_published, widgets, settings
     FROM stream_layout
     WHERE id = ${id}
   `;
@@ -25,6 +25,7 @@ export default async function fetchLayout(
     height: row.height,
     backgroundImageUrl: row.background_image_url,
     showBackgroundOnStream: row.show_background_on_stream,
+    isPublished: row.is_published,
     // already parsed by getSql
     // fills in fields added after the layout was saved
     widgets: row.widgets.map(fillMissingFields),

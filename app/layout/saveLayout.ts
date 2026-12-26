@@ -19,6 +19,7 @@ export default async function saveLayout(
     height,
     backgroundImageUrl,
     showBackgroundOnStream,
+    isPublished,
     widgets,
     settings,
   } = LAYOUT_SCHEMA.parse(layout);
@@ -35,6 +36,7 @@ export default async function saveLayout(
         height,
         background_image_url,
         show_background_on_stream,
+        is_published,
         widgets,
         settings
       ) VALUES (
@@ -44,6 +46,7 @@ export default async function saveLayout(
         ${height},
         ${backgroundImageUrl},
         ${showBackgroundOnStream},
+        ${isPublished},
         ${widgetsJson}::jsonb,
         ${settingsJson}::jsonb
       )
@@ -63,6 +66,7 @@ export default async function saveLayout(
       height = ${height},
       background_image_url = ${backgroundImageUrl},
       show_background_on_stream = ${showBackgroundOnStream},
+      is_published = ${isPublished},
       widgets = ${widgetsJson}::jsonb,
       settings = ${settingsJson}::jsonb,
       date_updated = now()

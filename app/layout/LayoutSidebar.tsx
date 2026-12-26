@@ -45,6 +45,8 @@ type Props = {
   onBackgroundImageUrlChange: (url: string) => void;
   showBackgroundOnStream: boolean;
   onShowBackgroundOnStreamChange: (show: boolean) => void;
+  isPublished: boolean;
+  onIsPublishedChange: (isPublished: boolean) => void;
   soundChoices: SoundChoices;
   setSoundChoices: SetSoundChoices;
   displaySettings: DisplaySettings;
@@ -73,6 +75,8 @@ export default function LayoutSidebar({
   onBackgroundImageUrlChange,
   showBackgroundOnStream,
   onShowBackgroundOnStreamChange,
+  isPublished,
+  onIsPublishedChange,
   soundChoices,
   setSoundChoices,
   displaySettings,
@@ -113,6 +117,8 @@ export default function LayoutSidebar({
           onBackgroundImageUrlChange={onBackgroundImageUrlChange}
           showBackgroundOnStream={showBackgroundOnStream}
           onShowBackgroundOnStreamChange={onShowBackgroundOnStreamChange}
+          isPublished={isPublished}
+          onIsPublishedChange={onIsPublishedChange}
           soundChoices={soundChoices}
           setSoundChoices={setSoundChoices}
           displaySettings={displaySettings}
@@ -150,6 +156,8 @@ function LayoutProperties({
   onBackgroundImageUrlChange,
   showBackgroundOnStream,
   onShowBackgroundOnStreamChange,
+  isPublished,
+  onIsPublishedChange,
   soundChoices,
   setSoundChoices,
   displaySettings,
@@ -247,6 +255,13 @@ function LayoutProperties({
               {saveError}
             </Text>
           )}
+          <Checkbox
+            label="Publish layout for other casters"
+            checked={isPublished}
+            onChange={(event) =>
+              onIsPublishedChange(event.currentTarget.checked)
+            }
+          />
         </Stack>
       </Fieldset>
     </Stack>

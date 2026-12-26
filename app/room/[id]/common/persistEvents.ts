@@ -14,8 +14,7 @@ import {
   NewFeedItem,
   SQLTemplate,
 } from "@/app/fetchFeed";
-import getSql from "@/app/getSql";
-import { SQL } from "@/app/matches/page";
+import getSql, { SQL } from "@/app/getSql";
 import { revalidatePath } from "next/cache";
 import { env } from "process";
 import broadcastToSupabase from "../../broadcastToSupabase";

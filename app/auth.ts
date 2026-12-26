@@ -6,7 +6,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { USER_CACHE_TAG } from "./api/users/route";
 
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: process.env.SUPABASE_DATABASE_URL,
 });
 
 export const auth = betterAuth({

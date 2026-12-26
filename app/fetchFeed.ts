@@ -1,5 +1,4 @@
-import { NeonQueryFunction } from "@neondatabase/serverless";
-import { SQL } from "./matches/page";
+import type { SQL, SQLTemplate } from "./getSql";
 import { SyncedTimerEventName } from "./room/[id]/common/useSyncedTimer";
 import { fetchPastas } from "./pastaStorage";
 import { UFOPasta } from "./generator/ufoGenerator";
@@ -113,7 +112,7 @@ type FeedParsePair = [
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type SQLResult = ReadonlyArray<Record<string, any>>;
 
-export type SQLTemplate = NeonQueryFunction<false, false>;
+export type { SQLTemplate };
 
 export type SquareWithId = {
   goalId: number;

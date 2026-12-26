@@ -1,5 +1,4 @@
-import getSql from "../getSql";
-import { NeonQueryPromise } from "@neondatabase/serverless";
+import getSql, { SQL } from "../getSql";
 import { Metadata } from "next";
 import { MatchList } from "./MatchList";
 import { fetchDataMulti, SQLResult, SQLTemplate } from "../fetchFeed";
@@ -15,9 +14,6 @@ export const metadata: Metadata = {
 };
 
 const PAGE_SIZE = 20;
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type SQL = NeonQueryPromise<false, false, Record<string, any>[]>;
 
 export default async function MatchesFetcher(props: {
   searchParams?: Promise<MatchFilterSearchParams>;

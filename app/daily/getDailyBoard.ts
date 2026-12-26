@@ -1,6 +1,5 @@
 import { Metadata } from "next";
-import { NeonQueryFunction } from "@neondatabase/serverless";
-import getSql from "../getSql";
+import getSql, { SQLTemplate } from "../getSql";
 import { getPrevISODates, LocalDate, toISODate } from "./localDate";
 import { isGift, isGoldCherry } from "./giftGoldCherry";
 import { SPICY_UFO } from "../pastas/spicyUfo";
@@ -100,7 +99,7 @@ function getSimilarityScore(
 }
 
 async function fetchSavedBoard(
-  sql: NeonQueryFunction<false, false>,
+  sql: SQLTemplate,
   isoDate: string,
   variant: PracticeVariant,
 ): Promise<null | DailyData> {

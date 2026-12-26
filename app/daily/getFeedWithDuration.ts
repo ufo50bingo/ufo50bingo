@@ -1,10 +1,18 @@
 import { DailyFeedRow } from "../db";
 
+export function getInitialDuration(isoDate: string, attempt: number): number {
+  if (attempt > 0) {
+    return 0;
+  }
+  return isoDate >= "2026-12-27" ? -120000 : -60000;
+}
+
 export default function getFeedWithDuration(
   feed: ReadonlyArray<DailyFeedRow>,
-  attempt: number
+  attempt: number,
+  isoDate: string,
 ): [number, DailyFeedRow][] {
-  let accumulatedDuration = attempt > 0 ? 0 : -60000;
+  let accumulatedDuration = getInitialDuration(isoDate, attempt);
   let curStartTime: null | number = null;
 
   const withDuration: [number, DailyFeedRow][] = feed.map(
@@ -31,7 +39,7 @@ export default function getFeedWithDuration(
           ? item.time - curStartTime + accumulatedDuration
           : accumulatedDuration;
       return [thisDuration, item];
-    }
+    },
   );
   return withDuration;
 }

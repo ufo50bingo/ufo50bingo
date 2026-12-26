@@ -21,10 +21,15 @@ function getFeedWithoutDuplicates(
 
 export default function getDailyFeedWithoutMistakes(
   feed: ReadonlyArray<DailyFeedRow>,
-  attempt: number
+  attempt: number,
+  isoDate: string
 ): ReadonlyArray<DailyFeedRow> {
   const withoutDuplicates = getFeedWithoutDuplicates(feed);
-  const withDuration = getFeedWithDuration(withoutDuplicates, attempt);
+  const withDuration = getFeedWithDuration(
+    withoutDuplicates,
+    attempt,
+    isoDate
+  );
 
   const changesBySquare: [number, DailyFeedRow][][] = Array(25)
     .fill(null)

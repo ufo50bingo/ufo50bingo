@@ -84,12 +84,12 @@ export default function Daily({
   );
 
   const feed = useMemo(
-    () => getDailyFeedWithoutMistakes(feedWithMistakes, attempt),
-    [feedWithMistakes, attempt],
+    () => getDailyFeedWithoutMistakes(feedWithMistakes, attempt, isoDate),
+    [feedWithMistakes, attempt, isoDate],
   );
   const feedWithDuration = useMemo(
-    () => getFeedWithDuration(feed, attempt),
-    [feed, attempt],
+    () => getFeedWithDuration(feed, attempt, isoDate),
+    [feed, attempt, isoDate],
   );
   const { bingo, majority, blackout } =
     getFirstBingoMajorityBlackoutIndex(feed);

@@ -3,6 +3,7 @@ import { DailyFeedRow, db } from "../db";
 import RunningDuration from "../practice/RunningDuration";
 import Duration from "../practice/Duration";
 import { PracticeVariant } from "../PracticeVariantContext";
+import { getInitialDuration } from "./getFeedWithDuration";
 
 type Return = {
   isRunning: boolean;
@@ -31,7 +32,7 @@ export default function useFeedTimer(
   variant: PracticeVariant,
 ): Return {
   const timerState = useMemo<TimerState>(() => {
-    let accumulatedDuration = attempt > 0 ? 0 : -60000;
+    let accumulatedDuration = getInitialDuration(date, attempt);
     let curStartTime: null | number = null;
 
     feed.forEach((item: DailyFeedRow) => {
@@ -56,7 +57,7 @@ export default function useFeedTimer(
     return curStartTime == null
       ? { type: "paused", accumulatedDuration }
       : { type: "running", startTime: curStartTime ?? 0, accumulatedDuration };
-  }, [feed, attempt]);
+  }, [feed, attempt, date]);
 
   const unpause = async () => {
     if (timerState.type === "paused") {

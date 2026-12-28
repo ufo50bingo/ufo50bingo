@@ -17,6 +17,7 @@ export const SPICY_UFO = {
       ],
       "paintchase": [
         "PAINT CHASE: Pass 12 courses in a row without any failures",
+		"PAINT CHASE: EVEN-COAT allowed; Pass courses 6, 9, 12, and 22 without using the Time Stop",
         "PAINT CHASE: EVEN-COAT allowed; Defeat the Pink Racer 3 times, activating a different power-up first each time"
       ],
       "magicgarden": [
@@ -125,7 +126,7 @@ export const SPICY_UFO = {
         "VAINGER: Defeat {{vainger_boss}} with at least two modules in {{vainger_slot}}",
         "VAINGER: Obtain {{vainger_item}} from three different sectors",
 		    "VAINGER: Collect 7 shield upgrades",
-        "VAINGER: Collect a keycode with zero game-overs in the run (no resets)"
+        "VAINGER: Collect a keycode with zero deaths in the run (no resets)"
       ],
       "rockonisland": [
         "ROCK ON! ISLAND: Beat Initial Encounter with an upgraded caveman on every available tile",
@@ -138,6 +139,7 @@ export const SPICY_UFO = {
       ],
       "mortolii": [
         "MORTOL II: Defeat all three minibosses in a run, damaging them only as scout and engineer",
+		"MORTOL II: Cherry disk with 25 or fewer lives lost",
         "MORTOL II: Gold Disk with 10+ doors opened"
       ],
       "fisthell": [
@@ -159,6 +161,7 @@ export const SPICY_UFO = {
       ],
       "rakshasa": [
         "RAKSHASA: Clear Stage 2 using ONLY the purple or default weapon",
+		"RAKSHASA: Clear stage 1 shooting enemies only during boss fights",
         "RAKSHASA: Clear Stage 2 using ONLY the spread or default weapon"
       ],
       "starwaspir": [
@@ -172,6 +175,7 @@ export const SPICY_UFO = {
       ],
       "lordsofdiskonia": [
         "LORDS OF DISKONIA: Beat East Valley",
+		"LORDS OF DISKONIA: Defeat 3+ enemy disks in one shot",
         "LORDS OF DISKONIA: Win a Quick Battle on Commander difficulty with 3+ of your units remaining"
       ],
       "nightmanor": [
@@ -184,6 +188,7 @@ export const SPICY_UFO = {
       ],
       "pilotquest": [
         "PILOT QUEST: Have at least two workers making science at the crash site",
+		"PILOT QUEST: Defeat Unktomi, entering the Wild Zone with at most 2 Meat"  
         "PILOT QUEST: Obtain the Blaster & defeat both Unktomi and Big Borlg at least once"
       ],
       "miniandmax": [
@@ -214,7 +219,7 @@ export const SPICY_UFO = {
     "medium": {
       "barbuta": [
         "BARBUTA: Cherry disk with the Rod",
-        "BARBUTA: Gold disk with only two items (including starting sword)"
+        "BARBUTA: Gold disk obtaining only the Pin"
       ],
       "bughunter": [
         "BUG HUNTER: Complete a Job with 10+ holes on the board",
@@ -248,7 +253,7 @@ export const SPICY_UFO = {
       "attactics": [
         "ATTACTICS: Beat levels 1-12 at least once each without losing any flags",
         "ATTACTICS: Starting with at least 30 rank points, win 4 ranked battles in a row",
-        "ATTACTICS: Win 5 ranked battles in a row; max of 2 consecutive units per row across the center at once"
+        "ATTACTICS: Win 5 ranked battles in a row; No conga lines of 3+ units past the center line"
       ],
       "devilition": [
         "DEVILITION: Beat round 6, placing the maximum number of pieces each round",
@@ -263,7 +268,8 @@ export const SPICY_UFO = {
         "AVIANOS: BLUE-BEAK allowed; Beat Trial {{avianos_hard_trial1}}; Only obtain units from {{ancestor_units}}",
         "AVIANOS: BLUE-BEAK allowed; Beat Trial {{avianos_hard_trial1}}; Never select {{ancestor}} or {{ancestor}}",
         "AVIANOS: BLUE-BEAK allowed; Beat Trial {{avianos_hard_trial1}}; The first ancestor you select must be maxed out when the war is over",
-        "AVIANOS: BLUE-BEAK allowed; Beat Trial {{avianos_hard_trial1}}; Have {{avianos_unit}} when the war ends"
+        "AVIANOS: BLUE-BEAK allowed; Beat Trial {{avianos_hard_trial1}}; Have {{avianos_unit}} when the war ends",
+		"AVIANOS: Gold disk"
       ],
       "mooncat": [
         "MOONCAT: Find the Green Egg without dying before the boss",
@@ -653,6 +659,7 @@ export const SPICY_UFO = {
       ],
       "magicgarden": [
         "MAGIC GARDEN: Cherry disk with a MAXIMUM score of 21,000 points",
+		"MAGIC GARDEN: Have a 30x multiplier",
         "MAGIC GARDEN: Win with 100,000+; only gold potions may be used"
       ],
       "mortol": [
@@ -1571,8 +1578,9 @@ export const SPICY_UFO = {
       "#41-50"
     ],
     "avianos_resource": [
-      "fountains",
-      "temples",
+      "worker baths",
+	  "military nests",
+      "houses of worship",
       "seed factories"
     ],
     "avianos_unit": [

@@ -188,7 +188,7 @@ export const SPICY_UFO = {
       ],
       "pilotquest": [
         "PILOT QUEST: Have at least two workers making science at the crash site",
-		"PILOT QUEST: Defeat Unktomi, entering the Wild Zone with at most 2 Meat"  
+		"PILOT QUEST: Defeat Unktomi, entering the Wild Zone with at most 2 Meat",  
         "PILOT QUEST: Obtain the Blaster & defeat both Unktomi and Big Borlg at least once"
       ],
       "miniandmax": [
